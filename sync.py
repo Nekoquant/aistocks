@@ -111,7 +111,20 @@ def _open(req, timeout=30):
 
 
 def api_get(token):
-    """返回 (文本, sha)；文件不存在时返回 (None, None)。"""
+    """返回 (文本, sha)；文件不存在时返回 (None, None)。
+
+    2026-12-12 起优先走 remote 多源层（GitHub 主 + GitCode 镜像）：原来直连 GitCode，
+    那边一封号台账就读不到，把「平台封号」误报成「仓库没有这个文件」。
+    两边都读不到才回退直连实现兜底。
+    """
+    try:
+        import remote as _r
+        text, sha, _src = _r.read_with_sha(PATH)
+        if text is not None:
+            return text, sha
+        return None, None
+    except Exception:
+        pass
     url = API + "?" + urllib.parse.urlencode(
         {"access_token": token, "ref": BRANCH})
     try:
@@ -136,6 +149,21 @@ def raw_get():
 
 
 def api_put(token, text, sha, message):
+    """写台账：走 remote 多源层，GitHub 主仓 + GitCode 镜像双写。
+
+    remote 不可用（被裁掉/损坏）时退回下面的直连实现，保证记账这条硬纪律不断。
+    """
+    try:
+        import remote as _r
+    except Exception:
+        return _api_put_direct(token, text, sha, message)
+    r = _r.write(PATH, text, message)
+    if not r["primary"].get("ok"):
+        raise RuntimeError("主仓写入失败：%s" % r["primary"].get("error"))
+    return r
+
+
+def _api_put_direct(token, text, sha, message):
     body = {
         "access_token": token,
         "content": base64.b64encode(text.encode("utf-8")).decode("ascii"),
