@@ -12,13 +12,23 @@ def _find_wd():
     env = (os.environ.get("WATCHDOG_DIR") or "").strip()
     if env:
         return env
+    up = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    # 先看同级目录有没有 watchlist.json —— boot.py 拉下来的工作区就是这个结构。
+    # 这条必须排在 D 盘之前：本机永远有 D:\ashare-watchdog，先判 D 盘会让云电脑也读本机路径。
+    if os.path.exists(os.path.join(up, "watchlist.json")):
+        return up
     if os.path.isdir(r"D:\ashare-watchdog"):
         return r"D:\ashare-watchdog"
-    return os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    return up
 
 
 WD = _find_wd()
 OUT = os.path.dirname(os.path.abspath(__file__))
+
+# 输出目录可能不存在：本机是历史遗留的现成目录，但 boot.py 拉下来的干净工作区里没有，
+# 不先建会在写 watch/index.html 时 FileNotFoundError（2026-12-12 云端冷启动实测）。
+for _d in ("review", "watch"):
+    os.makedirs(os.path.join(OUT, _d), exist_ok=True)
 
 def load(path, default=None):
     try:
