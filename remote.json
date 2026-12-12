@@ -2,6 +2,13 @@
   "primary": "github",
   "mirrors": ["gitcode"],
   "read_order": ["gitcode", "github", "github_web", "gitee"],
+  "private": {
+    "github": {
+      "owner": "Nekoquant",
+      "repo": "aistocks-private",
+      "branch": "master"
+    }
+  },
   "provider": {
     "github": {
       "owner": "Nekoquant",
