@@ -14,7 +14,25 @@ import os
 import sys
 import urllib.request
 
-TOKEN_PATH = r"D:\ashare-watchdog\gitee_token.txt"
+# 令牌位置：GITCODE_TOKEN_FILE 环境变量优先，其次按候选链回落到第一个存在的文件
+_TOKEN_CANDS = [
+    os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "gitee_token.txt")),
+    r"D:\ashare-watchdog\gitee_token.txt",
+    os.path.expanduser(os.path.join("~", ".aistocks", "gitcode_token")),
+]
+
+
+def _token_path():
+    env = os.environ.get("GITCODE_TOKEN_FILE")
+    if env:
+        return env
+    for p in _TOKEN_CANDS:
+        if os.path.exists(p):
+            return p
+    return _TOKEN_CANDS[0]
+
+
+TOKEN_PATH = _token_path()
 REPO = "neko-quant/aistocks"
 PATH = "dashboards/review-data.json"
 LOCAL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "review-data.json")
@@ -37,28 +55,21 @@ def _req(url, data=None, method="GET"):
         return r.read()
 
 
-def main():
-    if not os.path.exists(LOCAL):
-        print("ERR: local data not found:", LOCAL)
-        return 1
+def _push_file(local, repo_path):
+    """把一个本地文件推到仓库对应路径，回读校验。返回 True/False。"""
+    api = "https://api.gitcode.com/api/v5/repos/%s/contents/%s" % (REPO, repo_path)
     token = open(TOKEN_PATH, encoding="utf-8").read().strip()
-    raw = open(LOCAL, "rb").read()
-    pkg = json.loads(raw.decode("utf-8"))
-    gen = (pkg.get("d") or {}).get("generated", "?")
-    print("local generated:", gen, "bytes:", len(raw))
-
-    # 先查 sha（存在则更新，不存在则创建）
+    raw = open(local, "rb").read()
     sha = None
     try:
-        meta = json.loads(_get(API + "?access_token=" + token).decode("utf-8"))
+        meta = json.loads(_get(api + "?access_token=" + token).decode("utf-8"))
         if isinstance(meta, dict):
             sha = meta.get("sha")
     except Exception as e:
-        print("lookup:", type(e).__name__, str(e)[:80])
-
+        print("lookup %s:" % repo_path, type(e).__name__, str(e)[:80])
     payload = {
         "content": base64.b64encode(raw).decode("ascii"),
-        "message": "dashboard data %s" % gen,
+        "message": "dashboard %s" % os.path.basename(local),
         "branch": "master",
     }
     method = "PUT"
@@ -66,14 +77,32 @@ def main():
         payload["sha"] = sha
     else:
         method = "POST"  # 新文件必须 POST，PUT 只用于更新
-    out = json.loads(_req(API + "?access_token=" + token, payload, method).decode("utf-8"))
-    print("pushed sha:", (out.get("content") or {}).get("sha", "")[:10])
-
-    # 回读校验（走 API，不用 raw）
-    check = json.loads(_get(API + "?access_token=" + token).decode("utf-8"))
+    out = json.loads(_req(api + "?access_token=" + token, payload, method).decode("utf-8"))
+    print("pushed %-28s sha: %s" % (repo_path, (out.get("content") or {}).get("sha", "")[:10]))
+    check = json.loads(_get(api + "?access_token=" + token).decode("utf-8"))
     got = base64.b64decode(check["content"])
     ok = got == raw
-    print("verify:", "OK" if ok else "MISMATCH", "remote bytes:", len(got))
+    print("verify %-28s %s remote bytes: %d" % (repo_path, "OK" if ok else "MISMATCH", len(got)))
+    return ok
+
+
+def main():
+    if not os.path.exists(LOCAL):
+        print("ERR: local data not found:", LOCAL)
+        return 1
+    if not os.path.exists(TOKEN_PATH):
+        print("ERR: 令牌文件不存在：", TOKEN_PATH)
+        return 1
+    pkg = json.loads(open(LOCAL, "rb").read().decode("utf-8"))
+    print("local generated:", (pkg.get("d") or {}).get("generated", "?"),
+          "bytes:", os.path.getsize(LOCAL))
+    ok = _push_file(LOCAL, PATH)
+    # 版本清单一起推：别的账号/别的机器打开仓库就能比对自己是不是旧代码
+    vlocal = os.path.join(os.path.dirname(LOCAL), "VERSION.json")
+    if os.path.exists(vlocal):
+        ok = _push_file(vlocal, "dashboards/VERSION.json") and ok
+    else:
+        print("VERSION.json 缺失，跳过（先跑 build.py）")
     return 0 if ok else 2
 
 
