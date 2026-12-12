@@ -28,7 +28,7 @@ OUT = os.path.dirname(os.path.abspath(__file__))
 # 功能版本号：改功能就手动 +1（日期.n），别自动加。
 # 它会被写进每份 index.html 的 <meta name=feature-ver>，并汇总到 dashboards/VERSION.json，
 # 这样别的账号/别的机器只要比一下这个字符串，就知道自己的站是不是旧代码，不用翻日志。
-FEATURE_VER = "2026-12-12.1"
+FEATURE_VER = "2026-12-12.2"
 
 
 # 输出目录可能不存在：本机是历史遗留的现成目录，但 boot.py 拉下来的干净工作区里没有，
@@ -719,8 +719,9 @@ td.nm{font-weight:500}
 </div>
 </div>
 <script>
-const FOCUS=__FOCUS__;
-const WATCH=__WATCH__;
+let FOCUS=__FOCUS__, WATCH=__WATCH__;
+try{const _p=JSON.parse(sessionStorage.getItem("wb_watch_pool")||"null");
+  if(_p&&_p.focus&&_p.focus.length){FOCUS=_p.focus;WATCH=_p.watch;}}catch(e){}
 const RECENT=["sz300703","sz300829","sz002579","sz000530","sh600280","sz300986"];
 let curG="focus";
 const ROW={};
@@ -1284,6 +1285,42 @@ window.addEventListener("orientationchange",()=>{setTimeout(()=>{if(chart)chart.
 
 tick();setInterval(tick,10000);
 </script>
+<script>
+/* 盯盘池外置加载器（双通道）：① GitCode contents API（可跨账号更新，不需重发）
+   ② 同源 watch-data.json（随目录发布，匿名读被限流时兜底）
+   池子确实变新才写 sessionStorage 并 reload 一次，带标记防循环。 */
+(function(){
+  window.__WB_POOL_GEN__="__POOLGEN__";
+  if(sessionStorage.getItem("wb_watch_checked")==="1"){sessionStorage.removeItem("wb_watch_checked");return;}
+  const API="https://api.gitcode.com/api/v5/repos/neko-quant/aistocks/contents/dashboards/watch-data.json";
+  let SAME="watch-data.json";
+  if(location.search) SAME+=location.search;
+  const local=String(window.__WB_POOL_GEN__||"");
+  const T=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error("timeout")),ms))]);
+  function dec(j){
+    if(!j||!j.content) return null;
+    const b=atob(j.content.replace(/\s/g,""));
+    const u=new Uint8Array(b.length);
+    for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i);
+    return JSON.parse(new TextDecoder("utf-8").decode(u));
+  }
+  function apply(j){
+    if(!j||!j.generated||String(j.generated)<=local) return false;
+    sessionStorage.setItem("wb_watch_pool",JSON.stringify({focus:j.focus,watch:j.watch,generated:j.generated}));
+    sessionStorage.setItem("wb_watch_checked","1");
+    location.reload();
+    return true;
+  }
+  function fromSame(){
+    return T(fetch(SAME+(SAME.indexOf("?")>=0?"&":"?")+"t="+Date.now(),{cache:"no-store"})
+      .then(r=>r.ok?r.json():null),8000).catch(()=>null);
+  }
+  T(fetch(API+"?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null),4000)
+    .then(dec)
+    .then(p=>{ if(apply(p)) return; return fromSame().then(apply); })
+    .catch(()=>{});
+})();
+</script>
 __SWREG__
 </body>
 </html>
@@ -1293,6 +1330,13 @@ watch_html = watch_html.replace("__WATCH__", json.dumps(watch_packed, ensure_asc
 watch_html = watch_html.replace("__NW__", str(len(watch_packed)))
 watch_html = watch_html.replace("__BUILDVER__", datetime.datetime.now().strftime("%m%d-%H%M"))
 watch_html = watch_html.replace("__SWREG__", SW_REGISTER)
+# 盯盘池外置产物：页面运行时拉这份，池子更新就不必三站重发
+_pool_path = os.path.join(OUT, "watch-data.json")
+_pool_gen = review_data["generated"]
+with open(_pool_path, "w", encoding="utf-8") as f:
+    json.dump({"generated": _pool_gen, "focus": focus_packed, "watch": watch_packed},
+              f, ensure_ascii=False, separators=(",", ":"))
+watch_html = watch_html.replace("__POOLGEN__", _pool_gen)
 # 版本戳：别的账号靠它判断"我的站是不是旧代码"，比读日志可靠
 _META_VER = '<meta name="feature-ver" content="%s">\n' % FEATURE_VER
 watch_html = watch_html.replace("<title>", _META_VER + "<title>", 1)
@@ -1311,6 +1355,7 @@ for _d in ("watch", "watch_b", "watch_c"):
     _h = watch_html if _d == "watch" else watch_html.replace(_OG_SRC_W, _OG_STATIONS_W[_d])
     with open(os.path.join(_dst_dir, "index.html"), "w", encoding="utf-8") as f:
         f.write(_h)
+    shutil.copy2(_pool_path, os.path.join(_dst_dir, "watch-data.json"))
     print("WROTE:", os.path.join(_dst_dir, "index.html"))
 write_pwa("watch", "A股盯盘", "盯盘")
 
