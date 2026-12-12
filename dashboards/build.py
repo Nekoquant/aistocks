@@ -1296,8 +1296,22 @@ watch_html = watch_html.replace("__SWREG__", SW_REGISTER)
 # 版本戳：别的账号靠它判断"我的站是不是旧代码"，比读日志可靠
 _META_VER = '<meta name="feature-ver" content="%s">\n' % FEATURE_VER
 watch_html = watch_html.replace("<title>", _META_VER + "<title>", 1)
-with open(os.path.join(OUT, "watch", "index.html"), "w", encoding="utf-8") as f:
-    f.write(watch_html)
+# 盯盘页的数据是内联进 HTML 的（const FOCUS / const WATCH），不像复盘页能运行时拉 json，
+# 所以三站都必须各自重发才有新数据。一次 build 写三份，各自换掉分享图域名。
+_OG_SRC_W = "https://stock-live-dashboard-82459.app.workbuddy.host/og.png?sharecode=3DT5F4Q6FT"
+_OG_STATIONS_W = {
+    "watch":   _OG_SRC_W,
+    "watch_b": "https://a-share-watch-dashboard-b.app.workbuddy.host/og.png?sharecode=UKPLEX4ATY",
+    "watch_c": "https://a-share-watch-dashboard-c3.app.workbuddy.host/og.png?sharecode=ANIXR76OJN",
+}
+for _d in ("watch", "watch_b", "watch_c"):
+    _dst_dir = os.path.join(OUT, _d)
+    if not os.path.isdir(_dst_dir):
+        continue
+    _h = watch_html if _d == "watch" else watch_html.replace(_OG_SRC_W, _OG_STATIONS_W[_d])
+    with open(os.path.join(_dst_dir, "index.html"), "w", encoding="utf-8") as f:
+        f.write(_h)
+    print("WROTE:", os.path.join(_dst_dir, "index.html"))
 write_pwa("watch", "A股盯盘", "盯盘")
 
 # ---------------- 写复盘看板 ----------------
