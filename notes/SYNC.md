@@ -19,6 +19,7 @@
 
 ## 变更记录
 
+- 2026-12-12 17:08 [local] B账号用通用提示词(PROMPT-SYNC.md)完成同步：自检六站，本地已2026-12-12.2不build不push；review_b/watch_b发布成功(shareLink不变)，review/watch(A站)SITES_ACCOUNT_MISMATCH跳过；mark_publish登记B两站17:07，pub-state推GitCode verify OK；线上复核B/C四站feature_ver=2026-12-12.2，A两站仍无版本戳待原账号；hub线上SNAPSHOT仍C需C账号重发才刷新(运行时按pub-state已跳B)
 - 2026-12-12 15:55 [local] 仓库加自检入口：AGENTS.md(30秒自检) + README + 台账顶部发布前必读；build.py 注入 feature-ver 并出 VERSION.json(2026-12-12.1)，push_dashboard_data 一并推；check_station.py 同时查本地与线上站点，B 判 STALE(本地新/线上旧需重发)，C FRESH
 - 2026-12-12 15:50 [local] 2026-12-12 东财探测：push2=FAIL push2his=FAIL verdict=fail 连续全通 0 天（阈值 3）
 - 2026-12-12 15:47 [local] 三站同版+补跑守卫：build.py 一次写 review/review_b/review_c（仅分享域名不同，B/C 不再落后）；C 站重发成功(generated 15:46, published_at 15:47)；A 属另一账号、B 的 App(wbapp_QbxS2d7UBYY8AS4F8cx75q) 也属另一账号，均 SITES_ACCOUNT_MISMATCH 未发；run.bat 加幂等补跑守卫(generated 非今天即 build+push)，实测 STALE 补跑、FRESH 跳过；顺带修 run.bat 中文注释被 GBK 吞行导致的每分钟 python not found
