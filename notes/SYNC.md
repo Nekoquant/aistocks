@@ -6,6 +6,17 @@
 > 原 Gitee 上的历史台账随账号封禁丢失，此文件从迁移当日起重建；
 > 关键结论已在 `MEMORY.md` 里留有完整记录，不依赖本文件回溯。
 
+## 发布前必读（每个站、每个账号都照做）
+
+1. 先自检：`python dashboards/check_station.py <站目录>`（或 `--all` 看六个站）。
+   - `FRESH` = 代码已是当前基线，可以直接发；
+   - `STALE` = 这站在跑旧代码，先 `cd dashboards && python build.py && python push_dashboard_data.py`；
+   - `UNKNOWN` = 读不到 `dashboards/VERSION.json`，先查网络，别硬发。
+2. 判据是 `index.html` 里的 `<meta name="feature-ver">` 对比 `dashboards/VERSION.json` 的 `feature_ver`，
+   **与数据日期无关**：数据是页面运行时拉的，三站天然同步；会落后的只有功能代码。
+3. 发布只覆盖已有 App（按目录认 App），不新建；A/B 站属另外的账号，当前账号发会 `SITES_ACCOUNT_MISMATCH`。
+4. 完整规则：仓库根 `AGENTS.md`。
+
 ## 变更记录
 
 - 2026-12-12 15:50 [local] 2026-12-12 东财探测：push2=FAIL push2his=FAIL verdict=fail 连续全通 0 天（阈值 3）
