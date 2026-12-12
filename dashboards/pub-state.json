@@ -1,6 +1,6 @@
 {
   "updated": "2026-12-12 11:42",
-  "note": "published_at 为各账号最后一次发布该目录的时间；hub 选最大者跳转。数据已外置到 Gitee，三子站数据一致，差异只在功能版本。",
+  "note": "published_at 为各账号最后一次发布该目录的时间；hub 取最大者跳转。数据已外置到 GitCode（GitHub 为镜像备份），三子站数据一致，差异只在功能版本。",
   "review": {
     "A": {
       "published_at": "2026-12-11 23:09",
