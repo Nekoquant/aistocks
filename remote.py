@@ -69,6 +69,7 @@ _DEFAULT = {
     "primary": "github",
     "mirrors": ["gitcode"],
     "read_order": ["gitcode", "github", "github_web", "gitee"],
+    "private": {"github": {"owner": "", "repo": "", "branch": "master"}},
     "provider": {
         "github": {"owner": "", "repo": "aistocks", "branch": "master"},
         "gitcode": {"owner": "", "repo": "aistocks", "branch": "master"},
@@ -95,6 +96,8 @@ def load_config():
             for k in ("primary", "mirrors", "read_order"):
                 if k in user:
                     cfg[k] = user[k]
+            for name, p in (user.get("private") or {}).items():
+                cfg["private"].setdefault(name, {}).update(p)
             for name, p in (user.get("provider") or {}).items():
                 cfg["provider"].setdefault(name, {}).update(p)
         except Exception as e:
@@ -280,16 +283,25 @@ def _api_put(cfg, name, path, data, message, sha, tok, timeout=25):
         return json.loads(r.read().decode("utf-8"))
 
 
-def write(path, data, message, cfg=None, sha_map=None, verify=True):
+def write(path, data, message, cfg=None, sha_map=None, verify=True, tier="public"):
     """写主仓 + 同步镜像。返回 {'primary': 结果, 'mirrors': {name: 结果}}。
 
     data 可以是 str 或 bytes。sha_map 可传入 {name: sha}（调用方已知 sha 时省一次 GET）。
     GitHub 是新建/更新一把梭（有 sha 就更新，没有就创建）；GitCode 沿用 Gitee 语义
     （POST 新建 / PUT 更新），所以镜像侧自己查一次 sha。
+
+    tier="public" 时先过 privacy_guard：命中令牌/私钥/密码/身份证/银行卡直接抛
+    PrivacyBlocked，**一个字节都不会发出去**。个人数据请改用 write_private()。
     """
     cfg = cfg or load_config()
     if isinstance(data, str):
         data = data.encode("utf-8")
+    if tier == "public":
+        try:
+            import privacy_guard as _pg
+            _pg.assert_public(path, data)
+        except ImportError:
+            pass        # 门禁脚本缺席时放行，避免老环境整体写不进去
     out = {"primary": None, "mirrors": {}}
 
     prim = cfg.get("primary") or "github"
@@ -343,6 +355,48 @@ def write(path, data, message, cfg=None, sha_map=None, verify=True):
         except Exception as e:
             out["verify"] = "err: %s" % e
     return out
+
+
+def _private_cfg(cfg):
+    """私有仓配置：只走 GitHub 私有仓，镜像一律切断（私有内容绝不进 GitCode）。"""
+    p = ((cfg.get("private") or {}).get("github") or {})
+    if not p.get("owner") or not p.get("repo"):
+        raise RuntimeError("私有仓未配置：remote.json 里缺 private.github.owner / repo")
+    c = json.loads(json.dumps(cfg))
+    c["primary"] = "github"
+    c["mirrors"] = []
+    c["provider"]["github"]["owner"] = p["owner"]
+    c["provider"]["github"]["repo"] = p["repo"]
+    c["provider"]["github"]["branch"] = p.get("branch") or "master"
+    for n in ("gitcode", "gitee"):
+        c["provider"][n]["owner"] = ""
+    return c
+
+
+def write_private(path, data, message, cfg=None):
+    """写私有仓。个人数据（持仓明细、账户流水、备注）一律走这里。
+
+    不镜像、不做公开门禁 —— 门禁的目的是挡住公开仓，私有仓本身就是安全边界。
+    """
+    cfg = cfg or load_config()
+    out = write(path, data, message, cfg=_private_cfg(cfg), verify=True, tier="private")
+    out["tier"] = "private"
+    return out
+
+
+def read_private(path, timeout=20, cfg=None):
+    """读私有仓，返回文本；不存在或失败返回 None。"""
+    cfg = cfg or load_config()
+    tok = token("github")
+    if not tok:
+        return None
+    try:
+        j = _api_get(_private_cfg(cfg), "github", path, tok, timeout)
+    except Exception:
+        return None
+    if not j:
+        return None
+    return base64.b64decode(j.get("content") or "").decode("utf-8", "ignore")
 
 
 def probe(cfg=None):
