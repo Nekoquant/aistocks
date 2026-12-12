@@ -24,6 +24,7 @@ import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 API = "https://api.gitcode.com/api/v5/repos/neko-quant/aistocks/contents/dashboards/VERSION.json"
+PUBAPI = "https://api.gitcode.com/api/v5/repos/neko-quant/aistocks/contents/dashboards/pub-state.json"
 
 # 目录 -> (看板, 站别)；mark_publish 用得到
 STATIONS = {
@@ -36,15 +37,44 @@ STATIONS = {
 }
 
 
-def remote_ver():
-    url = API + "?ref=master"
-    tok = (os.environ.get("GITCODE_TOKEN") or "").strip()
-    if tok:
-        url += "&access_token=" + tok
+def _get_json(url):
     req = urllib.request.Request(url, headers={"User-Agent": "aistocks/1.0"})
+    toker = (os.environ.get("GITCODE_TOKEN") or "").strip()
+    if toker:
+        url += ("&" if "?" in url else "?") + "access_token=" + toker
+        req = urllib.request.Request(url, headers={"User-Agent": "aistocks/1.0"})
     with urllib.request.urlopen(req, timeout=25) as r:
-        d = json.loads(r.read().decode("utf-8"))
+        return json.loads(r.read().decode("utf-8"))
+
+
+def remote_ver():
+    d = _get_json(API + "?ref=master")
     return json.loads(base64.b64decode(d["content"]).decode("utf-8"))
+
+
+def live_ver(station):
+    """线上那一站真实在跑的版本：抓页面 <meta feature-ver>。
+
+    这一步很关键 —— 本地代码新、但线上还是旧页，是 A/B 站的典型状态。
+    """
+    board, seat = STATIONS[station]
+    try:
+        d = _get_json(PUBAPI + "?ref=master")
+        st = json.loads(base64.b64decode(d["content"]).decode("utf-8"))
+        link = ((st.get(board) or {}).get(seat) or {}).get("shareLink") or ""
+    except Exception:
+        return None, ""
+    if not link:
+        return None, ""
+    try:
+        req = urllib.request.Request(link, headers={"User-Agent": "aistocks/1.0"})
+        with urllib.request.urlopen(req, timeout=25) as r:
+            html = r.read().decode("utf-8", "replace")
+    except Exception as e:
+        return None, "%s: %s" % (type(e).__name__, str(e)[:40])
+    key = '<meta name="feature-ver" content="'
+    i = html.find(key)
+    return (html[i + len(key):html.find('"', i + len(key))] if i >= 0 else ""), link
 
 
 def local_ver(station):
@@ -73,27 +103,42 @@ def guess_station():
 def check(station, rv):
     lver, lgen, path = local_ver(station)
     rver = rv.get("feature_ver", "?")
-    ok = lver == rver
+    lv, link = live_ver(station)
     board, seat = STATIONS[station]
     print("LOCAL   %-9s feature-ver=%s  generated=%s" % (station, lver, lgen))
+    print("LIVE    %-9s feature-ver=%s  %s"
+          % (seat, "(抓不到)" if lv is None else (lv or "(无版本戳)"), link))
     print("REMOTE  %-9s feature_ver=%s  built_at=%s  generated=%s"
           % ("VERSION.json", rver, rv.get("built_at", "?"), rv.get("generated", "?")))
+
     if lver is None:
         print("STATUS  UNKNOWN  这个目录下没有 index.html")
         print("NEXT    cd dashboards && python build.py")
         return 2
-    if lver == "(无)":
-        print("STATUS  STALE    页面里没有版本戳（比任何基线都旧），必须重 build")
-        print("NEXT    cd dashboards && python build.py && python push_dashboard_data.py")
-        print("        然后重发 %s 目录（发布工具按目录认 App，别新建）" % station)
-        return 1
-    if ok:
-        print("STATUS  FRESH    代码已是当前基线，不用重发")
+
+    if lv is None:
+        # 线上抓不到（站点挂了/网络），退回只看本地代码
+        print("STATUS  %s    线上抓不到，仅按本地代码判断"
+              % ("FRESH" if lver == rver else "STALE"))
+        return 0 if lver == rver else 1
+
+    if lv == rver:
+        print("STATUS  FRESH    线上已是当前基线（%s）" % rver)
+        if lver != rver:
+            print("        本地这份副本是旧的，不影响线上；要在本机继续改就先 build.py")
         return 0
-    print("STATUS  STALE    这个站落后于仓库基线，需要重 build + 重发")
-    print("NEXT    cd dashboards && python build.py && python push_dashboard_data.py")
-    print("        然后重发 %s 目录（发布工具按目录认 App，别新建）；"
-          "A/B 站要先切回原账号" % station)
+
+    # 线上落后
+    if lver == rver:
+        print("STATUS  STALE    本地代码已是最新，线上还是 %s → 只需重发 %s 目录"
+              % (lv or "旧版", station))
+        print("NEXT    重发 %s 目录（发布工具按目录认 App，别新建）；"
+              "A/B 站要先切回原账号" % station)
+    else:
+        print("STATUS  STALE    线上 %s，本地 %s，基线 %s → 先重建再重发"
+              % (lv or "旧版", lver, rver))
+        print("NEXT    cd dashboards && python build.py && python push_dashboard_data.py")
+        print("        然后重发 %s 目录；A/B 站要先切回原账号" % station)
     print("        发完登记：python mark_publish.py %s %s <shareLink>" % (board, seat))
     return 1
 
