@@ -60,7 +60,13 @@ h1 span{color:#FF3344}
   var q=new URLSearchParams(location.search);
   var board=q.get("board")||"review";
   if(board!=="review"&&board!=="watch") board="review";
-  var API="https://api.gitcode.com/api/v5/repos/neko-quant/aistocks/contents/dashboards/pub-state.json";
+  /* 发布状态源：GitCode 优先（0.2s），GitHub 兜底（抗封）。两家 contents 响应结构一致，
+     都是 {content: base64}，所以同一个 decode 能通吃。2026-12-12 加第二源：
+     只挂一条链路时，GitCode 一封 hub 就只能跳写死的旧快照。 */
+  var APIS=[
+    "https://api.gitcode.com/api/v5/repos/neko-quant/aistocks/contents/dashboards/pub-state.json",
+    "https://api.github.com/repos/Nekoquant/aistocks/contents/dashboards/pub-state.json"
+  ];
   var SAME="pub-state.json";                 /* 同源副本：mark_publish 登记时写入 hub 目录 */
   if(location.search) SAME+=location.search; /* 带 sharecode，否则本站静态资源 403 */
   var FALLBACK={
@@ -119,9 +125,14 @@ h1 span{color:#FF3344}
     for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
     return JSON.parse(new TextDecoder("utf-8").decode(bytes));
   }
-  function fromGitee(){
-    return withTimeout(fetch(API+"?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}),4500)
+  function fromApi(url){
+    return withTimeout(fetch(url+"?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null;}),4500)
       .then(decode).catch(function(){return null;});
+  }
+  function fromRemote(){   /* 依次试每个源，第一个拿到有效状态的胜出 */
+    return APIS.reduce(function(chain,url){
+      return chain.then(function(st){ return st || fromApi(url); });
+    },Promise.resolve(null));
   }
   function fromSame(){    /* 同源副本（mark_publish 登记时同步到 hub 目录） */
     return withTimeout(fetch(SAME+(SAME.indexOf("?")>=0?"&":"?")+"t="+Date.now(),{cache:"no-store"})
@@ -136,7 +147,7 @@ h1 span{color:#FF3344}
     }
     return best;
   }
-  Promise.all([fromGitee(),fromSame()]).then(function(res){
+  Promise.all([fromRemote(),fromSame()]).then(function(res){
     var sts=res.filter(function(x){return x&&x.updated;});
     if(!sts.length){ fail(); return; }
     sts.sort(function(a,b){return String(b.updated).localeCompare(String(a.updated));});
