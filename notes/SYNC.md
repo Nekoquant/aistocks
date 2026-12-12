@@ -14,4 +14,14 @@
 - 2026-12-12 11:47 [local] 全链迁 GitCode：新建 neko-quant/aistocks（public），48 个 py + watchlist/dynamic/etf_list + notes/SYNC.md + dashboards（含 433KB review-data.json）全部上传并逐字节校验；alert 自举 0.5s、台账读写、看板前端跨域取数（Origin 回显）实测通过；10:10/14:10/15:30/17:32 四个任务提示词改址并去掉 py -3。
 - 2026-12-12 11:39 [local] 远端迁到 GitCode（neko-quant/aistocks，v5 同构）：alert 自举/配置读取/台账读写全部实测通过，Gitee 双号封禁后链路恢复。
 <!-- AUTO:LOCAL:START -->
+_更新时间：2026-12-12 15:05_
+
+- 自选 327 只，其中 focus 3 只：601579 会稽山、000066 中国长城、600059 古越龙山
+- 配置指纹：watchlist.json df6350fa9113 ／ alert.py 62edfa11ca9a ／ push.py 75566b646395
+- 模块指纹：surge.py fe0ff3edb781 ／ sync.py 73b54b54d2ab ／ pool.py aff0a9f380d9
+- 计划任务：AShareAlert-AM 上次=12-12 11:30 结果=0 下次=12-13 09:30 ／ AShareAlert-PM 上次=12-12 15:00 结果=1 下次=12-13 13:00 ／ AShareSync-Daily 上次=12-12 15:05 结果=267009(正在运行·快照取自本轮) 下次=12-13 15:05
+- 日志累计 7367 轮，今日 121 轮，历史 WARN 273 条、ERROR 121 条
+- 今日轮次 AM 0 / PM 0；缺 rc 0 轮、rc≠0 0 轮
+- 半小时时点耗时（含时点后 3 分钟窗口）：10:00 4 轮 2s/2s/3s/4s
+- 运行环境：Windows 11，Python 3.13.14
 <!-- AUTO:LOCAL:END -->
