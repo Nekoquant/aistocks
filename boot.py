@@ -54,6 +54,7 @@ UA = "Mozilla/5.0 (compatible; ashare-boot/1.0)"
 # 代码与配置：缺一个都不算可用
 CORE = [
     "run.bat", "boot.py", "push_github.py", "remote.py", "remote.json",
+    "privacy_guard.py",
     "watchlist.json", "dynamic.json", "etf_list.json",
     # 采集与复盘
     "alert.py", "intraday.py", "intraday_push.py", "review.py", "surge.py",
@@ -65,7 +66,7 @@ CORE = [
     "ths_sync.py", "checkday.py", "em_probe.py",
     "backtest_signals.py", "generate_backtest_report.py", "xhs_index_check.py",
     # 台账与说明
-    "notes/SYNC.md", "notes/CLOUD-BOOT.md",
+    "notes/SYNC.md", "notes/CLOUD-BOOT.md", "notes/CLOUD-DEV.md",
     # 看板
     "dashboards/build.py", "dashboards/sync_mirrors.py",
     "dashboards/push_dashboard_data.py", "dashboards/push_pub_state.py",
