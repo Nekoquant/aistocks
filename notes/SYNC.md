@@ -19,6 +19,7 @@
 
 ## 变更记录
 
+- 2026-12-12 17:16 [local] A账号(uid be827290)用通用提示词完成同步：自检仅A两站STALE(线上无版本戳)，B/C四站FRESH；本地六目录已2026-12-12.2不build不push；review/watch(A)发布成功shareLink不变，mark_publish登记A两站17:15，pub-state推GitCode verify OK；线上复核六站全部feature_ver=2026-12-12.2，三站同步达成。hub线上SNAPSHOT仍C(C账号发布、A无权重发，运行时按published_at已跳A17:15)
 - 2026-12-12 17:08 [local] B账号用通用提示词(PROMPT-SYNC.md)完成同步：自检六站，本地已2026-12-12.2不build不push；review_b/watch_b发布成功(shareLink不变)，review/watch(A站)SITES_ACCOUNT_MISMATCH跳过；mark_publish登记B两站17:07，pub-state推GitCode verify OK；线上复核B/C四站feature_ver=2026-12-12.2，A两站仍无版本戳待原账号；hub线上SNAPSHOT仍C需C账号重发才刷新(运行时按pub-state已跳B)
 - 2026-12-12 15:55 [local] 仓库加自检入口：AGENTS.md(30秒自检) + README + 台账顶部发布前必读；build.py 注入 feature-ver 并出 VERSION.json(2026-12-12.1)，push_dashboard_data 一并推；check_station.py 同时查本地与线上站点，B 判 STALE(本地新/线上旧需重发)，C FRESH
 - 2026-12-12 15:50 [local] 2026-12-12 东财探测：push2=FAIL push2his=FAIL verdict=fail 连续全通 0 天（阈值 3）
