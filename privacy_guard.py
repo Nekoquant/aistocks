@@ -43,31 +43,45 @@ DENY_NAMES = [
     r"(^|/)private/",                      # private/ 目录只能进私有仓
 ]
 
-# 文本内容规则：(级别, 名称, 正则)
+# 文本内容规则：(级别, 名称, 正则, 扫描范围)
+#   scope=all   全文扫描，高置信度特征（令牌前缀、私钥块、证件号）写在哪都算
+#   scope=prose 只扫正文，跳过 markdown 代码块与反引号内容。
+#               理由：文档里引用「密码赋值」类示例会命中自己（CLOUD-DEV.md 就中过），
+#               而真实凭据几乎不会写在反引号里；高置信度特征仍走 all，不存在盲区。
 RULES = [
     # --- BLOCK：凭据类 ---
-    ("block", "GitHub 令牌", r"\bgh[pousr]_[A-Za-z0-9]{20,}\b"),
-    ("block", "私钥块", r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
+    ("block", "GitHub 令牌", r"\bgh[pousr]_[A-Za-z0-9]{20,}\b", "all"),
+    ("block", "私钥块", r"-----BEGIN [A-Z ]*PRIVATE KEY-----", "all"),
     ("block", "疑似令牌赋值",
      r"(?i)['\"]?\b(access_token|api_key|apikey|secret|app_secret|client_secret"
-     r"|token)\b['\"]?\s*[:=]\s*[\"']?[A-Za-z0-9_\-]{16,}"),
+     r"|token)\b['\"]?\s*[:=]\s*[\"']?[A-Za-z0-9_\-]{16,}", "prose"),
     ("block", "密码赋值",
-     r"(?i)(password|passwd|pwd|密码|口令)\s*[:=：]\s*[\"']?\S{4,}"),
+     r"(?i)(password|passwd|pwd|密码|口令)\s*[:=：]\s*[\"']?\S{4,}", "prose"),
     # 身份证/银行卡：必须排除小数（行情数据里 4.4016506189821225 这类会被误判）
-    ("block", "身份证号", r"(?<![\d.\-])\d{17}[\dXx](?![\d.])"),
-    ("block", "银行卡号", r"(?<![\d.\-])(?:62|4\d|5[1-5])\d{14,17}(?![\d.])"),
+    ("block", "身份证号", r"(?<![\d.\-])\d{17}[\dXx](?![\d.])", "all"),
+    ("block", "银行卡号", r"(?<![\d.\-])(?:62|4\d|5[1-5])\d{14,17}(?![\d.])", "all"),
 
     # --- WARN：可能敏感，人工看一眼 ---
-    ("warn", "手机号", r"(?<!\d)1[3-9]\d{9}(?!\d)"),
-    ("warn", "邮箱", r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}"),
+    ("warn", "手机号", r"(?<!\d)1[3-9]\d{9}(?!\d)", "all"),
+    ("warn", "邮箱", r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}", "all"),
     ("warn", "资金/持仓字样",
      r"(持仓|成本价|浮盈|浮亏|可用资金|总资产|账户余额|盈亏|买入价|卖出价|"
-     r"佣金|手续费|仓位|本金|净值曲线|成交明细)"),
+     r"佣金|手续费|仓位|本金|净值曲线|成交明细)", "all"),
 ]
 
 # 这些后缀是二进制/压缩内容，只做文件名判定，不做内容正则
 BINARY_EXT = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico",
               ".zip", ".gz", ".7z", ".pdf", ".xlsx", ".docx", ".pptx"}
+
+# 文档类文件：低置信度的「赋值式」规则只看正文，跳过代码块与反引号
+DOC_EXT = {".md", ".txt", ".rst"}
+
+
+def _strip_code(text):
+    """剥掉 fenced code block 与行内反引号内容，避免文档引用规则时自我命中。"""
+    text = re.sub(r"```.*?```", " ", text, flags=re.S)
+    text = re.sub(r"`[^`\n]*`", " ", text)
+    return text
 
 # 扫描时跳过（体积大或本就是数据产物，含行情数字不含个人信息）
 SKIP_EXT = {".log", ".pyc", ".tmp"}
@@ -120,8 +134,9 @@ def check(path, data):
                 text = raw.decode("utf-8", "ignore")
 
     if text:
-        for level, name, pat in RULES:
-            m = re.search(pat, text)
+        prose = _strip_code(text) if os.path.splitext(path)[1].lower() in DOC_EXT else text
+        for level, name, pat, scope in RULES:
+            m = re.search(pat, prose if scope == "prose" else text)
             if m:
                 frag = m.group(0)
                 if len(frag) > 40:
