@@ -97,6 +97,12 @@ def main():
     print("local generated:", (pkg.get("d") or {}).get("generated", "?"),
           "bytes:", os.path.getsize(LOCAL))
     ok = _push_file(LOCAL, PATH)
+    # 盯盘池：页面运行时拉它，三站数据就不再依赖"谁今天发过"
+    wlocal = os.path.join(os.path.dirname(LOCAL), "watch-data.json")
+    if os.path.exists(wlocal):
+        ok = _push_file(wlocal, "dashboards/watch-data.json") and ok
+    else:
+        print("watch-data.json 缺失，跳过（先跑 build.py）")
     # 版本清单一起推：别的账号/别的机器打开仓库就能比对自己是不是旧代码
     vlocal = os.path.join(os.path.dirname(LOCAL), "VERSION.json")
     if os.path.exists(vlocal):
