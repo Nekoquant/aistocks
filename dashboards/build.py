@@ -1302,13 +1302,24 @@ _data_pkg = {"d": review_data, "watch": {"focus": focus_packed, "watch": watch_p
 _data_path = os.path.join(OUT, "review-data.json")
 with open(_data_path, "w", encoding="utf-8") as f:
     json.dump(_data_pkg, f, ensure_ascii=False, separators=(",", ":"))
-# 同源副本：Gitee 匿名读被限流时，页面回落到本站目录的 review-data.json
+# 同源副本：远端匿名读被限流时，页面回落到本站目录的 review-data.json
+# 三站（A/B/C）共用同一份产物：index.html 只差分享域名（各自的 og.png?sharecode），
+# 所以一次 build 写三个目录，避免"谁久没重 build 谁的版本就旧"。
+_OG_SRC = "https://signal-review-dashboard.app.workbuddy.host/og.png?sharecode=3OTNE5OH66"
+_OG_STATIONS = {
+    "review":   _OG_SRC,
+    "review_b": "https://signal-review-dashboard-b.app.workbuddy.host/og.png?sharecode=OGGBFXW7YR",
+    "review_c": "https://signal-review-dashboard-c3.app.workbuddy.host/og.png?sharecode=ABWJEYKUFO",
+}
 for _d in ("review", "review_b", "review_c"):
     _dst_dir = os.path.join(OUT, _d)
-    if os.path.isdir(_dst_dir):
-        shutil.copy2(_data_path, os.path.join(_dst_dir, "review-data.json"))
-with open(os.path.join(OUT, "review", "index.html"), "w", encoding="utf-8") as f:
-    f.write(rv_html)
+    if not os.path.isdir(_dst_dir):
+        continue
+    shutil.copy2(_data_path, os.path.join(_dst_dir, "review-data.json"))
+    _h = rv_html if _d == "review" else rv_html.replace(_OG_SRC, _OG_STATIONS[_d])
+    with open(os.path.join(_dst_dir, "index.html"), "w", encoding="utf-8") as f:
+        f.write(_h)
+    print("WROTE:", os.path.join(_dst_dir, "index.html"))
 write_pwa("review", "A股短线复盘", "复盘")
 
 print("WATCH focus=%d watch=%d" % (len(focus_packed), len(watch_packed)))
@@ -1317,5 +1328,4 @@ print("REVIEW generated=%s push=%d days=%d lhb=%d theme=%d mood=%d sector=%d pre
     len(review_data["mood"]["series"]), review_data["sector"]["count"],
     len(review_data["sector"]["prediction"]), len(review_data["hot"]["rows"])))
 print("WROTE:", os.path.join(OUT, "watch", "index.html"))
-print("WROTE:", os.path.join(OUT, "review", "index.html"))
 print("DATA JSON:", _data_path, os.path.getsize(_data_path))
