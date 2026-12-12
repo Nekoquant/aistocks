@@ -138,6 +138,26 @@ def main():
     print("待推 %d 个文件，共 %.2f MB" % (len(files), total / 1048576.0))
     if missing:
         print("本地缺失（跳过）：" + ", ".join(missing))
+
+    # 公开仓门禁：批量推也要过，别让「一次推 60 个」成为漏检的缝隙
+    try:
+        import privacy_guard
+        blocked = []
+        for rel, blob in files.items():
+            verdict, hits = privacy_guard.check(rel, blob)
+            if verdict == "block":
+                blocked.append((rel, hits))
+            elif verdict == "warn":
+                print("  [privacy] warn %-40s %s" % (rel, hits[0][1][:60]))
+        if blocked:
+            print("\n拒绝推送：以下文件含硬敏感内容，已中止（未发任何请求）")
+            for rel, hits in blocked:
+                print("  %-40s %s" % (rel, "；".join(h[1] for h in hits)[:90]))
+            print("这些内容应改用 remote.write_private() 进私有仓。")
+            return 2
+    except ImportError:
+        pass
+
     if dry:
         for k in sorted(files):
             print("  %-46s %8d" % (k, len(files[k])))
