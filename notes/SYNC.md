@@ -8,6 +8,7 @@
 
 ## 变更记录
 
+- 2026-12-12 15:50 [local] 2026-12-12 东财探测：push2=FAIL push2his=FAIL verdict=fail 连续全通 0 天（阈值 3）
 - 2026-12-12 15:47 [local] 三站同版+补跑守卫：build.py 一次写 review/review_b/review_c（仅分享域名不同，B/C 不再落后）；C 站重发成功(generated 15:46, published_at 15:47)；A 属另一账号、B 的 App(wbapp_QbxS2d7UBYY8AS4F8cx75q) 也属另一账号，均 SITES_ACCOUNT_MISMATCH 未发；run.bat 加幂等补跑守卫(generated 非今天即 build+push)，实测 STALE 补跑、FRESH 跳过；顺带修 run.bat 中文注释被 GBK 吞行导致的每分钟 python not found
 - 2026-12-12 13:02 [local] 隐私分层落地：新增 privacy_guard.py 写入门禁（BLOCK 令牌/私钥/密码/身份证/银行卡 + 文件名规则，WARN 手机/邮箱/持仓字样），已接入 remote.write() 与 push_github.py，64 文件复扫 0 拦 7 提示；新建私有仓 Nekoquant/aistocks-private（private，不镜像）配 remote.write_private/read_private，实测写入+回读+公开源读不到三步通过；四个定时任务加「第零步工作区确认」，云电脑缺目录时一行 curl 拿 boot.py 自举；新增 notes/CLOUD-DEV.md 说明云端改码怎么交接。
 - 2026-12-12 12:16 [local] GitHub 建为主仓（Nekoquant/aistocks，public，scope=repo，5000 次/时）：61 文件 8.11MB 经 Git Data API 单次提交 291b77ce 推完，review.py 指纹 6efd3aab 与本地逐字节一致；GitCode 补齐 13 个新增文件作镜像。云电脑冷启动实测：空目录一行 curl 拿 boot.py → 全量 61 文件 63.9s 0 失败 → build.py 产出 review 447KB / watch 57KB / review-data 319KB。修 build.py 两处：WD 优先同级 watchlist.json（原写死 D 盘）、自动建 review/watch 输出目录。
