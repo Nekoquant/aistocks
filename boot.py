@@ -64,8 +64,8 @@ CORE = [
     "position_sync.py", "sync.py", "pool.py", "push.py", "net_proxy.py",
     "ths_sync.py", "checkday.py", "em_probe.py",
     "backtest_signals.py", "generate_backtest_report.py", "xhs_index_check.py",
-    # 台账
-    "notes/SYNC.md",
+    # 台账与说明
+    "notes/SYNC.md", "notes/CLOUD-BOOT.md",
     # 看板
     "dashboards/build.py", "dashboards/sync_mirrors.py",
     "dashboards/push_dashboard_data.py", "dashboards/push_pub_state.py",
