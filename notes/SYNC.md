@@ -19,6 +19,7 @@
 
 ## 变更记录
 
+- 2026-12-12 15:55 [local] 仓库加自检入口：AGENTS.md(30秒自检) + README + 台账顶部发布前必读；build.py 注入 feature-ver 并出 VERSION.json(2026-12-12.1)，push_dashboard_data 一并推；check_station.py 同时查本地与线上站点，B 判 STALE(本地新/线上旧需重发)，C FRESH
 - 2026-12-12 15:50 [local] 2026-12-12 东财探测：push2=FAIL push2his=FAIL verdict=fail 连续全通 0 天（阈值 3）
 - 2026-12-12 15:47 [local] 三站同版+补跑守卫：build.py 一次写 review/review_b/review_c（仅分享域名不同，B/C 不再落后）；C 站重发成功(generated 15:46, published_at 15:47)；A 属另一账号、B 的 App(wbapp_QbxS2d7UBYY8AS4F8cx75q) 也属另一账号，均 SITES_ACCOUNT_MISMATCH 未发；run.bat 加幂等补跑守卫(generated 非今天即 build+push)，实测 STALE 补跑、FRESH 跳过；顺带修 run.bat 中文注释被 GBK 吞行导致的每分钟 python not found
 - 2026-12-12 13:02 [local] 隐私分层落地：新增 privacy_guard.py 写入门禁（BLOCK 令牌/私钥/密码/身份证/银行卡 + 文件名规则，WARN 手机/邮箱/持仓字样），已接入 remote.write() 与 push_github.py，64 文件复扫 0 拦 7 提示；新建私有仓 Nekoquant/aistocks-private（private，不镜像）配 remote.write_private/read_private，实测写入+回读+公开源读不到三步通过；四个定时任务加「第零步工作区确认」，云电脑缺目录时一行 curl 拿 boot.py 自举；新增 notes/CLOUD-DEV.md 说明云端改码怎么交接。
