@@ -35,8 +35,8 @@ rem Leave empty to auto-detect. Set to a full path if needed, e.g.
 rem set "PY_EXE=C:\Users\you\AppData\Local\Programs\WorkBuddy\resources\python\python.exe"
 set "PY_EXE=C:\Users\Atlas\.workbuddy\binaries\python\versions\3.13.12\python.exe"
 
-rem 2026-12-12: Gitee 两个号先后被封，改走 GitCode。注意 GitCode 网页侧 /raw/ 返回
-rem HTML 壳，纯文本直链在 api 域名下，且公开仓匿名可读（不需要令牌）。
+rem 2026-12-12: both Gitee accounts were banned one after another, so switch to GitCode.
+rem GitCode web /raw/ returns an HTML shell; plain text lives on the api host and is public.
 set "RAW=https://api.gitcode.com/api/v5/repos/neko-quant/aistocks/raw"
 set "PYTHONIOENCODING=utf-8"
 
@@ -108,6 +108,49 @@ rem ---------- rotate log at 5 MB ----------
 if exist alert.log for %%A in (alert.log) do if %%~zA GTR 5242880 del /q alert.log
 
 echo [%date% %time%] start session=%1 >> alert.log
+
+rem ---------- catch-up guard: rebuild when a day was missed ----------
+rem  If the App was offline or a scheduled run never fired, the board stays on yesterday
+rem  and that day is lost forever. So: look at review-data.json d.generated only.
+rem  Already today -> do nothing at all (idempotent). Otherwise rebuild + push once.
+rem  Dashboards dir lookup: DASH_DIR env -> %~dp0dashboards -> this machine's fixed path.
+set "DASH="
+if defined DASH_DIR if exist "%DASH_DIR%\build.py" set "DASH=%DASH_DIR%"
+if not defined DASH if exist "%~dp0dashboards\build.py" set "DASH=%~dp0dashboards"
+if not defined DASH if exist "C:\Users\Atlas\WorkBuddy\2026-11-09-23-38-50\dashboards\build.py" set "DASH=C:\Users\Atlas\WorkBuddy\2026-11-09-23-38-50\dashboards"
+if not defined DASH (
+  echo [%date% %time%] catch-up: dashboards dir not found, skip>> alert.log
+  goto :catchup_end
+)
+set "CU="
+if not exist "%DASH%\review-data.json" goto :catchup_nodata
+%PYCMD% -c "import json,datetime,sys;d=json.load(open(sys.argv[1],encoding='utf-8'))['d'];g=(d.get('generated') or '');print('STALE' if g[:10]!=datetime.date.today().isoformat() else 'FRESH',g[:16])" "%DASH%\review-data.json" > "%~dp0_catchup.tmp" 2>nul
+if exist "%~dp0_catchup.tmp" set /p CU=<"%~dp0_catchup.tmp"
+del /q "%~dp0_catchup.tmp" >nul 2>&1
+if not defined CU (
+  echo [%date% %time%] catch-up: review-data.json unreadable, skip>> alert.log
+  goto :catchup_end
+)
+echo [%date% %time%] catch-up check: %CU%>> alert.log
+if /i "%1"=="debug" echo Catch-up  : %CU%
+echo %CU%| findstr /b /c:"FRESH" >nul
+if not errorlevel 1 goto :catchup_end
+pushd "%DASH%"
+echo [%date% %time%] catch-up rebuild start>> "%~dp0alert.log"
+%PYCMD% build.py >> "%~dp0alert.log" 2>&1
+if errorlevel 1 echo [%date% %time%] catch-up build FAILED>> "%~dp0alert.log"
+%PYCMD% push_dashboard_data.py >> "%~dp0alert.log" 2>&1
+if errorlevel 1 echo [%date% %time%] catch-up push FAILED>> "%~dp0alert.log"
+popd
+goto :catchup_end
+:catchup_nodata
+echo [%date% %time%] catch-up: no review-data.json, skip>> alert.log
+:catchup_end
+rem Maintenance: run.bat guard runs the guard only and exits, used to verify it safely.
+if /i "%1"=="guard" (
+  echo [%date% %time%] guard-only mode, exit>> alert.log
+  exit /b 0
+)
 
 rem ---------- fetch latest code: alert.py + surge.py as ONE PAIR ----------
 rem  alert.py imports surge.py and uses constants that only exist in a recent
