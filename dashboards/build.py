@@ -25,6 +25,12 @@ def _find_wd():
 WD = _find_wd()
 OUT = os.path.dirname(os.path.abspath(__file__))
 
+# 功能版本号：改功能就手动 +1（日期.n），别自动加。
+# 它会被写进每份 index.html 的 <meta name=feature-ver>，并汇总到 dashboards/VERSION.json，
+# 这样别的账号/别的机器只要比一下这个字符串，就知道自己的站是不是旧代码，不用翻日志。
+FEATURE_VER = "2026-12-12.1"
+
+
 # 输出目录可能不存在：本机是历史遗留的现成目录，但 boot.py 拉下来的干净工作区里没有，
 # 不先建会在写 watch/index.html 时 FileNotFoundError（2026-12-12 云端冷启动实测）。
 for _d in ("review", "watch"):
@@ -1287,6 +1293,9 @@ watch_html = watch_html.replace("__WATCH__", json.dumps(watch_packed, ensure_asc
 watch_html = watch_html.replace("__NW__", str(len(watch_packed)))
 watch_html = watch_html.replace("__BUILDVER__", datetime.datetime.now().strftime("%m%d-%H%M"))
 watch_html = watch_html.replace("__SWREG__", SW_REGISTER)
+# 版本戳：别的账号靠它判断"我的站是不是旧代码"，比读日志可靠
+_META_VER = '<meta name="feature-ver" content="%s">\n' % FEATURE_VER
+watch_html = watch_html.replace("<title>", _META_VER + "<title>", 1)
 with open(os.path.join(OUT, "watch", "index.html"), "w", encoding="utf-8") as f:
     f.write(watch_html)
 write_pwa("watch", "A股盯盘", "盯盘")
@@ -1297,6 +1306,7 @@ rv_html = rv_html.replace("__DATA__", json.dumps(review_data, ensure_ascii=False
 rv_html = rv_html.replace("__GEN__", review_data["generated"])
 rv_html = rv_html.replace("__LHBDay__", review_data["lhb_day"])
 rv_html = rv_html.replace("__SWREG__", SW_REGISTER)
+rv_html = rv_html.replace("<title>", _META_VER + "<title>", 1)
 # 数据外置产物：供 Gitee contents API 分发，页面运行时 fetch 后覆盖内联快照
 _data_pkg = {"d": review_data, "watch": {"focus": focus_packed, "watch": watch_packed}}
 _data_path = os.path.join(OUT, "review-data.json")
@@ -1329,3 +1339,23 @@ print("REVIEW generated=%s push=%d days=%d lhb=%d theme=%d mood=%d sector=%d pre
     len(review_data["sector"]["prediction"]), len(review_data["hot"]["rows"])))
 print("WROTE:", os.path.join(OUT, "watch", "index.html"))
 print("DATA JSON:", _data_path, os.path.getsize(_data_path))
+
+# ---------------- 版本清单：给"别的账号/别的机器"看的一眼判据 ----------------
+# 功能与数据是两件事：数据靠 review-data.json 运行时拉，三站都不落后；
+# 落后的是 index.html 里的功能代码。所以判据是每份 HTML 的 feature-ver / sha。
+_hasher = __import__("hashlib")
+_v = {
+    "feature_ver": FEATURE_VER,
+    "built_at": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"),
+    "generated": review_data["generated"],
+    "stations": {},
+    "howto": "站点=最新 <-> 该目录 index.html 的 <meta name=feature-ver> 等于本文件 feature_ver。"
+             "不等就重跑 build.py 并重发该目录（发布工具按目录找 App，不要新建）。",
+}
+for _d in ("review", "review_b", "review_c", "watch", "watch_b", "watch_c"):
+    _p = os.path.join(OUT, _d, "index.html")
+    if os.path.exists(_p):
+        _v["stations"][_d] = _hasher.sha1(open(_p, "rb").read()).hexdigest()[:10]
+with open(os.path.join(OUT, "VERSION.json"), "w", encoding="utf-8") as f:
+    json.dump(_v, f, ensure_ascii=False, indent=2)
+print("VERSION:", FEATURE_VER, os.path.join(OUT, "VERSION.json"))
