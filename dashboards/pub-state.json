@@ -1,0 +1,38 @@
+{
+  "updated": "2026-12-12 11:42",
+  "note": "published_at 为各账号最后一次发布该目录的时间；hub 选最大者跳转。数据已外置到 Gitee，三子站数据一致，差异只在功能版本。",
+  "review": {
+    "A": {
+      "published_at": "2026-12-11 23:09",
+      "shareLink": "https://signal-review-dashboard.app.workbuddy.host/?sharecode=3OTNE5OH66",
+      "account": "主账号"
+    },
+    "B": {
+      "published_at": "2026-12-12 00:05",
+      "shareLink": "https://signal-review-dashboard-b.app.workbuddy.host/?sharecode=OGGBFXW7YR",
+      "account": "账号B"
+    },
+    "C": {
+      "published_at": "2026-12-12 11:42",
+      "shareLink": "https://signal-review-dashboard-c3.app.workbuddy.host/?sharecode=ABWJEYKUFO",
+      "account": "账号C"
+    }
+  },
+  "watch": {
+    "A": {
+      "published_at": "2026-12-11 23:09",
+      "shareLink": "https://stock-live-dashboard-82459.app.workbuddy.host/?sharecode=3DT5F4Q6FT",
+      "account": "主账号"
+    },
+    "B": {
+      "published_at": "2026-12-12 00:05",
+      "shareLink": "https://a-share-watch-dashboard-b.app.workbuddy.host/?sharecode=UKPLEX4ATY",
+      "account": "账号B"
+    },
+    "C": {
+      "published_at": "2026-12-12 11:42",
+      "shareLink": "https://a-share-watch-dashboard-c3.app.workbuddy.host/?sharecode=ANIXR76OJN",
+      "account": "账号C"
+    }
+  }
+}

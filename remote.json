@@ -1,0 +1,22 @@
+{
+  "primary": "github",
+  "mirrors": ["gitcode"],
+  "read_order": ["gitcode", "github", "github_web", "gitee"],
+  "provider": {
+    "github": {
+      "owner": "Nekoquant",
+      "repo": "aistocks",
+      "branch": "master"
+    },
+    "gitcode": {
+      "owner": "neko-quant",
+      "repo": "aistocks",
+      "branch": "master"
+    },
+    "gitee": {
+      "owner": "",
+      "repo": "aistocks",
+      "branch": "master"
+    }
+  }
+}
