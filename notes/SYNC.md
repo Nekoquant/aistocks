@@ -19,6 +19,7 @@
 
 ## 变更记录
 
+- 2026-12-13 22:06 [local] 雪球简报 12-13（周日休市）：focus 三只（601579/600059/000066）；Gitee raw 仍 403 blocked，改走 GitCode/GitHub 备份源（与本机副本 MD5 一致）；行情取 12-11 收盘；样本 63 条（会稽山34/古越龙山13/长城16），窗口 12-11 15:00→12-13 22:00
 - 2026-12-13 15:54 [local] 2026-12-13 切换口径改为：下周（12-14~12-20）全周稳定可通 → 12-21 起才切回东财板块日K（原「连续3天→12-14切」作废）。em_probe.py 已同步：NEED_DAYS 3→7，新增 week 窗口判定 + switch_not_before=2026-12-21，边界自测通过
 - 2026-12-13 15:50 [local] 2026-12-13 东财探测：push2=OK push2his=OK verdict=ok 连续全通 1 天（阈值 3）
 - 2026-12-12 17:16 [local] A账号(uid be827290)用通用提示词完成同步：自检仅A两站STALE(线上无版本戳)，B/C四站FRESH；本地六目录已2026-12-12.2不build不push；review/watch(A)发布成功shareLink不变，mark_publish登记A两站17:15，pub-state推GitCode verify OK；线上复核六站全部feature_ver=2026-12-12.2，三站同步达成。hub线上SNAPSHOT仍C(C账号发布、A无权重发，运行时按published_at已跳A17:15)
