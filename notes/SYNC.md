@@ -19,6 +19,7 @@
 
 ## 变更记录
 
+- 2026-12-14 16:07 [local] 12-14 东财切换判定：12-10 fail(rc56) / 12-11 缺测 / 12-12 fail(rc56) / 12-13 ok(both OK) / 12-14 partial(push2 rc56×3复核, push2his OK) → 保持合成 synth。周窗口 12-14~12-20 首日即坏，全周稳定已不可能，ready=False，最早可切 12-21
 - 2026-12-14 15:54 [local] 15:50 上午推送票10:30后表现复盘：74条去重信号推送价→收盘均值-1.53%/胜率22%，10:30前批次10:30→收盘胜率仅11%；早盘追高pct(09:40-50涨超5%)n19均值-3.07%胜率5%是最大噪音源；跌超5%反而+3.32%胜率80%；10:30跌破VWAP后续-2.74%。建议：追高类加VWAP站稳过滤+涨幅>7%不追+早盘窗口收紧
 - 2026-12-14 15:50 [local] 2026-12-14 东财探测：push2=FAIL(112ms,空响应) push2his=OK(102ms,n=3) verdict=partial 连续全通 0 天；下周窗口 2026-12-14~2026-12-20 已通 0/7（失败 1 缺测 0 未到 6）→ 全周稳定=否，切换最早 2026-12-21（12-09 起本机 IP 被掐断，今日板块列表仍不通，继续用成分股合成）
 - 2026-12-14 15:47 [local] 15:40 看板刷新（2026-12-14 交易日）：采集七段中三段降级——①market_mood 东财涨跌家数 6 次重试全败(rc=56)退新浪兜底(涨3450/跌1613/平159 广度68.1%)，量能序列为空跳过未覆盖旧数据；②hot_monitor 腾讯日K连续失败改用新浪不复权；③lhb_history 补齐失败x3，根因 web.ifzq.gtimg.cn 被 waf.tencent.com/501 拦截(交易日历取不到)，data/lhb_history.json 保留 15:31 版(schema2/22日/659条)未损坏，17:32 任务可再试。sector --source synth 正常(source=synth count=157 degraded=false 日历10日 pred=5)；news 120条/题材15；etf_flow 份额法回退至 2026-12-11(上交所当日份额未发布，预期行为) 总净申赎 124.09亿净申购 有效11/16 深市跳过；sentiment T=46.2 R=12.6。build OK：REVIEW generated=2026-12-14 15:46 mood=18 sector=157 pred=5 hot=6 lhb=15 theme=12，feature-ver 2026-12-12.2。发布失败：workbuddy_sites_deploy 返回 SITES_ACCOUNT_MISMATCH(appId wbapp_pjLZSkeNyY06JLaKL5BSqw 属另一账号)，按纪律未重试未改投其他目录，线上 review 链接仍是旧版；需切回原发布账号后再发。
