@@ -19,6 +19,7 @@
 
 ## 变更记录
 
+- 2026-12-14 15:47 [local] 15:40 看板刷新（2026-12-14 交易日）：采集七段中三段降级——①market_mood 东财涨跌家数 6 次重试全败(rc=56)退新浪兜底(涨3450/跌1613/平159 广度68.1%)，量能序列为空跳过未覆盖旧数据；②hot_monitor 腾讯日K连续失败改用新浪不复权；③lhb_history 补齐失败x3，根因 web.ifzq.gtimg.cn 被 waf.tencent.com/501 拦截(交易日历取不到)，data/lhb_history.json 保留 15:31 版(schema2/22日/659条)未损坏，17:32 任务可再试。sector --source synth 正常(source=synth count=157 degraded=false 日历10日 pred=5)；news 120条/题材15；etf_flow 份额法回退至 2026-12-11(上交所当日份额未发布，预期行为) 总净申赎 124.09亿净申购 有效11/16 深市跳过；sentiment T=46.2 R=12.6。build OK：REVIEW generated=2026-12-14 15:46 mood=18 sector=157 pred=5 hot=6 lhb=15 theme=12，feature-ver 2026-12-12.2。发布失败：workbuddy_sites_deploy 返回 SITES_ACCOUNT_MISMATCH(appId wbapp_pjLZSkeNyY06JLaKL5BSqw 属另一账号)，按纪律未重试未改投其他目录，线上 review 链接仍是旧版；需切回原发布账号后再发。
 - 2026-12-14 15:36 [local] 15:30 收评+看板：2026-12-14 七段采集全通（sector source=synth count=157 pred=5 无降级；hot 371只关注6；news 119条题材15；etf_flow 份额法 dataDate=2026-12-11 净申购124.09亿；sentiment T=46.2 R=12.6；lhb 补至22交易日659只，当日榜待17:32）；market_mood 东财涨跌家数6次重试全失败(empty body rc=56)已新浪兜底=降级；review.py 指纹6efd3aab校验通过；build REVIEW generated=15:34 mood=18 sector=157 pred=5 hot=6；sync_mirrors 四目录 meta:kept；push_dashboard_data 三文件校验OK；review 目录 SITES_ACCOUNT_MISMATCH 改发 review_c 成功 https://signal-review-dashboard-c3.app.workbuddy.host/?sharecode=ABWJEYKUFO；线上自检全通过
 - 2026-12-14 15:20 [local] 15:15 收评：指数微红个股偏强、科创50独跌，电力领涨且为新首板方向，权重拖累指数
 - 2026-12-14 14:13 [local] 14:10 盘中简报：小盘普涨(涨3340/中位数+0.41%)、科创50领跌1.92%，涨停43家集中电力，双成药业唯一双信号共振，ETF 13:55一个较强放量窗
