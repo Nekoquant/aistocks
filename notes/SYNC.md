@@ -19,6 +19,7 @@
 
 ## 变更记录
 
+- 2026-12-14 15:36 [local] 15:30 收评+看板：2026-12-14 七段采集全通（sector source=synth count=157 pred=5 无降级；hot 371只关注6；news 119条题材15；etf_flow 份额法 dataDate=2026-12-11 净申购124.09亿；sentiment T=46.2 R=12.6；lhb 补至22交易日659只，当日榜待17:32）；market_mood 东财涨跌家数6次重试全失败(empty body rc=56)已新浪兜底=降级；review.py 指纹6efd3aab校验通过；build REVIEW generated=15:34 mood=18 sector=157 pred=5 hot=6；sync_mirrors 四目录 meta:kept；push_dashboard_data 三文件校验OK；review 目录 SITES_ACCOUNT_MISMATCH 改发 review_c 成功 https://signal-review-dashboard-c3.app.workbuddy.host/?sharecode=ABWJEYKUFO；线上自检全通过
 - 2026-12-14 15:20 [local] 15:15 收评：指数微红个股偏强、科创50独跌，电力领涨且为新首板方向，权重拖累指数
 - 2026-12-14 14:13 [local] 14:10 盘中简报：小盘普涨(涨3340/中位数+0.41%)、科创50领跌1.92%，涨停43家集中电力，双成药业唯一双信号共振，ETF 13:55一个较强放量窗
 - 2026-12-14 10:14 [local] 10:13 盘中简报：小盘普涨、权重与科创走弱，涨停34家集中电力，6只突破信号无强共振
