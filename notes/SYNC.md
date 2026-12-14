@@ -19,6 +19,7 @@
 
 ## 变更记录
 
+- 2026-12-14 16:13 [local] 12-14 15:40 看板刷新（续）：review 与 review_c 两个目录均 SITES_ACCOUNT_MISMATCH（App wbapp_pjLZSkeNyY06JLaKL5BSqw / wbapp_UEZblJ20dZ7SQaCtMQj4u0 均属另一账号），当前登录账号与 15:30 那轮成功发布的账号不同；按工具指引停止重试、不改发其他目录，线上两个链接均保持旧数据未更新，需用户切回原发布账号。
 - 2026-12-14 16:13 [local] 12-14 15:40 看板刷新：七段采集完成（涨停50/炸板42/炸板率45.7%/T=46.2/R=12.6），build 正常（mood=18 sector=157 pred=5 hot=6），但发布失败 SITES_ACCOUNT_MISMATCH（review 目录的 App wbapp_pjLZSkeNyY06JLaKL5BSqw 属另一账号，accounts.json 当前绑定为 C）；线上仍为旧数据。降级三处：market_mood 涨跌家数东财失败退新浪兜底(涨3450/跌1613)、量能序列空跳过、hot_monitor 腾讯日K连续失败改新浪不复权。板块 source=synth count=157 cal=10日 pred=5 正常。lhb_history 三次失败(东财交易日历请求失败)但 data/lhb_history.json 为今日15:31已刷新版本(22天/659条)。etf_flow 份额法 dataDate=2026-12-11 总净申赎+124.09亿(净申购) 有效11/16，深市快照归属不明跳过。
 - 2026-12-14 16:07 [local] 12-14 东财切换判定：12-10 fail(rc56) / 12-11 缺测 / 12-12 fail(rc56) / 12-13 ok(both OK) / 12-14 partial(push2 rc56×3复核, push2his OK) → 保持合成 synth。周窗口 12-14~12-20 首日即坏，全周稳定已不可能，ready=False，最早可切 12-21
 - 2026-12-14 15:54 [local] 15:50 上午推送票10:30后表现复盘：74条去重信号推送价→收盘均值-1.53%/胜率22%，10:30前批次10:30→收盘胜率仅11%；早盘追高pct(09:40-50涨超5%)n19均值-3.07%胜率5%是最大噪音源；跌超5%反而+3.32%胜率80%；10:30跌破VWAP后续-2.74%。建议：追高类加VWAP站稳过滤+涨幅>7%不追+早盘窗口收紧
