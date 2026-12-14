@@ -19,6 +19,7 @@
 
 ## 变更记录
 
+- 2026-12-14 17:36 [local] 12-14 17:36 补发（B账号）：17:32 lhb_history 补当日 62 只→23 交易日/680 只；17:33 q.json 刷新后 build 17:34（lhb_day=2026-12-14，lhb 15 条，lhb_hist 680/23）；发布 review_b 成功（B 账号，https://signal-review-dashboard-b.app.workbuddy.host/?sharecode=OGGBFXW7YR），mark_publish B 登记(17:34)+push_dashboard_data 三文件 verify OK；线上自检通过（标题/5 tab/6 KPI/T46.2 R12.6/神秘力量单口径/份额法 +124.09 亿 12-11 比 12-10/主线 5 卡/20×10 日历/最近龙虎榜 2026-12-14 15 条/连板梯队龙虎榜徽标）；约定：以后 15:40 遇 SITES_ACCOUNT_MISMATCH 改发当前账号对应目录（本号=B→review_b）并 mark_publish 登记。
 - 2026-12-14 17:33 [local] 17:32 龙虎榜：上榜62只；净买前三 神州信息+2.99亿/九安医疗+2.08亿/精锻科技+1.73亿；首板5(精锻科技/新特电气/深圳瑞捷/首开股份/华电能源)、二波17、新股1(益坤电气920222)；机构席位买入以东方海洋(2家+1.88亿)/闽东电力(3家+0.35亿)/精锻科技(1家+0.43亿)为主，神州信息/九安医疗/云鼎科技为纯游资接力。
 - 2026-12-14 16:13 [local] 12-14 15:40 看板刷新（续）：review 与 review_c 两个目录均 SITES_ACCOUNT_MISMATCH（App wbapp_pjLZSkeNyY06JLaKL5BSqw / wbapp_UEZblJ20dZ7SQaCtMQj4u0 均属另一账号），当前登录账号与 15:30 那轮成功发布的账号不同；按工具指引停止重试、不改发其他目录，线上两个链接均保持旧数据未更新，需用户切回原发布账号。
 - 2026-12-14 16:13 [local] 12-14 15:40 看板刷新：七段采集完成（涨停50/炸板42/炸板率45.7%/T=46.2/R=12.6），build 正常（mood=18 sector=157 pred=5 hot=6），但发布失败 SITES_ACCOUNT_MISMATCH（review 目录的 App wbapp_pjLZSkeNyY06JLaKL5BSqw 属另一账号，accounts.json 当前绑定为 C）；线上仍为旧数据。降级三处：market_mood 涨跌家数东财失败退新浪兜底(涨3450/跌1613)、量能序列空跳过、hot_monitor 腾讯日K连续失败改新浪不复权。板块 source=synth count=157 cal=10日 pred=5 正常。lhb_history 三次失败(东财交易日历请求失败)但 data/lhb_history.json 为今日15:31已刷新版本(22天/659条)。etf_flow 份额法 dataDate=2026-12-11 总净申赎+124.09亿(净申购) 有效11/16，深市快照归属不明跳过。
