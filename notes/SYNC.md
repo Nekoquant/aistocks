@@ -19,6 +19,7 @@
 
 ## 变更记录
 
+- 2026-12-16 19:54 [local] 19:56 热门异动扩容：hot_monitor.py 新增全市场成交额前100（新浪 Market_Center sort=amount）候选，叠加保留门槛「10日涨幅≥30% 或 10日区间最大涨幅≥30%（收盘价口径）」→新档位『热榜活跃』，行内新增 runup10/amt_rank/amt_yi/in_mkt_hot；自选+涨停 360 只 + 热榜新增 6 只，共展示 9 只（关注3+热榜活跃6）。build.py 透传 universe、FEATURE_VER 2026-12-16.2，模板加『10日最大/成交额』两列与口径注；重建 hot=9 并发布 review_b(OGGBFXW7YR)+mark_publish+push_dashboard_data 三文件校验OK，线上 feature-ver 已核 2026-12-16.2。
 - 2026-12-16 19:19 [local] 19:20 量能兜底改造（用户约定：腾讯指数日K不可用时量能改用财经媒体口径）：market_mood.py 新增 fetch_turnover_media()（东财快讯/同花顺/华尔街见闻+news.json 缓存，优先「沪深两市成交额」，排除ETF口径，记 vol_amt_yi/vol_amt_source/vol_amt_quote/vol_amt_chg_yi/vol_amt_ratio，仅写最新日、不动 vol_yi 亿股）；19:15 实测腾讯恢复，--volume 补齐 12-15(947.4亿股 -13.7%)、12-16(903.0亿股 -15.8% 明显缩量)，媒体兜底实测可解析出 14017.40 亿元（华尔街见闻 15:05 收评）。build.py 系列字段透传 + 模板量能区支持媒体口径分支渲染；FEATURE_VER 2026-12-16.1。重建 generated=19:18 并重发 review_b（OGGBFXW7YR）+ mark_publish + push_dashboard_data 三文件 OK，线上 feature-ver=2026-12-16.1、generated 19:18。量能已上页面：两市成交 903 亿股、前10日均量 1072.6 亿股、-15.8%。
 - 2026-12-16 19:13 [local] 19:12 手工调整focus：东方海洋(002086)/海天瑞声(688787)加入，中国长城(000066)降为watch(保留自选池)。本地权威已改，focus现为会稽山/古越龙山/海天瑞声/东方海洋。
 - 2026-12-16 17:33 [local] 17:32 龙虎榜：上榜60只，净买第一兆威机电+2.69亿(机构4家净买2.43亿主导)；首板4只(千里科技/永杉锂业/思特奇/*ST动力)，二波14、新股2；review_b看板lhb=15已发布并推送数据，verify OK
