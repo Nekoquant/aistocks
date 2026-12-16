@@ -19,6 +19,7 @@
 
 ## 变更记录
 
+- 2026-12-16 10:12 [local] 10:10 盘中简报：三大指数低开走弱、个股普跌（730涨/4777跌，中位数-1.29%），权重相对抗跌；两市成交4829亿；涨停17家集中地产/环境治理/软件；信号22个，浙大网新唯一双共振已推微信；ETF无较强协同放量（偏买占优）
 - 2026-12-15 17:34 [local] 17:32 龙虎榜：上榜78只，华胜天成+6.07亿居首（跌6.3%跌幅偏离上榜，北向+游资）；首板5只（巨轮智能/华昌达/尚水智能/汉马科技/德昌股份），巨轮智能首板纯游资接力；猎奇智能4机构席位、领先股份3机构席位最集中；review_b看板已重建发布并推数据，lhb=15。
 - 2026-12-15 15:50 [local] 2026-12-15 东财探测：push2=FAIL push2his=OK verdict=partial 连续全通 0 天（新口径：本周 12-14~12-20 需全周 7/7 稳定，最早 12-21 切换）
 - 2026-12-15 15:48 [local] 15:40 看板刷新（2026-12-15 交易日）：涨停40/炸板28(41.2%)/最高3板，赚钱广度40.2%，情绪温度 T=17.2 修复指数 R=-58.7；板块 source=synth count=157 日历10日 预判主线5条（白酒概念/电子支付/水域改革/水产品/高压快充）；份额法净申赎 dataDate=2026-12-14 总净申赎 +34.27 亿(净申购) 有效 11/16，深市快照归属不明跳过（预期）；build generated=2026-12-15 15:45 mood=19 sector=157 pred=5 hot=1；发布 dashboards/review 报 SITES_ACCOUNT_MISMATCH（App 属 A 账号），按 12-14 约定改发 review_b 成功 https://signal-review-dashboard-b.app.workbuddy.host/?sharecode=OGGBFXW7YR ，已 mark_publish review B + push_dashboard_data 三文件校验 OK；线上自检通过（tab 顺序、份额法卡片、5 主线卡、20×10 日历、龙虎榜徽标）。降级/失败：①market_mood 东财涨跌家数 empty body(rc=56) 6 次重试失败→新浪兜底；②量能序列 sh000001/sz399106 拉取失败，跳过不动已有数据；③hot_monitor 腾讯日K连续失败→全局改新浪不复权；④lhb_history --days 20 失败（东财日历 JSON 解析失败），lhb_history.json 仍为 12-14 版（23 天），待 17:32 任务补；⑤hub 重发 SITES_ACCOUNT_MISMATCH 未发，线上入口仍指向旧状态。
