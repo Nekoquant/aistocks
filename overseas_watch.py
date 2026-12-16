@@ -15,8 +15,8 @@
 
 告警规则（阈值 2026-12-04 定，BTC 2026-12-05 定）：
   - 基准 = 昨收/昨结算；涨跌幅 = (现价 - 基准) / 基准
-  - 触发阈值：股指/商品 |pct| >= 1.0%；BTC |pct| >= 3.0%（高波动，避免推到炸）
-  - 分档：股指/商品 [1,1.5,2,3,5]%；BTC [3,5,8,12]%
+  - 触发阈值：股指/黄金 |pct| >= 1.0%；原油 >= 1.5%（2026-12-16 调整）；BTC >= 3.0%
+  - 分档：股指/黄金 [1,1.5,2,3,5]%；原油 [1.5,2,3,5]%；BTC [3,5,8,12]%
     同方向首次跨越某档推一次，同档重复跨越不推
   - 方向反转（跌↔涨）重置档位；|pct| < 0.5% 回归平静则清空（滞回防抖）
   - 静默时段 01:30-07:30 北京时间：只记不推，恢复后首轮汇总补推
@@ -59,7 +59,7 @@ CODES = {
     "KOSPI": ("znb_KOSPI",     "韩国KOSPI",  1.0, [1.0, 1.5, 2.0, 3.0, 5.0], 0.5, 3.0),
     "BTC":   ("btc_btcbtcusd", "比特币",     3.0, [3.0, 5.0, 8.0, 12.0],    1.5, 8.0),
     "GC":    ("hf_GC",         "纽约黄金",   1.0, [1.0, 1.5, 2.0, 3.0, 5.0], 0.5, 3.0),
-    "CL":    ("hf_CL",         "纽约原油",   1.0, [1.0, 1.5, 2.0, 3.0, 5.0], 0.5, 3.0),
+    "CL":    ("hf_CL",         "纽约原油",   1.5, [1.5, 2.0, 3.0, 5.0],    0.5, 3.0),
 }
 THRESHOLD = 1.0                 # 默认触发阈值 %（各标的以 CODES 内为准）
 TIERS = [1.0, 1.5, 2.0, 3.0, 5.0]
@@ -179,6 +179,11 @@ def decide(sym, q, st, t):
             return False, "回归平静，清空档位"
         return False, ""
 
+    # 触发阈值下限（2026-12-16 修：原 threshold 解包后未使用，首触实际只看 tiers[0]；
+    # 这里显式生效，与 CL 的 1.5% 配置双保险，对其余标的无影响因 threshold==tiers[0]）
+    if a < threshold:
+        return False, ""
+
     # 方向反转：重置
     if rec and rec["dir"] != direction:
         st["alerts"].pop(sym, None)
@@ -235,7 +240,7 @@ def render(events, quiet_mode=False, t=None):
             arrow, q["name"], q["px"], q["pct"], reason))
         if stamp:
             lines.append("   行情时间 %s" % stamp)
-    lines.append("基准昨收/昨结算 · 股指/商品±1%、BTC±3% · 2分钟扫描")
+    lines.append("基准昨收/昨结算 · 股指/黄金±1%、原油±1.5%、BTC±3% · 2分钟扫描")
     lines.append("对A股开盘有直接传导，注意相关板块联动风险。")
     return title, "\n".join(lines)
 
@@ -265,7 +270,7 @@ def cmd_check(push=True):
         for sym, item in st["quiet"].items():
             q = quotes.get(sym)
             if q:
-                events.append((sym, q, "静默期曾触 ±1%"))
+                events.append((sym, q, "静默期曾触阈值"))
         st["quiet"] = {}
         log("QUIET-FLUSH %d 条补推" % len(events))
 
