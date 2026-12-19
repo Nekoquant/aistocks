@@ -19,6 +19,7 @@
 
 ## 变更记录
 
+- 2026-12-19 21:38 [local] 21:38 潇潇号确立为 C 号：裸域名主站两个应用改名 信号复盘看板C / 盯盘看板C（直接调 /applications/publish 带 name + 潇潇会话 id，linkChanged=false，sharecode 3OTNE5OH66 / 3DT5F4Q6FT 不变）；accounts.json 增加 C=be827290 绑定（check C HIT）；同步更新 AGENTS.md / notes/PROMPT-SYNC.md / 切号任务清单.md。
 - 2026-12-19 18:11 [local] 刷新任务发布目录改 review_c（2026-12-19 18:11）：按用户要求把两个定时刷新任务的发布目录从 review 主站改为 review_c。①af7d056f（15:40 看板刷新）：环境段发布目录与第四步 workbuddy_sites_deploy 目录均改 dashboards/review_c；②97569cb9（15:30 收评+看板）：第七步发布目录改 <dashboards>/review_c，并把 SITES_ACCOUNT_MISMATCH 兜底措辞从『改用 review_b/review_c』改为『当前登录不是绑定 c3 站的账号须切到代号 A 账号后再发，不改投其他目录』。两任务其余采集/自检/汇报/纪律一字未动，domainPrefix/appName 保持 signal-review-dashboard/信号复盘看板（已存在 app 忽略前缀、链接不变）。背景：代号对调后当前号(b9076b54)=代号A名下 c3 站，发 review 主站会 MISMATCH；站点层标签未动，hub 谁最新跳谁规则不变。
 - 2026-12-19 17:32 [local] 账号代号对调（2026-12-19，链接不变）：当前号 uid b9076b54 由 C 改绑为 A，accounts.json 已改，wb_account.py check A=HIT/check C=未绑定(待切号后 bind C)。账号标签与站点标识解耦：A号名下仍是c3站(review_c/watch_c)、原A号改名C后名下仍是主站(review/watch)；站点层 pub-state/check_station/mark_publish/hub/build/patch_og/sync_mirrors 的 A/B/C/D 标识一律未动，线上链接不变。hub 跳转规则不变：仍按 published_at 取最新站，谁最新跳谁（D 最新才跳 D，非固定跳 D）。已更新 项目MEMORY.md 与 dashboards/切号任务清单.md 记录新映射。遗留：15:40/15:30 刷新任务提示词仍写发 review 主站，当前号(A)发会 MISMATCH，是否改为 review_c 待用户确认。
 - 2026-12-19 17:31 [local] 15:30 收评+看板：2026-12-19 为周六非交易日，review.py --mode close 返回 skip=weekend，按规则整轮跳过（未采集、未 build、未发布）；review.py 指纹校验通过 6efd3aab…，远端 watchlist 与本机 sha256 一致（f2e52f87…）未覆盖本地，q.json 仅含 skip 标记。
