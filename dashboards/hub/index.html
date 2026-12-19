@@ -5,16 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache,no-store,must-revalidate">
 <meta name="theme-color" content="#050505">
-<meta name="description" content="A股短线复盘：今日主线题材、板块轮动、龙虎榜与 ETF 资金流向，每日收盘后更新；盘中盯盘看板实时刷新。">
+<meta name="description" content="信号看板固定入口：自动跳转到最近更新的复盘 / 盯盘看板">
 <meta property="og:type" content="website">
-<meta property="og:title" content="A股短线复盘">
-<meta property="og:description" content="A股短线复盘：今日主线题材、板块轮动、龙虎榜与 ETF 资金流向，每日收盘后更新；盘中盯盘看板实时刷新。">
+<meta property="og:title" content="信号看板 · 固定入口">
+<meta property="og:description" content="信号看板固定入口：自动跳转到最近更新的复盘 / 盯盘看板">
 <meta property="og:image" content="https://a-share-dashboard-hub.app.workbuddy.host/og.png?sharecode=732L344HLO">
 <meta property="og:image:width" content="1080">
 <meta property="og:image:height" content="1080">
 <meta property="og:image:type" content="image/png">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="A股短线复盘">
+<meta name="twitter:title" content="信号看板 · 固定入口">
+<meta name="twitter:description" content="信号看板固定入口：自动跳转到最近更新的复盘 / 盯盘看板">
 <meta name="twitter:image" content="https://a-share-dashboard-hub.app.workbuddy.host/og.png?sharecode=732L344HLO">
 <meta itemprop="image" content="https://a-share-dashboard-hub.app.workbuddy.host/og.png?sharecode=732L344HLO">
 <link rel="image_src" href="https://a-share-dashboard-hub.app.workbuddy.host/og.png?sharecode=732L344HLO">
@@ -38,6 +39,17 @@ h1 span{color:#FF3344}
 .links{display:none;margin-top:22px;position:relative;z-index:1;max-width:340px;width:100%}
 .links a{display:block;margin:8px 0;padding:11px 16px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#fff;text-decoration:none;font-size:13px}
 .links a:active{background:rgba(255,255,255,.12)}
+.syncbar{display:none;margin-top:16px;padding:10px 14px;border-radius:10px;background:rgba(255,170,0,.12);border:1px solid rgba(255,170,0,.35);color:#FFC857;font-size:12px;line-height:1.7;max-width:340px;position:relative;z-index:1;text-align:left}
+.syncbar b{color:#FFE0A3}
+.panel{display:none;margin-top:18px;max-width:420px;width:100%;text-align:left;position:relative;z-index:1}
+.panel h2{margin:0 0 8px;font-size:12px;font-weight:600;letter-spacing:.12em;color:rgba(255,255,255,.45)}
+.panel .row{display:flex;align-items:flex-start;gap:8px;padding:8px 12px;margin:6px 0;border-radius:9px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);font-size:12px;line-height:1.6}
+.panel .row.stale{background:rgba(255,170,0,.1);border-color:rgba(255,170,0,.32)}
+.panel .row .tag{flex:0 0 auto;font-weight:700;color:#FF3344}
+.panel .row.stale .tag{color:#FFC857}
+.panel .row a{color:#8FB8FF;text-decoration:none;word-break:break-all}
+.panel .row .meta{color:rgba(255,255,255,.5)}
+.panel .cmd{margin:10px 0 0;padding:9px 12px;border-radius:9px;background:#111;border:1px dashed rgba(255,255,255,.2);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;line-height:1.6;color:#9FE8C8;white-space:pre-wrap;word-break:break-all}
 @keyframes bounce{0%,80%,100%{opacity:.22;transform:translateY(0) scale(.82)}40%{opacity:1;transform:translateY(-3px) scale(1)}}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.art,h1,.sub{animation:none}.loader i{animation:none;opacity:.6}}
@@ -51,6 +63,8 @@ h1 span{color:#FF3344}
   <p class="sub">今日主线、板块轮动与龙虎榜，收盘后自动更新。<br>盘中有盯盘看板，实时看分时异动与资金流。</p>
   <div class="loader"><i></i><i></i><i></i></div>
   <div class="tip" id="tip">正在定位最近更新的版本…</div>
+  <div class="syncbar" id="syncbar"></div>
+  <div class="panel" id="panel"></div>
   <div class="links" id="links"></div>
 </div>
 <script>
@@ -70,27 +84,86 @@ h1 span{color:#FF3344}
   var SAME="pub-state.json";                 /* 同源副本：mark_publish 登记时写入 hub 目录 */
   if(location.search) SAME+=location.search; /* 带 sharecode，否则本站静态资源 403 */
   var FALLBACK={
-    review:"https://signal-review-dashboard.app.workbuddy.host/?sharecode=3OTNE5OH66",
-    watch:"https://stock-live-dashboard-82459.app.workbuddy.host/?sharecode=3DT5F4Q6FT"
+    review:"https://signal-review-dashboard-a.app.workbuddy.host/?sharecode=O237YM2WGU",
+    watch:"https://a-share-watch-dashboard-a.app.workbuddy.host/?sharecode=TTI4IMUK42"
   };
-  /* 读不到发布状态时的静态兜底：三个账号各一条（顺序新→旧），保证总能进去 */
+  /* 读不到发布状态时的静态兜底：四个账号各一条（顺序新→旧），保证总能进去 */
   var MIRRORS={
-    review:[["C","https://signal-review-dashboard-c3.app.workbuddy.host/?sharecode=ABWJEYKUFO"],
+    review:[["A","https://signal-review-dashboard-a.app.workbuddy.host/?sharecode=O237YM2WGU"],
+            ["D","https://signal-review-dashboard-d.app.workbuddy.host/?sharecode=IMV47MLAXV"],
             ["B","https://signal-review-dashboard-b.app.workbuddy.host/?sharecode=OGGBFXW7YR"],
-            ["A","https://signal-review-dashboard.app.workbuddy.host/?sharecode=3OTNE5OH66"]],
-    watch:[["C","https://a-share-watch-dashboard-c3.app.workbuddy.host/?sharecode=ANIXR76OJN"],
+            ["C","https://signal-review-dashboard.app.workbuddy.host/?sharecode=3OTNE5OH66"]],
+    watch:[["A","https://a-share-watch-dashboard-a.app.workbuddy.host/?sharecode=TTI4IMUK42"],
+           ["D","https://a-share-watch-dashboard-d.app.workbuddy.host/?sharecode=KR2YZQLLTQ"],
            ["B","https://a-share-watch-dashboard-b.app.workbuddy.host/?sharecode=UKPLEX4ATY"],
-           ["A","https://stock-live-dashboard-82459.app.workbuddy.host/?sharecode=3DT5F4Q6FT"]]
+           ["C","https://stock-live-dashboard-82459.app.workbuddy.host/?sharecode=3DT5F4Q6FT"]]
   };
   /* 发布快照：Gitee 状态接口被限流/不可达时用它自动进去（保持最近一次的已知最新版本） */
   var SNAPSHOT={
-    review:"https://signal-review-dashboard-c3.app.workbuddy.host/?sharecode=ABWJEYKUFO",
-    watch:"https://a-share-watch-dashboard-c3.app.workbuddy.host/?sharecode=ANIXR76OJN"
+    review:"https://signal-review-dashboard-a.app.workbuddy.host/?sharecode=O237YM2WGU",
+    watch:"https://a-share-watch-dashboard-a.app.workbuddy.host/?sharecode=TTI4IMUK42"
   };
   var MIN_DWELL=1600;   /* 海报最少停留（毫秒），让开屏看得见；想更快可调小 */
+  var STALE_DWELL=3600;  /* 有账号待同步时多停一会儿，让提醒条看得清 */
+  var VIEW=q.get("view")||"";   /* ?view=status 只看状态面板，不跳转 */
   var T0=Date.now(), done=false;
 
   function tip(t){document.getElementById("tip").textContent=t;}
+  /* 待同步清单：mark_publish.py 登记某账号发布后，把同 board 其他账号标 stale */
+  function staleList(st){
+    var out=[];
+    ["review","watch"].forEach(function(b){
+      var g=((st||{}).sync||{})[b]||{};
+      Object.keys(g).forEach(function(acc){
+        if(g[acc]&&g[acc].stale) out.push({board:b,acc:acc,info:g[acc]});
+      });
+    });
+    return out;
+  }
+  function showSync(st){
+    var list=staleList(st), el=document.getElementById("syncbar");
+    if(!list.length){ el.style.display="none"; return false; }
+    var by={};
+    list.forEach(function(x){ (by[x.board]=by[x.board]||[]).push(x.acc); });
+    var parts=Object.keys(by).map(function(b){
+      return (b==="watch"?"盯盘 ":"复盘 ")+by[b].sort().join("/")+" 站";
+    });
+    var i0=list[0].info;
+    el.innerHTML="<b>⚠ 待同步</b> "+parts.join("，")+
+      "<br>数据已到 "+(i0.data_generated||"最新")+"，"+i0.source+" 站 "+String(i0.source_at).slice(5)+" 已发布。"+
+      "<br>各账号登录后发布自己目录即可消除提醒。";
+    el.style.display="block";
+    return true;
+  }
+  function showPanel(st){
+    var box=document.getElementById("panel"); box.innerHTML="";
+    ["review","watch"].forEach(function(b){
+      var h=document.createElement("h2");
+      h.textContent=(b==="watch"?"盯盘看板":"复盘看板");
+      box.appendChild(h);
+      var group=(st&&st[b])||{}, sg=((st||{}).sync||{})[b]||{};
+      ["A","B","C","D"].forEach(function(acc){
+        var v=group[acc]; if(!v||!v.shareLink) return;
+        var row=document.createElement("div");
+        var isStale=!!(sg[acc]&&sg[acc].stale);
+        row.className="row"+(isStale?" stale":"");
+        var tag=document.createElement("span"); tag.className="tag"; tag.textContent=acc+(isStale?" 待同步":"");
+        var body=document.createElement("div");
+        var a=document.createElement("a"); a.href=v.shareLink; a.textContent=v.shareLink; a.target="_blank"; a.rel="noopener";
+        var meta=document.createElement("div"); meta.className="meta";
+        meta.textContent="发布于 "+v.published_at+(isStale?" · 数据到 "+(sg[acc].data_generated||"最新")+"（"+sg[acc].source+" 站已发）":"");
+        body.appendChild(a); body.appendChild(meta);
+        row.appendChild(tag); row.appendChild(body); box.appendChild(row);
+      });
+    });
+    var cmd=document.createElement("div"); cmd.className="cmd";
+    cmd.textContent="同步步骤（各站各自执行）\n"+
+      "1) 发布自己的目录：review_a / review_b / review_d / review(裸域名) 及 watch 对应目录\n"+
+      "2) python mark_publish.py <review|watch> <A|B|C|D> <shareLink>\n"+
+      "   登记后该站待同步标记自动清除（A=-a新站，C=裸域名主站看板C，旧 c3 停更仅观察）";
+    box.appendChild(cmd);
+    box.style.display="block";
+  }
   function reveal(msg,list){
     document.querySelector(".loader").style.display="none";
     tip(msg||"发布状态暂不可用");
@@ -102,6 +175,12 @@ h1 span{color:#FF3344}
   function go(url){
     if(done) return; done=true;
     var wait=Math.max(0, MIN_DWELL-(Date.now()-T0));
+    setTimeout(function(){ location.replace(url); }, wait);
+  }
+  function goWithSync(url,hasStale){
+    if(done) return; done=true;
+    var dwell=hasStale?STALE_DWELL:MIN_DWELL;
+    var wait=Math.max(0, dwell-(Date.now()-T0));
     setTimeout(function(){ location.replace(url); }, wait);
   }
   function fail(){
@@ -149,13 +228,28 @@ h1 span{color:#FF3344}
   }
   Promise.all([fromRemote(),fromSame()]).then(function(res){
     var sts=res.filter(function(x){return x&&x.updated;});
-    if(!sts.length){ fail(); return; }
+    if(!sts.length){
+      if(VIEW==="status"){
+        document.querySelector(".loader").style.display="none";
+        tip("发布状态暂不可用（GitCode / GitHub / 同源三通道均失败）");
+        done=true; return;
+      }
+      fail(); return;
+    }
     sts.sort(function(a,b){return String(b.updated).localeCompare(String(a.updated));});
+    var st=sts[0];
+    if(VIEW==="status"){           /* 状态面板：不跳转 */
+      document.querySelector(".loader").style.display="none";
+      tip("发布状态 · 更新于 "+String(st.updated).slice(5));
+      showSync(st); showPanel(st);
+      done=true; return;
+    }
     var best=null;
     for(var i=0;i<sts.length;i++){ best=pick(sts[i]); if(best) break; }
     if(!best){ fail(); return; }
+    var hasStale=showSync(st);
     tip("即将进入 · 最后更新 "+best.published_at.slice(5));
-    go(best.shareLink);
+    goWithSync(best.shareLink,hasStale);
   });
 })();
 </script>
