@@ -1,7 +1,7 @@
 # AGENTS.md — 在这个仓库里动手前，先读这一页
 
-> 给任何账号、任何机器、任何 AI 会话。三个发布站（A/B/C）谁都不用记住上次改了什么：
-> **判据在文件里，不在日志里、也不在脑子里。**
+> 给任何账号、任何机器、任何 AI 会话。四个发布站（A/B/C/D）谁都不用记住上次改了什么：
+> **判据在文件里，不在日志里、也不在脑子里。** 完整映射见 `dashboards/切号任务清单.md`。
 
 ## 0. 30 秒自检（每次开工第一步）
 
@@ -19,33 +19,31 @@ python dashboards/check_station.py review_a   # 只看自己这一站（A 站 = 
 判据只有一条：站点 `index.html` 里的 `<meta name="feature-ver">` 是否等于
 `dashboards/VERSION.json` 的 `feature_ver`。
 
-**数据不吃这个判据**：数据是页面运行时从 `dashboards/review-data.json` 拉的，三站天然同步；
+**数据不吃这个判据**：数据是页面运行时从 GitCode 外置的 `review-data.json` 拉的，四站天然同步；
 会落后的只有 HTML/JS 里的功能代码。所以「页面数据是今天的」≠「代码是最新的」。
 
-## 1. 站点 ↔ 目录 ↔ 域名（2026-12-19 方案甲）
+## 1. 站点 ↔ 目录 ↔ 域名（2026-12-19 四号 A/B/C/D）
 
-账号代号与站点标识**已解耦**：2026-12-19 21:37 起 **C 号（潇潇，当前登录号，原 A 号）** 名下是 M 归档主站（裸域名，应用改名「信号复盘看板C / 盯盘看板C」）；A 号（九亿猫咪的梦）名下是 `-a` 新站。
+账号代号与站点标识一一对应：`accounts.json` 里 A=b9076b54（九亿猫咪的梦）、C=be827290（潇潇，当前登录，原 A 号）。C 号名下是裸域名主站（应用改名「信号复盘看板C / 盯盘看板C」），A 号名下是 `-a` 新站。B=西山雨、D=156****0002 未在本机绑定 uid，但各有独立目录与站点。
 
 | 站别 | 复盘目录 | 盯盘目录 | 复盘域名 | 状态 |
 |---|---|---|---|---|
-| A（当前号） | `dashboards/review_a` | `dashboards/watch_a` | `signal-review-dashboard-a.app.workbuddy.host` | 主力，发这里 |
+| A | `dashboards/review_a` | `dashboards/watch_a` | `signal-review-dashboard-a.app.workbuddy.host` | 在用 |
 | B | `dashboards/review_b` | `dashboards/watch_b` | `signal-review-dashboard-b.app.workbuddy.host` | 在用 |
+| C（裸域名主站） | `dashboards/review` | `dashboards/watch` | `signal-review-dashboard.app.workbuddy.host` | 在用（看板C） |
 | D | `dashboards/review_d` | `dashboards/watch_d` | `signal-review-dashboard-d.app.workbuddy.host` | 在用 |
-| C（旧 c3） | `dashboards/review_c` | `dashboards/watch_c` | `signal-review-dashboard-c3.app.workbuddy.host` | **停更仅观察，不要发** |
-| M（归档主站） | `dashboards/review` | `dashboards/watch` | `signal-review-dashboard.app.workbuddy.host` | 归档，不再发 |
+| 旧 c3 | `dashboards/review_c` | `dashboards/watch_c` | `signal-review-dashboard-c3.app.workbuddy.host` | **停更仅观察，不要发** |
 
-父入口 `dashboards/hub`（固定链接）读 `dashboards/pub-state.json`，挑 `published_at` 最新的一站跳转；
-当前按站别 A/B/D/M 登记（C 已从 pub-state 移除）。
+父入口 `dashboards/hub`（固定链接）读 `dashboards/pub-state.json`，按 A/B/C/D 四号的 `published_at` 取最新站跳转；GitHub 与 GitCode 两份副本已同步。
 
 ## 2. 发布规则
 
 - 发布工具**按目录认 App**：同一个目录反复发布会覆盖原来那个 App，链接不变；**不要新建 App**。
-- B、D 两站的 App 属另外的账号。当前账号（A）发布会返回 `SITES_ACCOUNT_MISMATCH`（`retryable=false`），
-  必须切回原账号再发，不要重试、不要换目录绕。当前号只发 `review_a`/`watch_a`；旧 c3（C）停更仅观察，
-  不要发 `review_c`/`watch_c`，也不要发归档主站 `review`/`watch`。
+- 每个账号只能发自己名下的目录（A→review_a、B→review_b、C→review 裸域名、D→review_d）；跨账号发布会返回 `SITES_ACCOUNT_MISMATCH`（`retryable=false`），必须切回原账号再发，不要重试、不要换目录绕。旧 c3（review_c/watch_c）停更仅观察，任何账号都不要发。
+- 自动化任务由 `wb_sync` 强制「当前登录号 ACTIVE、其余 PAUSED」，不要手动把别号任务改 ACTIVE（会被改回且并发冲突）。B 号刷新任务提示词仍写旧目录 `review`，切到 B 号登录后按 `切号任务清单.md` 改成 review_b/信号复盘看板B。
 - 每发完一站必须登记，否则 hub 不会跳过去：
-  `python mark_publish.py review A <shareLink>`（board = `review`/`watch`，station = `A`/`B`/`D`/`M`；
-  station 可省略，脚本按域名自动判断：-a→A，b→B，d→D，裸域名→M）。
+  `python mark_publish.py review A <shareLink>`（board = `review`/`watch`，station = `A`/`B`/`C`/`D`；
+  station 可省略，脚本按域名自动判断：-a→A，b→B，d→D，裸域名→C，旧 c3→C 仅观察）。
 - 502 先重试 2 次再判失败；**防 502 误判 FRESH**：`LIVE` 行必须真的抓到线上值才算，
   「(抓不到)」/HTTPError 是网络抖动，需重跑确认，不能据此跳过发布。
 
