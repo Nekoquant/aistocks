@@ -65,8 +65,8 @@ CORE = [
     "position_sync.py", "sync.py", "pool.py", "push.py", "net_proxy.py",
     "ths_sync.py", "checkday.py", "em_probe.py",
     "backtest_signals.py", "generate_backtest_report.py", "xhs_index_check.py",
-    # 台账与说明
-    "notes/SYNC.md", "notes/CLOUD-BOOT.md", "notes/CLOUD-DEV.md",
+    # 台账与说明（sync_brief.py 供四号定时任务开工读远端判据/切号清单）
+    "sync_brief.py", "notes/SYNC.md", "notes/CLOUD-BOOT.md", "notes/CLOUD-DEV.md",
     # 看板
     "dashboards/build.py", "dashboards/sync_mirrors.py",
     "dashboards/push_dashboard_data.py", "dashboards/push_pub_state.py",
