@@ -26,14 +26,19 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 API = "https://api.gitcode.com/api/v5/repos/neko-quant/aistocks/contents/dashboards/VERSION.json"
 PUBAPI = "https://api.gitcode.com/api/v5/repos/neko-quant/aistocks/contents/dashboards/pub-state.json"
 
-# 目录 -> (看板, 站别)；mark_publish 用得到
+# 目录 -> (看板, 站别)；live_ver 从 pub-state.json 取该站别的 shareLink
+# 2026-12-19：A=-a 新站，B=-b，D=-d，C=裸域名主站(看板C)；旧 c3 用 C3 标记仅观察(不 publishes)。
 STATIONS = {
-    "review":   ("review", "A"),
+    "review_a": ("review", "A"),
     "review_b": ("review", "B"),
-    "review_c": ("review", "C"),
-    "watch":    ("watch",  "A"),
+    "review_c": ("review", "C3"),
+    "review_d": ("review", "D"),
+    "review":   ("review", "C"),
+    "watch_a":  ("watch",  "A"),
     "watch_b":  ("watch",  "B"),
-    "watch_c":  ("watch",  "C"),
+    "watch_c":  ("watch",  "C3"),
+    "watch_d":  ("watch",  "D"),
+    "watch":    ("watch",  "C"),
 }
 
 
@@ -97,7 +102,7 @@ def local_ver(station):
 
 def guess_station():
     name = os.path.basename(os.getcwd())
-    return name if name in STATIONS else "review_c"
+    return name if name in STATIONS else "review_a"
 
 
 def check(station, rv):
