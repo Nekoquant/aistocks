@@ -1,27 +1,28 @@
-# 看板同步 · 通用提示词（A / B / D 账号通用，整段复制即可）
+# 看板同步 · 通用提示词（A / B / C / D 四账号通用，整段复制即可）
 
-你是 A、B 或 D 账号。**不要猜自己是哪个**——第 2 步会靠发布结果自动认出来。
+你是 A、B、C 或 D 账号。**不要猜自己是哪个**——第 2 步会靠发布结果自动认出来。
 
 ## 目标
 
 把**本账号名下**的看板站升到当前功能基线：`feature_ver = 2026-12-19.1`。
 
-## 站点地图（2026-12-19 方案甲：A=新 -a 站，M=归档主站，C=旧 c3 停更）
+## 站点地图（2026-12-19 四号 A/B/C/D）
 
 | 目录 | 看板 | 站别 | 固定链接（必须保持不变） | 状态 |
 |---|---|---|---|---|
 | `dashboards\review_a` | A股短线复盘 | A | https://signal-review-dashboard-a.app.workbuddy.host/?sharecode=O237YM2WGU | 在用 |
 | `dashboards\review_b` | A股短线复盘 | B | https://signal-review-dashboard-b.app.workbuddy.host/?sharecode=OGGBFXW7YR | 在用 |
+| `dashboards\review`（裸域名） | A股短线复盘 | C | https://signal-review-dashboard.app.workbuddy.host/?sharecode=3OTNE5OH66 | 在用（看板C） |
 | `dashboards\review_d` | A股短线复盘 | D | https://signal-review-dashboard-d.app.workbuddy.host/?sharecode=IMV47MLAXV | 在用 |
 | `dashboards\watch_a` | A股盯盘 | A | https://a-share-watch-dashboard-a.app.workbuddy.host/?sharecode=TTI4IMUK42 | 在用 |
 | `dashboards\watch_b` | A股盯盘 | B | https://a-share-watch-dashboard-b.app.workbuddy.host/?sharecode=UKPLEX4ATY | 在用 |
+| `dashboards\watch`（裸域名） | A股盯盘 | C | https://stock-live-dashboard-82459.app.workbuddy.host/?sharecode=3DT5F4Q6FT | 在用（看板C） |
 | `dashboards\watch_d` | A股盯盘 | D | https://a-share-watch-dashboard-d.app.workbuddy.host/?sharecode=KR2YZQLLTQ | 在用 |
-| `dashboards\review` / `watch` | 复盘/盯盘 | M | 裸域名 `signal-review-dashboard` / `stock-live-dashboard-82459` | 归档，不要再发 |
-| `dashboards\review_c` / `watch_c` | 复盘/盯盘 | C | `signal-review-dashboard-c3` / `a-share-watch-dashboard-c3` | 停更仅观察，不要发 |
+| `dashboards\review_c` / `watch_c` | 复盘/盯盘 | C3 | `signal-review-dashboard-c3` / `a-share-watch-dashboard-c3` | 停更仅观察，不要发 |
 
-> 2026-12-19 21:37 起：**C 号 = 潇潇（当前登录号，uid be827290…，原 A 号）**，名下站点是 M 行裸域名主站，应用已改名
-> 「信号复盘看板C / 盯盘看板C」（sharecode 3OTNE5OH66 / 3DT5F4Q6FT，链接不变），仍归档不再发。
-> A 号（九亿猫咪的梦，uid b9076b54…）名下是 -a 新站与旧 c3（停更）。旧 c3 的 C 是站点标识，不是账号 C 号。
+> **C 号 = 潇潇（当前登录号，uid be827290…，原 A 号）**，名下是上表 C 行裸域名主站，应用已改名
+> 「信号复盘看板C / 盯盘看板C」（sharecode 3OTNE5OH66 / 3DT5F4Q6FT，链接不变），**在用、可发**。
+> A 号（九亿猫咪的梦，uid b9076b54…）名下是 -a 新站；B=西山雨、D=156****0002。旧 c3（C3）停更仅观察。
 
 ## 步骤
 
@@ -41,7 +42,7 @@ python check_station.py --all
 
 每个站会给出 `STATUS FRESH` 或 `STALE`：
 - `FRESH` = 线上已是 `2026-12-19.1`，跳过；
-- `STALE` = 需要发，但**不代表都是你的**（在用站分属 A/B/D 三个账号；M/C 已停更不用管）。
+- `STALE` = 需要发，但**不代表都是你的**（在用站分属 A/B/C/D 四个账号；旧 c3/C3 已停更不用管）。
 
 **防 502 误判（重要）**：只有 `LIVE` 行**真的抓到了线上值**（显示 `feature-ver=2026-12-19.1`）时，`FRESH` 才算数。若 `LIVE` 行写的是「(抓不到)」或 `HTTPError`（502/超时），那是网络抖动、不是已更新——必须重跑一次 `python check_station.py --all`，直到 LIVE 行拿到确切结果再判断；切勿据此跳过发布。本次同步曾用这条规则在重试后确认 A/B 站仍是旧版。
 
@@ -62,9 +63,9 @@ python build.py
 
 对每个 `STALE` 目录**依次**发布，一次一个：
 
-- 复盘：`review_a` → `review_b` → `review_d`
-- 盯盘：`watch_a` → `watch_b` → `watch_d`
-（不要发 `review`/`watch`(M 归档) 或 `review_c`/`watch_c`(旧 c3 停更)。）
+- 复盘：`review_a` → `review_b` → `review`（裸域名=C）→ `review_d`
+- 盯盘：`watch_a` → `watch_b` → `watch`（裸域名=C）→ `watch_d`
+（不要发 `review_c`/`watch_c`（旧 c3/C3 停更）。）
 
 判读返回：
 
@@ -79,10 +80,10 @@ python build.py
 **5. 登记（只登记发布成功的那些）**
 
 ```
-python mark_publish.py <review|watch> <A|B|D|M> "<上一步返回的 shareLink>"
+python mark_publish.py <review|watch> <A|B|C|D> "<上一步返回的 shareLink>"
 ```
 
-站别怎么填：目录名带 `_a` → `A`，带 `_b` → `B`，带 `_d` → `D`；station 也可省略，脚本按域名自动判断。
+站别怎么填：目录名带 `_a` → `A`，带 `_b` → `B`，带 `_d` → `D`，裸域名 `review`/`watch` → `C`；station 也可省略，脚本按域名自动判断。
 
 **6. 回报（表格，一行一个站）**
 
