@@ -6,9 +6,13 @@
 ## 0. 30 秒自检（每次开工第一步）
 
 ```bash
+python sync_brief.py                          # 读远端判据：最近变更 + 四号参数 + 功能基线 + 当前号
 python dashboards/check_station.py --all      # 全部站一起看
 python dashboards/check_station.py review_a   # 只看自己这一站（A 站 = -a 新域名）
 ```
+
+> `sync_brief.py` 只读、失败静默降级。四号看板刷新任务的 `build.py` 开头已内置同一钩子，
+> 每天定时跑任务会自动读远端并打印简报——"读到判据"已自动化；发布仍按账号隔离，只发本号目录。
 
 | 输出 | 含义 | 下一步 |
 |---|---|---|
