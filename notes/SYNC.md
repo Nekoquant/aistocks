@@ -19,6 +19,7 @@
 
 ## 变更记录
 
+- 2026-12-19 17:31 [local] 15:30 收评+看板：2026-12-19 为周六非交易日，review.py --mode close 返回 skip=weekend，按规则整轮跳过（未采集、未 build、未发布）；review.py 指纹校验通过 6efd3aab…，远端 watchlist 与本机 sha256 一致（f2e52f87…）未覆盖本地，q.json 仅含 skip 标记。
 - 2026-12-19 17:26 [local] D账号看板接入核对+提示词：核实现状——build.py/check_station.py/mark_publish.py/sync_mirrors.py/patch_og.py/pub-state.json/切号任务清单.md 均已在 12-19 13:15 加好 D（review_d/watch_d，域名 signal-review-dashboard-d + a-share-watch-dashboard-d，sharecode IMV47MLAXV/KR2YZQLLTQ），远端 GitCode pub-state 已含 D 且 published_at 最新，线上 hub 主跳转已自动指向 D。唯一缺口是 wb_account.py 的 bind/check 只认 A/B/C，已改为 A/B/C/D。新写 notes/PROMPT-D.md：D 专用 15:40 刷新提示词（四处差异：发布目录 review_d / domainPrefix signal-review-dashboard-d / appName 信号复盘看板D / mark_publish review D；第零步加 bind D+check D）；附 17:32 龙虎榜 D 版改法与主入口关联说明。accounts.json 仍未绑 D（当前登录为 C 账号 uid b9076b54，需切到 D 号后 python wb_account.py bind D，未代编造 uid）。
 - 2026-12-18 17:34 [local] 17:32 龙虎榜：上榜72只，净买入康强电子2.58亿居首(机构2家0.53亿+北向1家1.05亿+游资2家)；涨停28只中首板5只(梅雁吉祥/中创环保/新迅达/思创智联/国光连锁,中创环保机构3家0.48亿)、二波22只、新股1只；海能达/西安饮食/诚邦股份纯游资情绪接力。脚本指纹通过，watchlist本地权威版已恢复(远端少东方海洋)。看板已补当日榜单(lhb_history补12-18共72只、build lhb=15)并发布review目录成功，sharecode=3OTNE5OH66。
 - 2026-12-18 16:05 [local] 15:30 收评+看板：指数分化权重护盘个股普跌（涨停50/炸板25.4%/广度31.7%）；板块源 synth 157板块5预判；ETF份额法 dataDate=2026-12-17（当日未发，预期回退）；镜像4行 meta:kept；review A 站发布成功并线上自检通过
