@@ -19,6 +19,7 @@
 
 ## 变更记录
 
+- 2026-12-21 10:18 [local] 10:10 盘中简报：指数小涨个股普涨（涨4520/跌912，中位数+1.20%），成交5577亿，传媒/飞机/电子信息领涨、软件涨停最集中；突破信号17只无强信号，以蓝思科技(量能8.2倍)、千里科技、中无人机/航发动力站稳均价线为主；焦点组东方海洋-5.81%领跌；宽基ETF成交197.38亿、偏买占优、3个较强窗口(09:40/09:50/10:10)，尾段10:15转偏卖。
 - 2026-12-20 15:50 [local] 2026-12-20 东财探测：push2=FAIL push2his=FAIL verdict=fail 连续全通 0 天（现行口径：12-14~12-20 全周 7 天全通才可切，已通 0/7，失败 5 缺测 2，最早 12-21 切换，继续观察，板块仍用合成口径）
 - 2026-12-19 22:13 [local] 22:15 定时任务读远端判据落地：新增 sync_brief.py（只读远端 SYNC.md/切号清单/VERSION.json，自动识别当前号，打印功能基线+四号参数+动作提示，双源兜底失败静默）；build.py 开头内置该钩子（四号任务共用路径，一次改动四号下次跑任务自动读远端，绕开账号隔离，不碰 FEATURE_VER/HTML 产物）；C号两条ACTIVE任务(1150102c/c1e3881b)提示词开头加'开工第一步跑 sync_brief.py 读远端判据'；sync_brief.py 加入 boot.py 清单（云电脑冷启动可用）；文档切号任务清单/PROMPT-SYNC/AGENTS 同步：读到判据已自动、发布仍按号隔离。三脚本已推 GitHub+GitCode verify=True。
 - 2026-12-19 21:59 [local] 21:55 四号看板标识全修：hub/pub-state/check_station/mark_publish 的 M→C，pub-state 键统一 A/B/C/D，GitHub+GitCode 两源已同步（hub 跳转不受影响）；C号两条ACTIVE任务(1150102c/c1e3881b) appName 改 信号复盘看板C、目录保持裸域名review；B号两条(1597958c/790dc777)因自动化工具按账号隔离(当前C号)无法代改，已把正确参数写进 切号任务清单.md 供切到B号后修正；AGENTS.md/PROMPT-SYNC.md/MEMORY.md/切号任务清单.md 已同步；hub/index.html 已改但线上重发遇 SITES_ACCOUNT_MISMATCH(App属他号)，待切回hub所属号重发(跳转读远端pub-state不受影响)
