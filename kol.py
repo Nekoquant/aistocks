@@ -152,12 +152,56 @@ def load_pool():
     return out
 
 
-def hit_pool(text, pool):
+def load_stock_struct():
+    """个股级结构信号 data/stock_struct.json → {name: {封单/连板/反包}}。
+
+    2026-12-17 加：把涨停封单额、连板高度、反包标记挂到大V推送上，
+    让「彩田封单百亿就撤」「东信是否反包」这类判断能当场核对。
+    """
+    try:
+        d = json.load(open(os.path.join(HERE, "data", "stock_struct.json"), encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    out = {}
+    for code, v in (d.get("stocks") or {}).items():
+        nm = v.get("name")
+        if nm:
+            out[nm] = v
+    return out
+
+
+def load_slang():
+    """黑话映射 data/slang.json → [(黑话, 代码, 展示名, note)]。
+
+    2026-12-17 加：雪球三位大V大量用黑话（电科/263/肉夹馍/彩田），
+    watchlist 的 alias 命不中。黑话命中后把标的名并入 hits，让 classify
+    能按 pool 命中放行；席位类（code 为空）只在 note 里提示，不冒充标的。
+    """
+    try:
+        d = json.load(open(os.path.join(HERE, "data", "slang.json"), encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    out = []
+    for k, v in (d.get("slang") or {}).items():
+        if not isinstance(v, dict):
+            continue
+        out.append((k, str(v.get("code") or ""), str(v.get("name") or ""),
+                    str(v.get("note") or ""), str(v.get("source") or "")))
+    return out
+
+
+def hit_pool(text, pool, slang=None):
     hits = []
     for k, name in pool:
         if k in text:
             if name not in hits:
                 hits.append(name)
+    # 黑话命中：把对应标的展示名并入（席位类 code 为空时不并入，避免误判为标的）
+    for tok, code, name, note, src in (slang or []):
+        if tok in text and code:
+            disp = name or code
+            if disp not in hits:
+                hits.append(disp)
     return hits
 
 
@@ -336,6 +380,8 @@ def main():
     st = load_state()
     seen = set(st["seen"])
     pool = load_pool()
+    slang = load_slang()
+    struct = load_stock_struct()
     signals, stats = [], []
 
     for kol in kols:
@@ -358,7 +404,27 @@ def main():
                 continue
             seen.add(mid)
             text = clean(it.get("text"))
-            hits = hit_pool(text, pool)
+            hits = hit_pool(text, pool, slang)
+            # 黑话解码注记：写明命中了哪些黑话→标的，席位类只提示不冒充标的
+            hit_slang = []
+            for tok, code, sname, note, src in slang:
+                if tok in text:
+                    hit_slang.append("%s→%s" % (tok, sname or code or (note[:12] if note else "?")))
+            # 命中标的的结构信号（封单/连板/反包），只取命中 hits 的
+            hit_struct = []
+            for nm in hits:
+                v = struct.get(nm)
+                if not v:
+                    continue
+                parts = []
+                if v.get("limit_up_amount"):
+                    parts.append("封单%.2f亿" % (v["limit_up_amount"] / 1e8))
+                if v.get("board_height"):
+                    parts.append("%d板" % v["board_height"])
+                if v.get("rebound_flag"):
+                    parts.append("反包" if v.get("rebound_strict") else "反包(宽)")
+                if parts:
+                    hit_struct.append("%s:%s" % (nm, "/".join(parts)))
             keep, score, reason = classify(text, hits)
             if args.debug:
                 log("    [%s] %-20s %s" % ("KEEP" if keep else "drop", reason, text[:46]))
@@ -370,6 +436,8 @@ def main():
                 "src": "雪球" if plat == "xueqiu" else "微博",
                 "kol": name, "text": text[:400], "hits": hits,
                 "score": score, "reason": reason,
+                "slang": hit_slang[:8],
+                "struct": hit_struct[:6],
                 "bar": now.strftime("%H:%M"),
                 "title_fmt": "{names}",
             })
