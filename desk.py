@@ -300,6 +300,61 @@ def attach_board8(out, live=False, rec=None, q=None, etf=None):
     return out
 
 
+def push_desk_data(quiet=True):
+    """盘中把 desk-data.json 增量推到 GitCode 看板数据通道（不重发 App）。
+
+    与 push_dashboard_data.py 同源同路径；只推这一份 4KB 文件，5 分钟一次，
+    失败静默不影响 alert.py 主判定，前端会自动退回同源静态快照。
+    """
+    import base64
+    import urllib.request
+    tok_cands = [
+        os.path.join(HERE, "gitee_token.txt"),
+        os.path.expanduser(os.path.join("~", ".aistocks", "gitcode_token")),
+    ]
+    tok = ""
+    for p in tok_cands:
+        if os.path.exists(p):
+            tok = open(p, encoding="utf-8").read().strip()
+            break
+    if not tok:
+        return False
+    api = "https://api.gitcode.com/api/v5/repos/neko-quant/aistocks/contents/dashboards/desk-data.json"
+    local = os.path.join(HERE, "data", "desk-data.json")
+    if not os.path.exists(local):
+        return False
+    raw = open(local, "rb").read()
+    try:
+        req = urllib.request.Request(api + "?access_token=" + tok,
+                                     headers={"User-Agent": "aistocks/1.0"})
+        with urllib.request.urlopen(req, timeout=15) as r:
+            meta = json.loads(r.read().decode("utf-8"))
+        sha = meta.get("sha") if isinstance(meta, dict) else None
+    except Exception:
+        sha = None
+    payload = {"content": base64.b64encode(raw).decode("ascii"),
+               "message": "desk-data 8+1 board", "branch": "master"}
+    if sha:
+        payload["sha"] = sha
+    else:
+        payload["message"] = "create dashboards/desk-data.json"
+    method = "PUT" if sha else "POST"
+    try:
+        req = urllib.request.Request(
+            api + "?access_token=" + tok, data=json.dumps(payload).encode(),
+            method=method,
+            headers={"Content-Type": "application/json", "User-Agent": "aistocks/1.0"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            ok = r.status == 200
+        if not quiet:
+            print("push_desk_data:", "OK" if ok else "FAIL")
+        return ok
+    except Exception as e:
+        if not quiet:
+            print("push_desk_data ERR:", type(e).__name__, str(e)[:120])
+        return False
+
+
 def norm_date(s):
     return str(s or "").replace("-", "")
 
@@ -325,7 +380,7 @@ def trading_minutes(hhmm):
     return 120 + min(t - 780, 120)
 
 
-def run_intraday(do_print=False):
+def run_intraday(do_print=False, do_push=True):
     """盘中决策模式：只用 intraday.py→q.json 与 etf_watch.py→etf.json 的实时时点数据。"""
     q = load("q.json")
     etf = load("etf.json")
@@ -429,6 +484,8 @@ def run_intraday(do_print=False):
     path = os.path.join(HERE, "data", "desk.json")
     with open(path, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=2)
+    if do_push:
+        push_desk_data()
     if do_print:
         print("[desk:盘中 %s] %s · %s" % (at or "?", verdict, action))
         for v in gates.values():
@@ -506,7 +563,7 @@ def rolling_gates(rec, baseline):
     return gates, mp
 
 
-def run_rolling(do_print=False):
+def run_rolling(do_print=False, do_push=True):
     """逐 5 分钟滚动演算：读 timeline.jsonl 最新快照 + timeline_baseline.json。"""
     import timeline as tl
     recs = tl.read_records()
@@ -583,6 +640,8 @@ def run_rolling(do_print=False):
         p = os.path.join(HERE, "data", "desk_timeline.jsonl")
         with open(p, "a", encoding="utf-8") as f:
             f.write(json.dumps(row, ensure_ascii=False, separators=(",", ":")) + "\n")
+    if do_push:
+        push_desk_data()
     if do_print:
         print("[desk:滚动 %s %s] %s · %s" % (rec.get("day", "?"), rec.get("hm", "?"), verdict, action))
         for v in gates.values():
@@ -627,13 +686,14 @@ def main():
     ap.add_argument("--replay", metavar="DATE", help="当日开关切换回放 YYYY-MM-DD")
     ap.add_argument("--date", help="目标交易日 YYYYMMDD，默认 mood.json 最新日")
     ap.add_argument("--print", dest="do_print", action="store_true")
+    ap.add_argument("--no-push", action="store_true", help="本地测试用，不推看板数据到远端")
     args = ap.parse_args()
     if args.replay:
         return replay_rolling(args.replay)
     if args.rolling:
-        return run_rolling(args.do_print)
+        return run_rolling(args.do_print, do_push=not args.no_push)
     if args.intraday:
-        return run_intraday(args.do_print)
+        return run_intraday(args.do_print, do_push=not args.no_push)
 
     mood = load("data/mood.json")
     sent = load("data/sentiment.json")
