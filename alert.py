@@ -53,6 +53,8 @@ BOOTSTRAP_FILES = (
     # 宽基 ETF 15 分钟告警引擎 + 观察池清单（2026-11-13 接入 PC 端告警链路）。
     ("etf_watch.py", b"def scan_windows"),
     ("etf_list.json", b'"groups"'),
+    # 分钟级面板快照 / 当日回放 / 同口径分位基线（2026-12-23 L1+L2）
+    ("timeline.py", b"def collect"),
 )
 
 
@@ -1327,6 +1329,15 @@ def main():
     day = now.strftime("%Y-%m-%d")
     session = session_of(now)
 
+    # 集合竞价 09:15-09:25 逐分钟面板快照（L1）：原有盯盘判定不覆盖此时段，
+    # 这里独立采集，取数失败一律静默，绝不阻塞主流程。
+    try:
+        import timeline as _tl
+        if _tl.session_of(now) == "auction":
+            _tl.collect(now)
+    except Exception as _e:
+        sys.stderr.write("[alert] timeline auction skipped: %s\n" % _e)
+
     if not args.force and session != "open":
         # 收盘后补判轮：不加载 watchlist、不判自选、不扫资金榜，signals 只有 ETF。
         # push.py 靠 rule="etf:HH:MM-HH:MM" 当日去重，同一槽最多一条；无信号时
@@ -1435,6 +1446,12 @@ def main():
             len(picked), dyn_day or "-", len(dyn_sigs), len(etf_sigs), len(errors),
             (vr_stats or {}).get("hits", "-"),
             int((datetime.now(CST) - now).total_seconds() * 1000)))
+    # 分钟级面板快照（L1）：挂在主判定之后，带本轮推送信号，异常静默不影响投递。
+    try:
+        import timeline as _tl
+        _tl.collect(now, signals=signals)
+    except Exception as _e:
+        sys.stderr.write("[alert] timeline skipped: %s\n" % _e)
     emit(out, args)
     return 0
 
