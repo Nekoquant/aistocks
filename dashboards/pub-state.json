@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-19 20:55",
+  "updated": "2026-12-22 13:48",
   "note": "published_at 为各站最后一次发布；hub 取最大者跳转。2026-12-19 起 -a 新站=A，裸域名主站=C(看板C，原 M 归档)，旧 c3 停更仅观察。数据外置 GitCode，各站功能版本一致。",
   "review": {
     "B": {
@@ -8,9 +8,9 @@
       "account": "账号B"
     },
     "D": {
-      "published_at": "2026-12-19 13:15",
+      "published_at": "2026-12-22 13:48",
       "shareLink": "https://signal-review-dashboard-d.app.workbuddy.host/?sharecode=IMV47MLAXV",
-      "account": "账号D"
+      "account": "D号(156****0002)"
     },
     "A": {
       "published_at": "2026-12-19 20:55",
@@ -47,12 +47,26 @@
   },
   "sync": {
     "review": {
+      "A": {
+        "stale": true,
+        "since": "2026-12-22 13:48",
+        "source": "D",
+        "source_at": "2026-12-22 13:48",
+        "data_generated": "2026-12-22 09:30"
+      },
       "B": {
         "stale": true,
-        "since": "2026-12-19 20:55",
-        "source": "A",
-        "source_at": "2026-12-19 20:55",
-        "data_generated": "2026-12-19 13:14"
+        "since": "2026-12-22 13:48",
+        "source": "D",
+        "source_at": "2026-12-22 13:48",
+        "data_generated": "2026-12-22 09:30"
+      },
+      "C": {
+        "stale": true,
+        "since": "2026-12-22 13:48",
+        "source": "D",
+        "source_at": "2026-12-22 13:48",
+        "data_generated": "2026-12-22 09:30"
       }
     },
     "watch": {
