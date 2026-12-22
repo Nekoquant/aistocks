@@ -45,7 +45,8 @@ GATE_BREADTH_MIN 统一）；不套用对方 45.3%——他那个读数经12-22�
   python desk.py --rolling --print    # 逐 5 分钟滚动演算（timeline 每 5 分钟调用）
   python desk.py --replay 2026-12-22  # 当日开关切换回放
   python desk.py --print              # 盘后归档
-输出: data/desk.json（rolling 模式另写 data/desk_timeline.jsonl）
+输出: data/desk.json（含「8+1 交易台」board8 面板）+ data/desk-data.json（看板专用）
+      rolling 模式另写 data/desk_timeline.jsonl
 """
 import argparse
 import datetime
@@ -90,6 +91,213 @@ def load(rel):
         return json.load(open(os.path.join(HERE, rel), encoding="utf-8"))
     except (OSError, ValueError):
         return {}
+
+
+def _n(v, digits=1, suffix=""):
+    if v is None or isinstance(v, bool):
+        return "缺"
+    try:
+        return ("%.*f" % (digits, float(v))) + suffix
+    except (TypeError, ValueError):
+        return str(v)
+
+
+def attach_board8(out, live=False, rec=None, q=None, etf=None):
+    """给 desk.json 挂上「8+1 交易台」面板数据，并另写看板专用 desk-data.json。
+
+    8 = 一路向北公开的 8 个现成项目；+1 = 第 9 个简单机器决策引擎
+    （市场开关 → 方向判断 → 因子筛选 → 涨跌确认 → 可以做/不能做）。
+    盘中模式：宽度/指数/涨停/ETF 用实时时点，日级项目沿用前一日并标 STALE_BY_DESIGN，
+    与他的「日级项目 + 盘中时点演算」同构；绝不把日级方向当成盘中买点。
+    """
+    mood = load("data/mood.json")
+    sent = load("data/sentiment.json")
+    sector = load("data/sector.json")
+    theme_state = load("data/theme_state.json")
+    news = load("data/news.json")
+    hot = load("data/hot.json")
+    regime = load("data/regime.json")
+    cand = load("data/candidates.json")
+    struct = load("data/stock_struct.json")
+
+    mdays = mood.get("days") or {}
+    ds = norm_date(out.get("date")) or (sorted(mdays.keys())[-1] if mdays else "")
+    day = mdays.get(ds, {})
+    day_str = "%s-%s-%s" % (ds[:4], ds[4:6], ds[6:8]) if len(ds) == 8 else ds
+
+    gates = out.get("gates") or {}
+    reg = out.get("regime") or {}
+    limits = out.get("limits") or {}
+    risk_on = out.get("verdict") == "RISK_ON"
+    stale = "STALE_BY_DESIGN" if live else "OK"
+
+    b_live = (rec or {}).get("breadth") or (q or {}).get("breadth") or {}
+    lim_live = (rec or {}).get("limit") or {}
+    etf_live = (rec or {}).get("etf") or (etf or {}).get("summary") or {}
+    mp = (rec or {}).get("market_proxy") or out.get("market_proxy") or {}
+
+    temp = (sent.get("temp") or {}).get("T")
+    word = (sent.get("temp") or {}).get("word") or ""
+    rep = (sent.get("repair") or {}).get("R")
+    net_yi = etf_live.get("net_yi") if (etf_live.get("status") in (None, "ok")) else None
+    if net_yi is None:
+        net_yi = (sent.get("force") or {}).get("net_yi")
+    up, down = day.get("up"), day.get("down")
+    up_ratio = b_live.get("up_ratio_pct")
+    if up_ratio is None and up is not None and down:
+        up_ratio = round(up / (up + down) * 100, 1)
+    zbr = lim_live.get("zb_rate_pct") if lim_live.get("zb_rate_pct") is not None else day.get("zb_rate")
+    zt_cnt = lim_live.get("zt") if lim_live.get("zt") is not None else (lim_live.get("count") or day.get("zt_count"))
+
+    secs = sector.get("sectors") or []
+    sec_top = "、".join("%s%s%%" % (s.get("name"), _n(s.get("pct"), 2))
+                       for s in secs[:3]) or "缺"
+    tdays = theme_state.get("days") or {}
+    tlast = tdays.get(sorted(tdays.keys())[-1], {}) if tdays else {}
+    th_top = "、".join(list(tlast.keys())[:3]) or "缺"
+    mainlines = cand.get("theme_mainlines") or []
+    th_dir = "、".join(t.get("theme", "") for t in mainlines[:3]) or "缺"
+
+    news_themes = news.get("themes") or []
+    news_top = "、".join("%s%d" % (t.get("name"), t.get("count") or 0) for t in news_themes[:3]) or "缺"
+    st = struct.get("stats") or {}
+    hot_rows = hot.get("rows") or []
+    hot_stat = hot.get("stat") or {}
+    hot_hit = (hot_stat.get("关注") or 0) + (hot_stat.get("热榜活跃") or 0)
+    up_cnt = b_live.get("up") if b_live.get("up") is not None else up
+    dn_cnt = b_live.get("down") if b_live.get("down") is not None else down
+    amt = reg.get("amount_yi") if reg.get("amount_yi") is not None else (
+        b_live.get("amt_yi") or (q or {}).get("breadth", {}).get("amt_yi"))
+
+    modules = [
+        {
+            "idx": 1, "name": "神秘力量 T/R",
+            "ours": "sentiment.json + etf.json",
+            "metric": "T=%s%s / R=%s · ETF超额%s亿" % (_n(temp, 1), ("(" + word + ")") if word else "", _n(rep, 0), _n(net_yi, 2)),
+            "status": "OK" if (temp is not None or net_yi is not None) else "MISSING",
+            "caliber": "我方 force=宽基ETF+指数5分钟窗成交额相对20日同窗中位数超额，与他的市场情绪T/R代理口径不同，数值不可直接比，仅结论可互证",
+        },
+        {
+            "idx": 2, "name": "热轮机动·板块强度历史",
+            "ours": "sector.json + theme_state.json",
+            "metric": "板块 %s ｜ 题材榜 %s" % (sec_top, th_top),
+            "status": stale if (secs and th_top != "缺") else "MISSING",
+            "caliber": "板块为合成口径，题材榜为288题材日级快照" + ("（盘中沿用前一日，仅观察）" if live else ""),
+        },
+        {
+            "idx": 3, "name": "点三三·负的量化因子",
+            "ours": "sentiment.json + mood.json + q.json",
+            "metric": "炸板率%s%% · 上涨占比%s%% · 量能档:%s" % (_n(zbr, 1), _n(up_ratio, 1), reg.get("label") or "未知"),
+            "status": "OK" if (zbr is not None or up_ratio is not None) else "MISSING",
+            "caliber": "我方负因子=炸板率/宽度/量能档硬否决，非他的点三三原始因子",
+        },
+        {
+            "idx": 4, "name": "连板梯队·领涨结构",
+            "ours": "mood.json + stock_struct.json",
+            "metric": "最高%s板 · 涨停%s · 封单%s亿 · 反包%s只" % (
+                _n(st.get("max_board") or day.get("max_lbc"), 0),
+                _n(zt_cnt, 0), _n((st.get("top_fund") or 0) / 1e8, 2),
+                _n(st.get("rebound_strict"), 0)),
+            "status": stale if st else "MISSING",
+        },
+        {
+            "idx": 5, "name": "事件驱动·一字定方向",
+            "ours": "news.json + theme_scan.py",
+            "metric": "新闻题材 %s ｜ 主线 %s" % (news_top, th_dir),
+            "status": "WEAK" if news_themes else "MISSING",
+            "caliber": "仅做到新闻→题材词匹配；缺事件强度量化与一字定方向判定",
+        },
+        {
+            "idx": 6, "name": "科技情报·全球新闻/X/研报",
+            "ours": "美股简报08:45 + overseas_watch.py",
+            "metric": "美股简报/海外异动已接；X讨论与付费研报未接入",
+            "status": "MISSING",
+            "caliber": "缺华尔街研报→A股映射产业链条库，不进决策闸门",
+        },
+        {
+            "idx": 7, "name": "平台热度·讨论热度",
+            "ours": "hot.json + 雪球评论简报 + 淘股吧题材榜",
+            "metric": "热门%s只 · 关注/热榜活跃%s只 · KOL已抓" % (len(hot_rows), hot_hit),
+            "status": "WEAK" if hot_rows else "MISSING",
+            "caliber": "数据源比他全，但未合成单只票热度分",
+        },
+        {
+            "idx": 8, "name": "行情数据·价量流动性",
+            "ours": "q.json + etf.json + mood.json",
+            "metric": "涨%s / 跌%s · 成交%s · %s" % (
+                _n(up_cnt, 0), _n(dn_cnt, 0),
+                (str(int(amt)) + "亿") if amt is not None else "缺",
+                reg.get("label") or "量能未知"),
+            "status": "OK" if (up_cnt is not None or amt is not None) else "MISSING",
+        },
+    ]
+
+    # 第 9 项：简单机器决策引擎四步链路
+    gates_txt = "、".join(v.get("label", k) + ("✓" if v.get("ok") else "✗")
+                         for k, v in gates.items() if v.get("ok") is not None)
+    if out.get("blocked_reasons"):
+        gates_txt += "（" + "；".join(out["blocked_reasons"][:3]) + "）"
+    step1 = {"name": "市场开关", "ok": risk_on,
+             "text": ("三闸门全通过 → RISK_ON" if risk_on else "RISK_OFF：" + gates_txt)}
+    if out.get("direction"):
+        dir_txt = "、".join(d.get("theme", "") for d in out["direction"][:3])
+        dir_ok = True
+    elif live:
+        dir_txt = "日级观察：" + th_dir + "（盘中沿用，仅情报层不构成买点）"
+        dir_ok = None
+    else:
+        dir_txt = th_dir
+        dir_ok = bool(mainlines)
+    step2 = {"name": "方向判断", "ok": dir_ok, "text": dir_txt}
+    step3 = {"name": "因子筛选", "ok": risk_on,
+             "text": "量能档 %s → 上限 %d题材 / %d标的%s" % (
+                 reg.get("label") or "未知", limits.get("max_themes", 0),
+                 limits.get("max_targets", 0),
+                 "；RISK_OFF 一律 0 标的" if not risk_on else "")}
+    targets = out.get("targets") or []
+    if risk_on and targets:
+        conf_txt = "、".join("%s %s" % (t.get("name"), t.get("confirm", "待确认"))
+                            for t in targets[:limits.get("max_targets", 3)])
+        step4_ok = True
+    elif risk_on:
+        conf_txt = "开关已开，待盘中涨跌确认"
+        step4_ok = None
+    else:
+        conf_txt = "禁止新买，不进入涨跌确认"
+        step4_ok = False
+    step4 = {"name": "涨跌确认", "ok": step4_ok, "text": conf_txt}
+
+    out["board8"] = {
+        "framework": "一路向北「8 个项目 + 第 9 个简单机器思维交易台」",
+        "modules": modules,
+        "engine": {
+            "steps": [step1, step2, step3, step4],
+            "verdict": out.get("verdict"),
+            "action": out.get("action"),
+            "target_count": len(targets) if risk_on else 0,
+            "market_proxy": mp,
+        },
+    }
+    # 看板专用精简数据：同源/远端双通道加载，数据刷新不必重发 App
+    slim = {
+        "schema": 1,
+        "date": out.get("date", ""),
+        "as_of": out.get("as_of", ""),
+        "mode": out.get("mode", ""),
+        "generated_at": out.get("generated_at", ""),
+        "verdict": out.get("verdict"),
+        "action": out.get("action"),
+        "gates": gates,
+        "regime": reg,
+        "limits": limits,
+        "blocked_reasons": out.get("blocked_reasons", []),
+        "gaps": out.get("gaps", []),
+        "board8": out["board8"],
+        "disclaimer": out.get("disclaimer", ""),
+    }
+    with open(os.path.join(HERE, "data", "desk-data.json"), "w", encoding="utf-8") as f:
+        json.dump(slim, f, ensure_ascii=False, separators=(",", ":"))
+    return out
 
 
 def norm_date(s):
@@ -217,6 +425,7 @@ def run_intraday(do_print=False):
         "gaps": gaps,
         "disclaimer": "本模块仅对公开行情数据做规则化汇总，不预测涨跌、不给买卖建议、不识别资金身份；「神秘力量」为成交额相对20日中位数的测算，非实际净买入，且与一路向北的同名项目口径不同。",
     }
+    out = attach_board8(out, live=True, q=q, etf=etf)
     path = os.path.join(HERE, "data", "desk.json")
     with open(path, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=2)
@@ -358,6 +567,7 @@ def run_rolling(do_print=False):
         "gaps": gaps,
         "disclaimer": "本模块仅对公开行情数据做规则化汇总，不预测涨跌、不给买卖建议、不识别资金身份。",
     }
+    out = attach_board8(out, live=True, rec=rec)
     with open(os.path.join(HERE, "data", "desk.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=2)
     # 追加 5 分钟闸门序列，供看板时轴回放
@@ -627,6 +837,7 @@ def main():
         "gaps": gaps,
         "disclaimer": "本模块仅对公开行情数据做规则化汇总，不预测涨跌、不给买卖建议、不识别资金身份；「神秘力量」为成交额相对20日中位数的测算，非实际净买入。",
     }
+    out = attach_board8(out, live=False)
     path = os.path.join(HERE, "data", "desk.json")
     with open(path, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=2)
