@@ -103,6 +103,12 @@ def main():
         ok = _push_file(wlocal, "dashboards/watch-data.json") and ok
     else:
         print("watch-data.json 缺失，跳过（先跑 build.py）")
+    # 盘中时轴回放数据（逐分钟快照 + 逐5分钟演算），随看板运行时加载
+    tlocal = os.path.join(os.path.dirname(LOCAL), "timeline.json")
+    if os.path.exists(tlocal):
+        ok = _push_file(tlocal, "dashboards/timeline.json") and ok
+    else:
+        print("timeline.json 缺失，跳过（先跑 build.py）")
     # 版本清单一起推：别的账号/别的机器打开仓库就能比对自己是不是旧代码
     vlocal = os.path.join(os.path.dirname(LOCAL), "VERSION.json")
     if os.path.exists(vlocal):
