@@ -19,6 +19,7 @@
 
 ## 变更记录
 
+- 2026-12-23 00:10 [local] C号补发review/watch两站成功：本地数据与功能均追平2026-12-19.1/generated=12-22 17:33，链接不变(3OTNE5OH66/3DT5F4Q6FT)，mark_publish登记C=00:09并同步远端双仓pub-state与hub SNAPSHOT；另把远端review-data.json/watch-data.json由09:30补推至17:33(verify OK)，解决B站同源停在12-17且外置通道失败时显示17号的问题；线上hub静态页仍待A号重发
 - 2026-12-23 00:01 [local] C号确认总入口四号A/B/C/D齐备且跳最新：本地pub-state(17:34 D最新)与hub同源/SNAPSHOT已对齐并推GitHub+GitCode双源verify OK；线上hub正常通道已跳D复盘，线上hub旧版页面待hub所属A号(b9076b54)重发dashboards/hub（C号无权SITES_ACCOUNT_MISMATCH），已写入切号任务清单
 - 2026-12-22 17:34 [local] 17:32 龙虎榜：12-22复盘 lhb_count=62，净买入前三 襄阳轴承2.50/融发核电1.65/红太阳1.50亿，首板5(融发核电、英洛华、铭利达、红四方、ST南都)、二波15；已补当日榜单进 lhb_history(62只/29交易日+1) 并重建发布 D 号 review_d 成功（链接不变），线上 generated=17:33 含当日榜
 - 2026-12-22 15:47 [local] 15:40 看板刷新（2026-12-22 交易日）：涨停32家/炸板率46.7%/最高4板，情绪温度T=14.4（冰点区，较前日-43.1）、修复指数R=-100（触底）；breadth源=sina（常态口径，沪深5222只，东财push2 6/6重试失败属长期断供）；板块source=synth（152板块/degraded=false/日历10日/预判5条）；份额法dataDate=2026-12-21对比2026-12-18，总净申赎+133.75亿（净申购），有效11/16（深市0/5快照缺失属正常）；龙虎榜当日无榜（17:32补），累计794只/28交易日；发布 review_d 成功 https://signal-review-dashboard-d.app.workbuddy.host/?sharecode=IMV47MLAXV，mark_publish review D 登记OK（verify OK/gitee OK），线上自检全通过（标题A股短线复盘、5 tab无板块轮动、KPI六项、神秘力量单口径三行、份额法浅蓝卡、主线TOP5、20x10日历12-22最左、连板梯队龙虎徽标）。
