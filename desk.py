@@ -127,6 +127,9 @@ def main():
             gaps.append("数据滞后：%s 日期=%s，目标日=%s（决策按滞后数据处理）" % (k, v, date))
         elif not v:
             gaps.append("数据缺失：%s" % k)
+    cstats = cand.get("stats") or {}
+    if (cstats.get("theme_mainline_count") or 0) > 0 and not (cstats.get("mainline_candidate_count") or 0):
+        gaps.append("映射缺口：candidate.py 的题材→板块映射表未覆盖当日主线（多为消费/防御类），is_mainline 全为 0")
 
     # ---------- 闸门 1：市场开关 ----------
     temp = (sent.get("temp") or {}).get("T")
@@ -223,6 +226,10 @@ def main():
     direction = dirs[:max(3, max_themes)]  # 观察方向至少留3条，开仓按 max_themes 截断
 
     # ---------- 闸门 3 & 4：因子筛选 + 涨跌确认 ----------
+    # 按一路向北四步链路：方向判断 → 因子筛选，标的必须优先落在已选方向内
+    active = direction[:max_themes]
+    active_themes = {d["theme"] for d in active}
+    active_sectors = {sn for d in active for sn in (d.get("related_sectors") or [])}
     st = struct.get("stocks") or {}
     pool = []
     for c in (cand.get("candidates") or []):
@@ -232,15 +239,19 @@ def main():
         bh = s.get("board_height") or 0
         reb = s.get("rebound_strict") or s.get("rebound_flag") or False
         main = bool(c.get("is_mainline"))
-        score = (3 if main else 0) + (2 if fund >= 1e8 else 0) + (1 if bh >= 1 else 0) + (1 if reb else 0)
+        ths, secs = c.get("themes") or [], c.get("from_sectors") or []
+        in_dir = bool((set(ths) & active_themes) or (set(secs) & active_sectors))
+        score = (5 if in_dir else 0) + (3 if main else 0) + (2 if fund >= 1e8 else 0) \
+                + (1 if bh >= 1 else 0) + (1 if reb else 0)
         pool.append({
             "code": code, "name": name, "pct": c.get("pct"),
-            "sectors": c.get("from_sectors") or [], "themes": c.get("themes") or [],
-            "is_mainline": main, "limit_up_amount": fund or None,
+            "sectors": secs, "themes": ths,
+            "is_mainline": main, "in_direction": in_dir,
+            "limit_up_amount": fund or None,
             "board_height": bh or None, "rebound": bool(reb),
             "score": score,
         })
-    pool.sort(key=lambda x: -x["score"])
+    pool.sort(key=lambda x: (-x["score"], -(x.get("pct") or 0)))
     targets = pool[:max_targets] if risk_on else []
     for t in targets:
         t["confirm"] = "涨停/强势确认" if (t.get("pct") or 0) >= 5 else "待确认"
