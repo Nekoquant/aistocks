@@ -34,10 +34,18 @@ GATE_BREADTH_MIN 统一）；不套用对方 45.3%——他那个读数经12-22�
 
 量能档位：1.3/1.5/1.8-2/2万亿 → 最多 1/1/2/3 个题材、2/2/4/4 只标的。
 
+逐 5 分钟滚动演算（--rolling，2026-12-23 L3）：
+  读 timeline.py 的分钟级面板快照 + timeline_baseline.json 同口径分位，
+  每 5 分钟输出 RISK ON/OFF 与三闸门分项；增强闸门（竞价压力、涨跌停比例 p90）
+  仅在同口径样本 >=20 个交易日时纳入，否则显式标 skipped_insufficient、不参与判定。
+  --replay DATE 输出当日 5 分钟时轴的状态切换点。
+
 用法:
   python desk.py --intraday --print   # 盘中决策主用（10:10/14:10）
+  python desk.py --rolling --print    # 逐 5 分钟滚动演算（timeline 每 5 分钟调用）
+  python desk.py --replay 2026-12-22  # 当日开关切换回放
   python desk.py --print              # 盘后归档
-输出: data/desk.json
+输出: data/desk.json（rolling 模式另写 data/desk_timeline.jsonl）
 """
 import argparse
 import datetime
@@ -224,12 +232,196 @@ def run_intraday(do_print=False):
     return 0
 
 
+def rolling_gates(rec, baseline):
+    """由 timeline 快照算三闸门 + 两个样本充足才启用的增强闸门。"""
+    b = rec.get("breadth") or {}
+    lim = rec.get("limit") or {}
+    etf = rec.get("etf") or {}
+    mp = rec.get("market_proxy") or {}
+    idx_avg = rec.get("idx_avg_pct")
+    med = b.get("median_pct")
+    up_ratio = b.get("up_ratio_pct")
+    zt_cnt = lim.get("zt")
+    zb_rate = lim.get("zb_rate_pct")
+    net_yi = etf.get("net_yi") if etf.get("status") == "ok" else None
+
+    g_dir = (idx_avg is not None and med is not None and idx_avg >= -0.3 and med >= -0.5)
+    g_bread = (up_ratio is not None and med is not None
+               and up_ratio >= GATE_INTRADAY_UP_RATIO_MIN and med >= -1.0)
+    g_press = (net_yi is not None and zt_cnt is not None and net_yi >= -10.0 and zt_cnt >= 15)
+    gates = {
+        "market_direction": {
+            "ok": bool(g_dir), "label": "市场方向",
+            "indices_avg_pct": idx_avg, "median_pct": med,
+            "threshold": "指数均值>=-0.3% 且 涨跌中位数>=-0.5%",
+        },
+        "breadth_participation": {
+            "ok": bool(g_bread), "label": "参与度/宽度",
+            "up_ratio_pct": up_ratio, "up": b.get("up"), "down": b.get("down"),
+            "median_pct": med, "caliber": "全A沪深涨跌家数（剔除平盘）",
+            "threshold": "全A上涨占比>=40% 且 涨跌中位数>=-1.0%",
+        },
+        "pressure": {
+            "ok": bool(g_press), "label": "压力（True=压力可控）",
+            "etf_net_yi": net_yi, "zt_count": zt_cnt,
+            "threshold": "ETF 5分钟窗口超额净额>=-10亿 且 涨停数>=15",
+        },
+    }
+    slots = (baseline or {}).get("slots") or {}
+    base = slots.get(rec.get("slot") or "", {}).get("zb_rate_pct")
+    if base and base.get("n_days", 0) >= 20 and zb_rate is not None and base.get("p90") is not None:
+        gates["limit_pressure_p90"] = {
+            "ok": bool(zb_rate <= base["p90"]), "label": "涨跌停压力(60日p90)",
+            "zb_rate_pct": zb_rate, "p90": base["p90"], "n_days": base["n_days"],
+            "threshold": "炸板率<=同口径60日p90",
+        }
+    else:
+        gates["limit_pressure_p90"] = {
+            "ok": None, "status": "skipped_insufficient", "label": "涨跌停压力(60日p90)",
+            "zb_rate_pct": zb_rate, "reason": "同口径样本不足20日，跳过该闸门",
+        }
+    if rec.get("session") == "auction":
+        n_auc = (baseline or {}).get("auction_history_n") or 0
+        if n_auc >= 20 and up_ratio is not None:
+            gates["auction_pressure"] = {
+                "ok": bool(up_ratio >= 40.0), "label": "竞价压力",
+                "up_ratio_pct": up_ratio, "auction_history_n": n_auc,
+                "threshold": "竞价上涨占比>=40%（同口径历史已足）",
+            }
+        else:
+            gates["auction_pressure"] = {
+                "ok": None, "status": "skipped_insufficient", "label": "竞价压力",
+                "up_ratio_pct": up_ratio, "auction_history_n": n_auc,
+                "reason": "竞价同口径样本 %d/20，跳过该闸门" % n_auc,
+            }
+    return gates, mp
+
+
+def run_rolling(do_print=False):
+    """逐 5 分钟滚动演算：读 timeline.jsonl 最新快照 + timeline_baseline.json。"""
+    import timeline as tl
+    recs = tl.read_records()
+    rec = recs[-1] if recs else {}
+    try:
+        baseline = json.load(open(os.path.join(HERE, "data", "timeline_baseline.json"), encoding="utf-8"))
+    except (OSError, ValueError):
+        baseline = {"status": "insufficient", "slots": {}, "auction_history_n": 0}
+    gates, mp = rolling_gates(rec, baseline)
+    active = [v for v in gates.values() if v.get("ok") is not None]
+    skipped = [v["label"] for v in gates.values() if v.get("ok") is None]
+    mins = trading_minutes(rec.get("hm", ""))
+    amt = (rec.get("breadth") or {}).get("amt_yi")
+    amt_proj = round(amt * 240.0 / mins, 0) if (amt and mins and mins >= 15) else None
+    if amt_proj and not (5000 <= amt_proj <= 50000):
+        amt_proj = None
+    cap_amt = amt_proj if amt_proj is not None else (amt if rec.get("hm") == "15:00" else None)
+    if cap_amt is None:
+        reg = {"code": "unknown", "label": "量能未知", "desc": "盘中成交额缺失，按最严档禁止新买",
+               "amount_yi": amt, "projected_yi": amt_proj, "elapsed_min": mins}
+    else:
+        for lo, hi, code, label, desc in (
+            (0, 13000, "tight", "<1.3万亿(折算)", "拒绝趋势，仅1个题材+1-2只抱团"),
+            (13000, 15000, "low", "1.3-1.5万亿(折算)", "勉强支持1个强题材，忌分散"),
+            (15000, 18000, "mid", "1.5-1.8万亿(折算)", "题材有溢价，龙头可持"),
+            (18000, 20000, "easy", "1.8-2万亿(折算)", "easy模式，主线+分支可共振"),
+            (20000, 1e12, "trend", ">2万亿(折算)", "增量入场，才适合做趋势波段"),
+        ):
+            if lo <= cap_amt < hi:
+                reg = {"code": code, "label": label, "desc": desc,
+                       "amount_yi": amt, "projected_yi": amt_proj, "elapsed_min": mins}
+                break
+    max_themes, max_targets, trend_ok = REGIME_CAP.get(reg["code"], (1, 0, False))
+    risk_on = bool(active) and all(v["ok"] for v in active) and max_targets > 0
+    verdict = "RISK_ON" if risk_on else "RISK_OFF"
+    action = ("可以做（最多 %d 个题材 / %d 只标的）" % (max_themes, max_targets)
+              if risk_on else "不能做：禁止新买 / 优先处理退出 / 空仓等待")
+    gaps = []
+    if skipped:
+        gaps.append("同口径样本不足，已跳过闸门：%s（不参与判定，不臆造阈值）" % "、".join(skipped))
+    if mp.get("status") != "ok":
+        gaps.append("market_proxy fixed_top300_prev_amount_weighted 冷启动：%s" % mp.get("reason"))
+    if (rec.get("etf") or {}).get("status") != "ok":
+        gaps.append("ETF 5分钟窗口超额不可用，压力闸门按缺数据否决")
+    out = {
+        "schema": 2, "mode": "rolling", "date": rec.get("day", ""),
+        "as_of": rec.get("ts", ""), "slot": rec.get("slot", ""),
+        "generated_at": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "framework": "UPPUP 简单机器思维交易台 · 逐5分钟滚动演算（L3）",
+        "verdict": verdict, "action": action,
+        "trend_allowed": bool(trend_ok and risk_on),
+        "gates": gates, "skipped_gates": skipped,
+        "regime": reg, "limits": {"max_themes": max_themes, "max_targets": max_targets},
+        "market_proxy": mp,
+        "baseline_status": baseline.get("status", "insufficient"),
+        "blocked_reasons": [v["label"] + "未通过" for v in active if not v["ok"]],
+        "direction": [], "targets": [],
+        "gaps": gaps,
+        "disclaimer": "本模块仅对公开行情数据做规则化汇总，不预测涨跌、不给买卖建议、不识别资金身份。",
+    }
+    with open(os.path.join(HERE, "data", "desk.json"), "w", encoding="utf-8") as f:
+        json.dump(out, f, ensure_ascii=False, indent=2)
+    # 追加 5 分钟闸门序列，供看板时轴回放
+    if rec.get("day") and rec.get("hm"):
+        row = {"ts": rec["ts"], "day": rec["day"], "hm": rec["hm"],
+               "slot": rec.get("slot"), "verdict": verdict,
+               "gates": {k: (v.get("ok") if v.get("ok") is not None else "SKIP")
+                         for k, v in gates.items()},
+               "up_ratio_pct": (rec.get("breadth") or {}).get("up_ratio_pct"),
+               "etf_net_yi": (rec.get("etf") or {}).get("net_yi"),
+               "proxy300": mp.get("fixed_top300_prev_amount_weighted"),
+               "signals": (rec.get("signals") or {}).get("count", 0)}
+        p = os.path.join(HERE, "data", "desk_timeline.jsonl")
+        with open(p, "a", encoding="utf-8") as f:
+            f.write(json.dumps(row, ensure_ascii=False, separators=(",", ":")) + "\n")
+    if do_print:
+        print("[desk:滚动 %s %s] %s · %s" % (rec.get("day", "?"), rec.get("hm", "?"), verdict, action))
+        for v in gates.values():
+            tag = "SKIP" if v.get("ok") is None else ("✓" if v["ok"] else "✗")
+            print("  %-16s %s" % (v["label"], tag))
+    return 0
+
+
+def replay_rolling(day):
+    p = os.path.join(HERE, "data", "desk_timeline.jsonl")
+    if not os.path.exists(p):
+        print("无 desk_timeline.jsonl（等待盘中5分钟演算产出）")
+        return 0
+    rows = [json.loads(l) for l in open(p, encoding="utf-8") if l.strip()]
+    rows = [r for r in rows if r.get("day") == day]
+    if not rows:
+        print("%s 无滚动演算记录" % day)
+        return 0
+    # 按 5 分钟槽去重取最后一条
+    by_slot = {}
+    for r in rows:
+        by_slot[r.get("slot") or r["hm"]] = r
+    seq = [by_slot[k] for k in sorted(by_slot)]
+    print("逐5分钟开关回放 %s · %d 个时点" % (day, len(seq)))
+    prev = None
+    for r in seq:
+        mark = "" if r["verdict"] == prev else "  <== 切换"
+        print("  %-5s %-8s 上涨=%-5s ETF=%-6s %s%s" % (
+            r["hm"], r["verdict"], r.get("up_ratio_pct"), r.get("etf_net_yi"),
+            "闸门:" + ",".join("%s=%s" % (k, v) for k, v in r["gates"].items()), mark))
+        prev = r["verdict"]
+    switches = [(seq[i - 1]["hm"], seq[i]["hm"], seq[i]["verdict"])
+                for i in range(1, len(seq)) if seq[i]["verdict"] != seq[i - 1]["verdict"]]
+    print("切换点:", switches or "无")
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--intraday", action="store_true", help="盘中决策模式（读 q.json + etf.json）")
+    ap.add_argument("--rolling", action="store_true", help="逐5分钟滚动演算（读 timeline.jsonl）")
+    ap.add_argument("--replay", metavar="DATE", help="当日开关切换回放 YYYY-MM-DD")
     ap.add_argument("--date", help="目标交易日 YYYYMMDD，默认 mood.json 最新日")
     ap.add_argument("--print", dest="do_print", action="store_true")
     args = ap.parse_args()
+    if args.replay:
+        return replay_rolling(args.replay)
+    if args.rolling:
+        return run_rolling(args.do_print)
     if args.intraday:
         return run_intraday(args.do_print)
 
