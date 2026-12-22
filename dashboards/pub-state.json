@@ -1,82 +1,82 @@
 {
-  "updated": "2026-12-22 13:48",
-  "note": "published_at 为各站最后一次发布；hub 取最大者跳转。2026-12-19 起 -a 新站=A，裸域名主站=C(看板C，原 M 归档)，旧 c3 停更仅观察。数据外置 GitCode，各站功能版本一致。",
+ "updated": "2026-12-22 17:34",
+ "note": "published_at 为各站最后一次发布；hub 取最大者跳转。2026-12-19 起 -a 新站=A，裸域名主站=C(看板C，原 M 归档)，旧 c3 停更仅观察。数据外置 GitCode，各站功能版本一致。",
+ "review": {
+  "B": {
+   "published_at": "2026-12-17 15:36",
+   "shareLink": "https://signal-review-dashboard-b.app.workbuddy.host/?sharecode=OGGBFXW7YR",
+   "account": "账号B"
+  },
+  "D": {
+   "published_at": "2026-12-22 17:34",
+   "shareLink": "https://signal-review-dashboard-d.app.workbuddy.host/?sharecode=IMV47MLAXV",
+   "account": "D号(156****0002)"
+  },
+  "A": {
+   "published_at": "2026-12-19 20:55",
+   "shareLink": "https://signal-review-dashboard-a.app.workbuddy.host/?sharecode=O237YM2WGU",
+   "account": "主账号"
+  },
+  "C": {
+   "published_at": "2026-12-18 16:05",
+   "shareLink": "https://signal-review-dashboard.app.workbuddy.host/?sharecode=3OTNE5OH66",
+   "account": "C号(潇潇)"
+  }
+ },
+ "watch": {
+  "B": {
+   "published_at": "2026-12-12 17:07",
+   "shareLink": "https://a-share-watch-dashboard-b.app.workbuddy.host/?sharecode=UKPLEX4ATY",
+   "account": "账号B"
+  },
+  "D": {
+   "published_at": "2026-12-19 13:15",
+   "shareLink": "https://a-share-watch-dashboard-d.app.workbuddy.host/?sharecode=KR2YZQLLTQ",
+   "account": "账号D"
+  },
+  "A": {
+   "published_at": "2026-12-19 20:55",
+   "shareLink": "https://a-share-watch-dashboard-a.app.workbuddy.host/?sharecode=TTI4IMUK42",
+   "account": "主账号"
+  },
+  "C": {
+   "published_at": "2026-12-12 17:15",
+   "shareLink": "https://stock-live-dashboard-82459.app.workbuddy.host/?sharecode=3DT5F4Q6FT",
+   "account": "C号(潇潇)"
+  }
+ },
+ "sync": {
   "review": {
-    "B": {
-      "published_at": "2026-12-17 15:36",
-      "shareLink": "https://signal-review-dashboard-b.app.workbuddy.host/?sharecode=OGGBFXW7YR",
-      "account": "账号B"
-    },
-    "D": {
-      "published_at": "2026-12-22 13:48",
-      "shareLink": "https://signal-review-dashboard-d.app.workbuddy.host/?sharecode=IMV47MLAXV",
-      "account": "D号(156****0002)"
-    },
-    "A": {
-      "published_at": "2026-12-19 20:55",
-      "shareLink": "https://signal-review-dashboard-a.app.workbuddy.host/?sharecode=O237YM2WGU",
-      "account": "主账号"
-    },
-    "C": {
-      "published_at": "2026-12-18 16:05",
-      "shareLink": "https://signal-review-dashboard.app.workbuddy.host/?sharecode=3OTNE5OH66",
-      "account": "C号(潇潇)"
-    }
+   "A": {
+    "stale": true,
+    "since": "2026-12-22 15:45",
+    "source": "D",
+    "source_at": "2026-12-22 15:45",
+    "data_generated": "2026-12-22 15:44"
+   },
+   "B": {
+    "stale": true,
+    "since": "2026-12-22 15:45",
+    "source": "D",
+    "source_at": "2026-12-22 15:45",
+    "data_generated": "2026-12-22 15:44"
+   },
+   "C": {
+    "stale": true,
+    "since": "2026-12-22 15:45",
+    "source": "D",
+    "source_at": "2026-12-22 15:45",
+    "data_generated": "2026-12-22 15:44"
+   }
   },
   "watch": {
-    "B": {
-      "published_at": "2026-12-12 17:07",
-      "shareLink": "https://a-share-watch-dashboard-b.app.workbuddy.host/?sharecode=UKPLEX4ATY",
-      "account": "账号B"
-    },
-    "D": {
-      "published_at": "2026-12-19 13:15",
-      "shareLink": "https://a-share-watch-dashboard-d.app.workbuddy.host/?sharecode=KR2YZQLLTQ",
-      "account": "账号D"
-    },
-    "A": {
-      "published_at": "2026-12-19 20:55",
-      "shareLink": "https://a-share-watch-dashboard-a.app.workbuddy.host/?sharecode=TTI4IMUK42",
-      "account": "主账号"
-    },
-    "C": {
-      "published_at": "2026-12-12 17:15",
-      "shareLink": "https://stock-live-dashboard-82459.app.workbuddy.host/?sharecode=3DT5F4Q6FT",
-      "account": "C号(潇潇)"
-    }
-  },
-  "sync": {
-    "review": {
-      "A": {
-        "stale": true,
-        "since": "2026-12-22 13:48",
-        "source": "D",
-        "source_at": "2026-12-22 13:48",
-        "data_generated": "2026-12-22 09:30"
-      },
-      "B": {
-        "stale": true,
-        "since": "2026-12-22 13:48",
-        "source": "D",
-        "source_at": "2026-12-22 13:48",
-        "data_generated": "2026-12-22 09:30"
-      },
-      "C": {
-        "stale": true,
-        "since": "2026-12-22 13:48",
-        "source": "D",
-        "source_at": "2026-12-22 13:48",
-        "data_generated": "2026-12-22 09:30"
-      }
-    },
-    "watch": {
-      "B": {
-        "stale": true,
-        "since": "2026-12-19 20:55",
-        "source": "A",
-        "source_at": "2026-12-19 20:55",
-        "data_generated": "2026-12-19 13:14"
-      }
-    }
+   "B": {
+    "stale": true,
+    "since": "2026-12-19 20:55",
+    "source": "A",
+    "source_at": "2026-12-19 20:55",
+    "data_generated": "2026-12-19 13:14"
+   }
   }
+ }
 }
