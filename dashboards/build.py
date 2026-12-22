@@ -42,7 +42,7 @@ except Exception as _e:
 # 功能版本号：改功能就手动 +1（日期.n），别自动加。
 # 它会被写进每份 index.html 的 <meta name=feature-ver>，并汇总到 dashboards/VERSION.json，
 # 这样别的账号/别的机器只要比一下这个字符串，就知道自己的站是不是旧代码，不用翻日志。
-FEATURE_VER = "2026-12-19.1"
+FEATURE_VER = "2026-12-23.1"
 
 
 # 输出目录可能不存在：本机是历史遗留的现成目录，但 boot.py 拉下来的干净工作区里没有，
@@ -686,6 +686,23 @@ td.nm{font-weight:500}
   .mchart{height:78vh;min-height:240px;flex:0 0 auto}
   .mrow{margin-bottom:4px}
 }
+.tlcard{margin-top:12px}
+.tlhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.tlhead h2{margin:0}
+.tlslider{width:100%;accent-color:#3b6cf0;margin:6px 0}
+.tlgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px;margin:8px 0}
+.tlcell{background:#f7f9fc;border:1px solid #e6ebf3;border-radius:8px;padding:7px 9px}
+.tlcell .k{font-size:11px;color:#6b778c}
+.tlcell .v{font-size:15px;font-weight:500;margin-top:2px}
+.tlverdict{display:inline-block;padding:4px 10px;border-radius:14px;font-size:12px;font-weight:500}
+.tlverdict.on{background:#fdecec;color:#c62828;border:1px solid #f5c2c2}
+.tlverdict.off{background:#eef1f6;color:#5b6779;border:1px solid #dbe1eb}
+.tlbars{display:flex;height:8px;border-radius:4px;overflow:hidden;background:#e6ebf3;margin:6px 0}
+.tlbars i{display:block;flex:1}
+.tlbars i.on{background:#e5484d}
+.tlbars i.off{background:#cbd3e0}
+.tlgates{font-size:12px;color:#5b6779;line-height:1.7}
+.tlempty{font-size:12px;color:#6b778c;padding:10px 0}
 </style>
 </head>
 <body>
@@ -713,6 +730,10 @@ td.nm{font-weight:500}
 <tbody id="stockList"></tbody></table>
 <div class="hint">点击任意一行可查看分时 / 日K走势 ↗</div>
 <div class="note">数据来源：腾讯行情（公开接口），浏览器直连。涨红跌绿为 A 股惯例。非交易时段显示最近收盘数据。本看板仅供观察参考，不构成投资建议。<span class="ver">v__BUILDVER__</span></div>
+</div>
+<div class="card tlcard">
+<h2>盘中时轴回放 <span class="tag">逐分钟快照 · 5 分钟开关演算</span></h2>
+<div id="tlBody"><div class="tlempty">等待盘中分钟级快照积累…</div></div>
 </div>
 <div class="mask" id="mask">
 <div class="modal">
@@ -1304,6 +1325,45 @@ window.addEventListener("resize",()=>{if(chart)chart.resize();});
 window.addEventListener("orientationchange",()=>{setTimeout(()=>{if(chart)chart.resize();},250);});
 
 tick();setInterval(tick,10000);
+/* 盘中时轴回放：读同源 timeline.json（带 sharecode），冷启动无数据只提示不臆造 */
+(function(){
+  const box=document.getElementById("tlBody");
+  if(!box) return;
+  const qurl=f=>f+(location.search||"?")+(location.search?"&":"?")+"t="+Date.now();
+  const fv=(v,n=1)=>(v===null||v===undefined||isNaN(v))?"-":Number(v).toFixed(n);
+  function show(i,recs){
+    const r=recs[i], b=r.breadth||{}, l=r.limit||{}, e=r.etf||{}, mp=r.market_proxy||{}, d=r.desk||{};
+    const gates=d.gates||{};
+    const gtxt=Object.keys(gates).map(k=>{
+      const v=gates[k], name={market_direction:"市场方向",breadth_participation:"参与度/宽度",
+        pressure:"压力",limit_pressure_p90:"涨跌停p90",auction_pressure:"竞价压力"}[k]||k;
+      const tag=v===true?"✓":v===false?"✗":"跳过(样本不足)";
+      return name+" "+tag;
+    }).join(" · ");
+    const on=d.verdict==="RISK_ON";
+    const proxy=mp.fixed_top300_prev_amount_weighted!==null&&mp.fixed_top300_prev_amount_weighted!==undefined
+      ?fv(mp.fixed_top300_prev_amount_weighted,2)+"%" : "样本不足";
+    const rows=[["上涨占比",fv(b.up_ratio_pct)+"%"],["涨跌中位数",fv(b.median_pct,2)+"%"],
+      ["指数均值",fv(r.idx_avg_pct,2)+"%"],["涨停 / 炸板",fv(l.zt,0)+" / "+fv(l.zb,0)],
+      ["ETF 5分钟净额",e.status==="ok"?fv(e.net_yi,2)+"亿":"-"],
+      ["代理(前300昨额加权)",proxy],["当日推送信号",(r.signals&&r.signals.count)!==undefined?r.signals.count+" 条":"-"]];
+    box.innerHTML='<div class="tlhead"><span class="tlverdict '+(on?"on":"off")+'">'+
+      (d.verdict||"等待 5 分钟演算")+'</span><span class="sub">'+r.day+' '+r.hm+
+      ' · '+(r.session==="auction"?"集合竞价":"连续交易")+'</span></div>'+
+      '<input type="range" class="tlslider" id="tlRange" min="0" max="'+(recs.length-1)+'" value="'+i+'">'+
+      '<div class="tlbars">'+recs.map(x=>'<i class="'+(x.desk&&x.desk.verdict==="RISK_ON"?"on":"off")+'"></i>').join("")+'</div>'+
+      '<div class="tlgrid">'+rows.map(x=>'<div class="tlcell"><div class="k">'+x[0]+'</div><div class="v">'+x[1]+'</div></div>').join("")+'</div>'+
+      '<div class="tlgates">闸门：'+(gtxt||"等待逐 5 分钟演算产出")+'</div>'+
+      '<div class="note">同口径分位基线需满 20 个交易日；样本不足时相关闸门自动跳过，不臆造 p90。仅作公开行情的规则化回放，不构成投资建议。</div>';
+    document.getElementById("tlRange").oninput=ev=>show(Number(ev.target.value),recs);
+  }
+  fetch(qurl("timeline.json"),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
+    const recs=(j&&j.records||[]).filter(r=>r.session==="auction"||r.session==="open");
+    if(!recs.length){box.innerHTML='<div class="tlempty">尚无盘中分钟级快照（'+(j&&j.day||"冷启动")+
+      '）。开盘后每分钟落盘，攒满 20 个交易日再启用同口径分位，缺失期不臆造阈值。</div>';return;}
+    show(recs.length-1,recs);
+  }).catch(()=>{box.innerHTML='<div class="tlempty">时轴数据暂不可用，稍后重试。</div>';});
+})();
 </script>
 <script>
 /* 盯盘池外置加载器（双通道）：① GitCode contents API（可跨账号更新，不需重发）
@@ -1370,6 +1430,13 @@ _OG_STATIONS_W = {
     "watch_d": "https://a-share-watch-dashboard-d.app.workbuddy.host/og.png?sharecode=KR2YZQLLTQ",
     "watch_a": "https://a-share-watch-dashboard-a.app.workbuddy.host/og.png?sharecode=TTI4IMUK42",
 }
+_tl_src = os.path.join(WD, "data", "timeline.json")
+_tl_out = os.path.join(OUT, "timeline.json")
+if os.path.exists(_tl_src):
+    shutil.copy2(_tl_src, _tl_out)
+else:
+    with open(_tl_out, "w", encoding="utf-8") as f:
+        json.dump({"schema": 1, "day": "", "generated": "", "n": 0, "records": []}, f)
 for _d in ("watch", "watch_b", "watch_c", "watch_d", "watch_a"):
     _dst_dir = os.path.join(OUT, _d)
     if not os.path.isdir(_dst_dir):
@@ -1378,6 +1445,7 @@ for _d in ("watch", "watch_b", "watch_c", "watch_d", "watch_a"):
     with open(os.path.join(_dst_dir, "index.html"), "w", encoding="utf-8") as f:
         f.write(_h)
     shutil.copy2(_pool_path, os.path.join(_dst_dir, "watch-data.json"))
+    shutil.copy2(_tl_out, os.path.join(_dst_dir, "timeline.json"))
     print("WROTE:", os.path.join(_dst_dir, "index.html"))
 write_pwa("watch", "A股盯盘", "盯盘")
 
