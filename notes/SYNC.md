@@ -19,6 +19,7 @@
 
 ## 变更记录
 
+- 2026-12-22 13:50 [local] 12-22 总入口跳D修复：远端pub-state原停在12-19致hub回退A；已mark_publish重登记D(13:48)并推GitCode+GitHub双源verify OK，实测hub自动跳D成功。线上hub SNAPSHOT仍A，需hub所属A号(uid b9076b54)重发dashboards/hub刷新兜底；当前D号无权发布hub(SITES_ACCOUNT_MISMATCH)。
 - 2026-12-22 10:48 [local] 12-22 应用户要求用雪球三位大V框架（价投三天/一路向北/花匠秀）分析首开股份600376：4连板→12-18触5板炸板→12-21反抽4.06失败→12-22盘中触跌停，三框架共振=已过买点/退潮期；未改代码
 - 2026-12-22 10:12 [local] 10:10 盘中简报：指数小幅低开、个股普跌，涨少跌多，宽基ETF暂无明显协同强异常
 - 2026-12-21 17:37 [local] 17:38 更正：17:32 复盘看板误发 C 号 review 目录报账号不匹配，经 wb_account.py whoami 确认当前登录为 D 号(uid f6eb1dea/uin 330156081873)，改发 dashboards/review_d 成功，链接 https://signal-review-dashboard-d.app.workbuddy.host/?sharecode=IMV47MLAXV，当日榜单数据已上线。accounts.json 尚未绑定 D 标签(check D 提示未绑定)，建议后续补 bind D。
