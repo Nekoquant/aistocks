@@ -26,8 +26,11 @@
   T>=35 且 R>=-30 / breadth>=40 且 up>down / zb_rate<=35 且 force.net_yi>=-10
 盘中闸门（--intraday）：
   市场方向 : 指数均值>=-0.3% 且 涨跌中位数>=-0.5%
-  宽度     : 上涨占比>=45% 且 涨跌中位数>=-1.0%
+  宽度     : 全A上涨占比>=40% 且 涨跌中位数>=-1.0%
   压力     : ETF 协同偏卖超额净额>=-10亿 且 涨停数>=15
+宽度阈值按我方全A口径自标定（盘中9+收盘10个样本，40%在过渡带下沿，与盘后
+GATE_BREADTH_MIN 统一）；不套用对方 45.3%——他那个读数经12-22逆向更接近
+大市值核心池（流通市值前450~500）口径，直接套全A会系统性过严。
 
 量能档位：1.3/1.5/1.8-2/2万亿 → 最多 1/1/2/3 个题材、2/2/4/4 只标的。
 
@@ -49,6 +52,7 @@ GATE_R_MIN = -30.0         # 修复指数下限
 GATE_BREADTH_MIN = 40.0    # 赚钱广度下限
 GATE_ZBR_MAX = 35.0        # 炸板率上限（%）
 GATE_FORCE_MIN = -10.0     # 神秘力量净额估算下限（亿元）
+GATE_INTRADAY_UP_RATIO_MIN = 40.0  # 盘中全A上涨占比下限（与盘后 GATE_BREADTH_MIN 统一）
 
 # 量能档位 → (最多题材数, 最多标的数, 是否允许趋势)
 REGIME_CAP = {
@@ -130,7 +134,8 @@ def run_intraday(do_print=False):
     zt_cnt = zt.get("count") or b.get("zt")
 
     g_dir = (idx_avg is not None and med is not None and idx_avg >= -0.3 and med >= -0.5)
-    g_bread = (up_ratio is not None and med is not None and up_ratio >= 45.0 and med >= -1.0)
+    g_bread = (up_ratio is not None and med is not None
+               and up_ratio >= GATE_INTRADAY_UP_RATIO_MIN and med >= -1.0)
     g_press = (net_yi is not None and zt_cnt is not None and net_yi >= -10.0 and zt_cnt >= 15)
     gates = {
         "market_direction": {
@@ -141,7 +146,8 @@ def run_intraday(do_print=False):
         "breadth_participation": {
             "ok": bool(g_bread), "label": "参与度/宽度",
             "up_ratio_pct": up_ratio, "up": up, "down": down, "median_pct": med,
-            "threshold": "上涨占比>=45% 且 涨跌中位数>=-1.0%",
+            "caliber": "全A沪深涨跌家数（剔除平盘）",
+            "threshold": "全A上涨占比>=40% 且 涨跌中位数>=-1.0%",
         },
         "pressure": {
             "ok": bool(g_press), "label": "压力（True=压力可控）",
