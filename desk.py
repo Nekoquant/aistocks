@@ -6,29 +6,34 @@
   8 项原料 → 简单机器决策引擎（市场开关 → 方向判断 → 因子筛选 → 涨跌确认）
            → 只输出「可以做（0~N 个标的）」或「不能做（退出持仓·禁止买入）」
 
-核心设计原则（学他的，不是抄结论）：
-  1. 方向判断（情报层）与能不能下手（决策层）彻底分开：
-     「网安是超级中线」和「今天 RISK OFF 禁止新买」可以同时成立。
-  2. 三闸门全 TRUE 才允许开仓；任一 FALSE 即 RISK OFF，不看个股多好看。
-  3. 量能是硬约束，决定最多能开几个题材、几只标的；量能未知按最严处理。
+**盘中模式（--intraday）才是决策主用**：他 12-22 的信号是 15:27 尾盘时点给出，
+11:25 已因二六三被按跌停提前判「今天没有做短必要」。盘后给 RISK OFF 无意义。
+盘中数据来自 intraday.py→q.json（宽度/量能/涨停/指数）与 etf_watch.py→etf.json
+（5 分钟窗口成交额超额测算，14:21 可算，不依赖份额法——份额法约 23:00 才发布）。
+
+口径澄清（12-23 用户追问后更正）：
+  他的「神秘力量」是市场情绪 T/R 代理（market_action_proxy 等），不是我方的
+  「宽基 ETF+指数 5 分钟窗口成交额相对 20 日同窗中位数超额」。两者口径不同，
+  数值不可直接比对；结论可以相互印证。
+
+核心设计原则：
+  1. 方向判断（情报层）与能不能下手（决策层）彻底分开。
+  2. 三闸门全 TRUE 且量能允许才 RISK ON；任一 FALSE 即禁止新买。
+  3. 量能是硬约束，盘中按交易进度折算全天成交额再套阈值；未知按最严处理。
   4. 只读现有数据文件，不写 watchlist.json，不发推送，不预测点位/概率。
 
-闸门口径（对应 12-22 界面上的 市场方向 / 参与度宽度 / 压力 三项）：
-  market_direction : temp.T >= 35 且 repair.R >= -30
-  breadth_ok       : mood.breadth >= 40 且 up > down
-  pressure_ok      : zb_rate <= 35 且 sentiment.force.net_yi >= -10（压力正常）
+盘后闸门（--close，仅归档/次日准备用）：
+  T>=35 且 R>=-30 / breadth>=40 且 up>down / zb_rate<=35 且 force.net_yi>=-10
+盘中闸门（--intraday）：
+  市场方向 : 指数均值>=-0.3% 且 涨跌中位数>=-0.5%
+  宽度     : 上涨占比>=45% 且 涨跌中位数>=-1.0%
+  压力     : ETF 协同偏卖超额净额>=-10亿 且 涨停数>=15
 
-量能档位（一路向北硬阈值，来自 regime.py）：
-  <1.3万亿  tight : 1 题材 / 2 标的，拒绝趋势
-  1.3-1.5   low   : 1 题材 / 2 标的
-  1.5-1.8   mid   : 2 题材 / 3 标的
-  1.8-2.0   easy  : 2 题材 / 4 标的
-  >2万亿    trend : 3 题材 / 4 标的，才允许趋势
-  未知      unknown: 1 题材 / 0 标的（保守，禁新买）
+量能档位：1.3/1.5/1.8-2/2万亿 → 最多 1/1/2/3 个题材、2/2/4/4 只标的。
 
 用法:
-  python desk.py --print
-  python desk.py --date 20261222 --print
+  python desk.py --intraday --print   # 盘中决策主用（10:10/14:10）
+  python desk.py --print              # 盘后归档
 输出: data/desk.json
 """
 import argparse
@@ -84,11 +89,143 @@ def day_of(d, key="date"):
     return norm_date(d.get(key)) if isinstance(d, dict) else ""
 
 
+def trading_minutes(hhmm):
+    """当日已交易分钟数（9:30-11:30 / 13:00-15:00，共 240 分钟）。"""
+    try:
+        h, m = [int(x) for x in hhmm.split(":")[:2]]
+    except Exception:
+        return None
+    t = h * 60 + m
+    if t < 570 or t > 900:
+        return None
+    if t <= 690:
+        return t - 570
+    if t < 780:
+        return 120
+    return 120 + min(t - 780, 120)
+
+
+def run_intraday(do_print=False):
+    """盘中决策模式：只用 intraday.py→q.json 与 etf_watch.py→etf.json 的实时时点数据。"""
+    q = load("q.json")
+    etf = load("etf.json")
+    b = q.get("breadth") or {}
+    idxs = q.get("indices") or []
+    zt = q.get("zt") or {}
+    summary = etf.get("summary") or {}
+    at = q.get("scanned_at") or etf.get("as_of") or ""
+    hhmm = (at.split()[-1] if " " in at else at)[:5]
+    mins = trading_minutes(hhmm)
+    amt = b.get("amt_yi")
+    amt_proj = round(amt * 240.0 / mins, 0) if (amt and mins and mins >= 15) else None
+    if amt_proj and not (5000 <= amt_proj <= 50000):
+        amt_proj = None
+
+    up, down = b.get("up"), b.get("down")
+    med = b.get("median_pct")
+    up_ratio = round(up / (up + down) * 100, 1) if (up is not None and down and (up + down) > 0) else None
+    idx_pcts = [x.get("pct") for x in idxs if isinstance(x.get("pct"), (int, float))]
+    idx_avg = round(sum(idx_pcts) / len(idx_pcts), 2) if idx_pcts else None
+    net_yi = summary.get("net_yi")
+    zt_cnt = zt.get("count") or b.get("zt")
+
+    g_dir = (idx_avg is not None and med is not None and idx_avg >= -0.3 and med >= -0.5)
+    g_bread = (up_ratio is not None and med is not None and up_ratio >= 45.0 and med >= -1.0)
+    g_press = (net_yi is not None and zt_cnt is not None and net_yi >= -10.0 and zt_cnt >= 15)
+    gates = {
+        "market_direction": {
+            "ok": bool(g_dir), "label": "市场方向",
+            "indices_avg_pct": idx_avg, "median_pct": med,
+            "threshold": "指数均值>=-0.3% 且 涨跌中位数>=-0.5%",
+        },
+        "breadth_participation": {
+            "ok": bool(g_bread), "label": "参与度/宽度",
+            "up_ratio_pct": up_ratio, "up": up, "down": down, "median_pct": med,
+            "threshold": "上涨占比>=45% 且 涨跌中位数>=-1.0%",
+        },
+        "pressure": {
+            "ok": bool(g_press), "label": "压力（True=压力可控）",
+            "etf_net_yi": net_yi, "zt_count": zt_cnt,
+            "threshold": "ETF协同偏卖超额净额>=-10亿 且 涨停数>=15",
+        },
+    }
+
+    cap_amt = amt_proj if amt_proj is not None else amt
+    if cap_amt is None:
+        reg = {"code": "unknown", "label": "量能未知", "desc": "盘中成交额缺失，按最严档禁止新买"}
+    elif cap_amt < 13000:
+        reg = {"code": "tight", "label": "<1.3万亿(折算)", "desc": "拒绝趋势，仅1个题材+1-2只抱团"}
+    elif cap_amt < 15000:
+        reg = {"code": "low", "label": "1.3-1.5万亿(折算)", "desc": "勉强支持1个强题材，忌分散"}
+    elif cap_amt < 18000:
+        reg = {"code": "mid", "label": "1.5-1.8万亿(折算)", "desc": "题材有溢价，龙头可持"}
+    elif cap_amt < 20000:
+        reg = {"code": "easy", "label": "1.8-2万亿(折算)", "desc": "easy模式，主线+分支可共振"}
+    else:
+        reg = {"code": "trend", "label": ">2万亿(折算)", "desc": "增量入场，才适合做趋势波段"}
+    reg.update({"amount_yi": amt, "projected_yi": amt_proj, "elapsed_min": mins,
+                "source": "q.json.breadth.amt_yi（按交易进度折算全天）"})
+    max_themes, max_targets, trend_ok = REGIME_CAP.get(reg["code"], (1, 0, False))
+    risk_on = all(v["ok"] for v in gates.values()) and max_targets > 0
+    verdict = "RISK_ON" if risk_on else "RISK_OFF"
+    action = ("可以做（最多 %d 个题材 / %d 只标的）" % (max_themes, max_targets)
+              if risk_on else "不能做：禁止新买 / 优先处理退出 / 空仓等待")
+    blocked = [v["label"] + "未通过" for v in gates.values() if not v["ok"]]
+    if max_targets == 0:
+        blocked.append("量能档位为「%s」，禁止新买" % reg["label"])
+
+    gaps = []
+    if not at:
+        gaps.append("盘中时点缺失：q.json.scanned_at / etf.json.as_of 均为空")
+    if etf.get("skip") or not etf.get("data_ok"):
+        gaps.append("etf.json 不可用，压力闸门缺 ETF 协同口径")
+    if amt_proj is None:
+        gaps.append("成交额折算失败，量能按最严档处理")
+    gaps.append("份额法净申赎盘中不可得（约23:00发布），本模式只用成交额超额口径，不依赖份额法")
+    gaps.append("方向层（题材榜/板块/新闻）为日级快照，盘中沿用前一日，仅作观察不做买点")
+
+    out = {
+        "schema": 1, "mode": "intraday", "as_of": at,
+        "date": q.get("day") or etf.get("day") or "",
+        "generated_at": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "framework": "UPPUP 简单机器思维交易台 · 盘中决策模式（只读 q.json/etf.json，不写 watchlist）",
+        "verdict": verdict, "action": action,
+        "trend_allowed": bool(trend_ok and risk_on),
+        "gates": gates, "regime": reg,
+        "limits": {"max_themes": max_themes, "max_targets": max_targets},
+        "blocked_reasons": blocked,
+        "direction": [], "targets": [],
+        "inputs": [
+            {"project": "盘中量能/宽度/指数", "source": "q.json", "date": q.get("day"), "status": "FRESH" if q else "MISSING"},
+            {"project": "ETF协同放量超额（非份额法）", "source": "etf.json", "date": etf.get("day"), "status": "FRESH" if etf.get("data_ok") else "MISSING"},
+            {"project": "题材/板块/新闻（日级参考）", "source": "candidates.json / sector.json / news.json", "status": "STALE_BY_DESIGN"},
+        ],
+        "gaps": gaps,
+        "disclaimer": "本模块仅对公开行情数据做规则化汇总，不预测涨跌、不给买卖建议、不识别资金身份；「神秘力量」为成交额相对20日中位数的测算，非实际净买入，且与一路向北的同名项目口径不同。",
+    }
+    path = os.path.join(HERE, "data", "desk.json")
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(out, f, ensure_ascii=False, indent=2)
+    if do_print:
+        print("[desk:盘中 %s] %s · %s" % (at or "?", verdict, action))
+        for v in gates.values():
+            print("  %-8s %s  %s" % (v["label"], "✓" if v["ok"] else "✗",
+                                    json.dumps({a: x for a, x in v.items()
+                                                if a not in ("ok", "label", "threshold")},
+                                               ensure_ascii=False)))
+        print("  量能 当日%s亿 / 折算%s亿（%d分钟）｜上限 %d题材/%d标的" % (
+            amt, amt_proj, mins or 0, max_themes, max_targets))
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--intraday", action="store_true", help="盘中决策模式（读 q.json + etf.json）")
     ap.add_argument("--date", help="目标交易日 YYYYMMDD，默认 mood.json 最新日")
     ap.add_argument("--print", dest="do_print", action="store_true")
     args = ap.parse_args()
+    if args.intraday:
+        return run_intraday(args.do_print)
 
     mood = load("data/mood.json")
     sent = load("data/sentiment.json")
