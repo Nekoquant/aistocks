@@ -42,7 +42,7 @@ except Exception as _e:
 # 功能版本号：改功能就手动 +1（日期.n），别自动加。
 # 它会被写进每份 index.html 的 <meta name=feature-ver>，并汇总到 dashboards/VERSION.json，
 # 这样别的账号/别的机器只要比一下这个字符串，就知道自己的站是不是旧代码，不用翻日志。
-FEATURE_VER = "2026-12-23.1"
+FEATURE_VER = "2026-12-23.2"
 
 
 # 输出目录可能不存在：本机是历史遗留的现成目录，但 boot.py 拉下来的干净工作区里没有，
@@ -703,6 +703,34 @@ td.nm{font-weight:500}
 .tlbars i.off{background:#cbd3e0}
 .tlgates{font-size:12px;color:#5b6779;line-height:1.7}
 .tlempty{font-size:12px;color:#6b778c;padding:10px 0}
+.d8top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:#f7f9fc;border:1px solid #e6ebf3;margin-bottom:10px}
+.d8top.on{background:#fdecec;border-color:#f5c2c2}
+.d8verdict{font-size:16px;font-weight:700;padding:5px 14px;border-radius:16px;background:#eef1f6;color:#5b6779}
+.d8top.on .d8verdict{background:#e5484d;color:#fff}
+.d8action{font-size:13px;font-weight:600;color:#5b6779}
+.d8top.on .d8action{color:#c62828}
+.d8meta{font-size:11px;color:#7a8699;margin-left:auto}
+.d8grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.d8m{background:#fbfcfe;border:1px solid #e6ebf3;border-radius:8px;padding:9px 10px;display:flex;flex-direction:column;gap:4px}
+.d8m .h{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:#1a2233}
+.d8m .no{width:17px;height:17px;border-radius:5px;background:#eef2fb;color:#3b6cf0;font-size:10px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+.d8m .st{font-size:10px;padding:1px 6px;border-radius:8px;margin-left:auto;font-weight:400;white-space:nowrap}
+.d8m .st.OK{background:#e8f6ee;color:#23804f}
+.d8m .st.WEAK{background:#fff4e5;color:#b26a00}
+.d8m .st.MISSING{background:#f2f3f6;color:#8a94a6}
+.d8m .st.STALE_BY_DESIGN{background:#eef2fb;color:#5a7bc8}
+.d8m .src{font-size:10px;color:#9aa4b4;word-break:break-all}
+.d8m .val{font-size:12px;color:#334155;line-height:1.45}
+.d8m .cb{font-size:10px;color:#9aa4b4;line-height:1.4}
+.d8engine{margin-top:10px;background:#f8f9fc;border:1px solid #e6ebf3;border-radius:10px;padding:10px 12px}
+.d8engine>.t{font-size:12px;font-weight:600;color:#1a2233}
+.d8steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.d8step{background:#fff;border:1px solid #e6ebf3;border-radius:8px;padding:8px 9px;font-size:11px}
+.d8step .t{font-weight:600;color:#1a2233;margin-bottom:4px;display:flex;align-items:center;gap:5px}
+.d8step .x{font-size:11px;padding:0 5px;border-radius:6px;background:#f2f3f6;color:#8a94a6}
+.d8step .x.ok{background:#e8f6ee;color:#23804f}.d8step .x.no{background:#fdecec;color:#c62828}
+.d8step .d{color:#5b6779;line-height:1.5}
+@media(max-width:760px){.d8grid,.d8steps{grid-template-columns:repeat(2,1fr)}.d8meta{margin-left:0}}
 </style>
 </head>
 <body>
@@ -713,6 +741,10 @@ td.nm{font-weight:500}
 <div class="card">
 <h2>大盘指数</h2>
 <div class="idx" id="idxBox"></div>
+</div>
+<div class="card">
+<h2>8+1 交易台 <span class="tag">8 项原料 + 第 9 项简单机器决策引擎</span></h2>
+<div id="d8Body"><div class="tlempty">等待交易台数据…</div></div>
 </div>
 <div class="card">
 <h2>异动提醒 <span class="tag">全池涨跌幅 ≥ 5%</span></h2>
@@ -1366,6 +1398,64 @@ tick();setInterval(tick,10000);
 })();
 </script>
 <script>
+/* 8+1 交易台：一路向北「8 项原料 + 第 9 项简单机器决策引擎」
+   运行时双通道加载 desk-data.json（GitCode 优先→同源兜底），数据刷新无需重发 App。 */
+(function(){
+  const box=document.getElementById("d8Body");
+  if(!box) return;
+  const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const ST={OK:"具备",WEAK:"偏弱",MISSING:"缺口",STALE_BY_DESIGN:"日级沿用"};
+  const qurl=f=>f+(location.search||"?")+(location.search?"&":"?")+"t="+Date.now();
+  const API="https://api.gitcode.com/api/v5/repos/neko-quant/aistocks/contents/dashboards/desk-data.json";
+  function dec(j){
+    if(!j||!j.content) return null;
+    try{
+      const b=atob(j.content.replace(/\s/g,""));
+      const u=new Uint8Array(b.length);
+      for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i);
+      return JSON.parse(new TextDecoder("utf-8").decode(u));
+    }catch(e){return null;}
+  }
+  function same(){
+    return fetch(qurl("desk-data.json"),{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null);
+  }
+  function render(d){
+    const b=d.board8||{},mods=b.modules||[],eng=b.engine||{},steps=eng.steps||[];
+    const on=d.verdict==="RISK_ON";
+    const gates=Object.keys(d.gates||{}).map(k=>{
+      const v=d.gates[k]||{};
+      return esc(v.label||k)+(v.ok===true?"✓":v.ok===false?"✗":"跳过");
+    }).join(" · ");
+    const head='<div class="d8top '+(on?"on":"")+'"><span class="d8verdict">'+esc(d.verdict||"-")+'</span>'+
+      '<span class="d8action">'+esc(d.action||"")+'</span>'+
+      '<span class="d8meta">'+esc((d.as_of||d.date||"")+" · "+(d.mode||""))+' · 闸门 '+esc(gates||"-")+'</span></div>';
+    const cards=mods.map(m=>'<div class="d8m"><div class="h"><span class="no">'+m.idx+'</span>'+
+      '<span>'+esc(m.name)+'</span><span class="st '+esc(m.status)+'">'+(ST[m.status]||esc(m.status))+'</span></div>'+
+      '<div class="src">'+esc(m.ours||"")+'</div><div class="val">'+esc(m.metric||"")+'</div>'+
+      (m.caliber?'<div class="cb">'+esc(m.caliber)+'</div>':'')+'</div>').join("");
+    const stxt=v=>v===true?"✓":v===false?"✗":"观察";
+    const scls=v=>v===true?"ok":v===false?"no":"";
+    const stps=steps.map(s=>'<div class="d8step"><div class="t">'+esc(s.name)+
+      '<span class="x '+scls(s.ok)+'">'+stxt(s.ok)+'</span></div><div class="d">'+esc(s.text||"")+'</div></div>').join("");
+    const engBox='<div class="d8engine"><div class="t">第 9 项 · 简单机器决策引擎（市场开关 → 方向判断 → 因子筛选 → 涨跌确认）</div>'+
+      '<div class="d8steps">'+stps+'</div>'+
+      '<div class="note">'+esc(eng.action||d.action||"")+'｜实际输出标的数 '+(eng.target_count||0)+
+      '。方向判断与能否下手彻底分开：情报层只给观察方向，决策层用硬阈值决定是否承担风险。</div></div>';
+    const note='<div class="note">口径边界：①「神秘力量」我方=ETF+指数5分钟窗成交额相对20日同窗中位数超额，与一路向北的市场情绪T/R代理同名不同物，数值不可直接比，只结论互证；②份额法盘中不可得，不依赖份额法；③盘中日级原料沿用前一日，仅作观察不构成买点；④'+
+      esc(d.disclaimer||"仅作公开行情规则化汇总，不构成投资建议。")+'</div>';
+    box.innerHTML=head+'<div class="d8grid">'+cards+'</div>'+engBox+note;
+  }
+  function load(){
+    Promise.race([fetch(API+"?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(dec),
+      new Promise(r=>setTimeout(()=>r(null),4000))])
+      .then(j=>(j&&j.board8)?j:same())
+      .then(j=>{if(j&&j.board8) render(j);})
+      .catch(()=>{same().then(j=>{if(j&&j.board8) render(j);});});
+  }
+  load();setInterval(load,60000);
+})();
+</script>
+<script>
 /* 盯盘池外置加载器（双通道）：① GitCode contents API（可跨账号更新，不需重发）
    ② 同源 watch-data.json（随目录发布，匿名读被限流时兜底）
    池子确实变新才写 sessionStorage 并 reload 一次，带标记防循环。 */
@@ -1437,6 +1527,14 @@ if os.path.exists(_tl_src):
 else:
     with open(_tl_out, "w", encoding="utf-8") as f:
         json.dump({"schema": 1, "day": "", "generated": "", "n": 0, "records": []}, f)
+_d8_src = os.path.join(WD, "data", "desk-data.json")
+_d8_out = os.path.join(OUT, "desk-data.json")
+if os.path.exists(_d8_src):
+    shutil.copy2(_d8_src, _d8_out)
+else:
+    with open(_d8_out, "w", encoding="utf-8") as f:
+        json.dump({"schema": 1, "verdict": "RISK_OFF", "action": "等待交易台数据…",
+                   "board8": {"modules": [], "engine": {"steps": []}}}, f)
 for _d in ("watch", "watch_b", "watch_c", "watch_d", "watch_a"):
     _dst_dir = os.path.join(OUT, _d)
     if not os.path.isdir(_dst_dir):
@@ -1446,6 +1544,7 @@ for _d in ("watch", "watch_b", "watch_c", "watch_d", "watch_a"):
         f.write(_h)
     shutil.copy2(_pool_path, os.path.join(_dst_dir, "watch-data.json"))
     shutil.copy2(_tl_out, os.path.join(_dst_dir, "timeline.json"))
+    shutil.copy2(_d8_out, os.path.join(_dst_dir, "desk-data.json"))
     print("WROTE:", os.path.join(_dst_dir, "index.html"))
 write_pwa("watch", "A股盯盘", "盯盘")
 
