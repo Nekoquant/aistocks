@@ -109,6 +109,12 @@ def main():
         ok = _push_file(tlocal, "dashboards/timeline.json") and ok
     else:
         print("timeline.json 缺失，跳过（先跑 build.py）")
+    # 8+1 交易台面板数据（desk.py 产出，盘中每 5 分钟更新，看板运行时加载）
+    d8local = os.path.join(os.path.dirname(LOCAL), "desk-data.json")
+    if os.path.exists(d8local):
+        ok = _push_file(d8local, "dashboards/desk-data.json") and ok
+    else:
+        print("desk-data.json 缺失，跳过（先跑 desk.py 与 build.py）")
     # 版本清单一起推：别的账号/别的机器打开仓库就能比对自己是不是旧代码
     vlocal = os.path.join(os.path.dirname(LOCAL), "VERSION.json")
     if os.path.exists(vlocal):
