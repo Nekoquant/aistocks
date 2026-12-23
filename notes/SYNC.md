@@ -19,6 +19,7 @@
 
 ## 变更记录
 
+- 2026-12-23 13:22 [local] 置顶修正（.10）：①置顶条件从 src=trade_loop 改为本轮候选统一打 pin=当天，原本就在自选池里的 江丰电子/星网锐捷 也置顶，现 9 只全置顶（含二六三 002467，在池且在 watch 组）；非候选的旧 pin 自动清除；②修看板池加载器 bug：apply() 之前拿构建时 __WB_POOL_GEN__ 当基线，线上数据 generated 与构建值相等就跳过更新，sessionStorage 旧池一直不刷新（导致页面看着像老版本、缺二六三/置顶）；改为以 sessionStorage 已存池的 generated 为基线；FEATURE_VER=2026-12-23.10，watch_a/review_a/hub 已重发并 mark_publish。
 - 2026-12-23 13:17 [local] 补登记 A 站本次发布：mark_publish watch/review A（pub-state 13:17），hub 已重发，线上 hub pub-state.json 已显示 A 站 13:17；A 两站线上 feature-ver=2026-12-23.9、watch-data pin 7 只；B/C/D 站仍为旧版（watch C .2 / review C 12-19.1 / B 12-12.2 / D 12-16.2），待对应账号重发。
 - 2026-12-23 13:12 [local] 三件事：①同花顺自选删除同步——此前 ths_sync.py 只检测推送不改配置且 21:30 任务已丢失；现改为 check 自动回写 watchlist.json watch 组（同花顺删→移出 watch；新增 A 股→加入 src=ths；focus 组永不自动动；单次变动>30 只只报不改防积压误删），注册 Windows 任务 AShareTHSCheck-2130 每日21:30；但本地 SelfStockInfo.json 停在 2026-12-05 17:29（同花顺客户端未运行），需 PC 端登录同步一次才有最新删除。②盯盘自选置顶：watch-data 条目带 pin=1（src=trade_loop），build.py 前端置顶排序+「新选」标签，FEATURE_VER 2026-12-23.9，watch_a/review_a 已重发。③方向判断卡在10:11旧榜：desk.py 改 fetch_live_sectors 每次滚动演算实时抓新浪行业板块（0.25s），当前方向=家电行业/印刷包装/医疗器械。
 - 2026-12-23 12:52 [local] trade_loop 加 sync_watchlist：每轮筛出的候选自动写入 watchlist.json watch 组（src=trade_loop，不动 focus/手工条目，次日不再入选的自动条目自动清理），同步备份远端并刷新 watch-data.json（本地看板目录+GitCode），看板运行时加载器发现 generated 变新自动重载。首次运行已加 7 只：301717 超纯应材/300346 南大光电/002222 福晶科技/688795 摩尔线程-U/000525 红太阳/301297 富乐德/002467 二六三（300666、002396 原已在自选）。刷新节奏：Windows 任务 AShareTradeLoop-5min 工作日 9:30 起每 5 分钟至 15:00。
