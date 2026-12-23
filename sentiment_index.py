@@ -51,6 +51,19 @@ def norm_range(v, lo, hi):
     return clamp((v - lo) / (hi - lo) * 100.0, 0.0, 100.0)
 
 
+def word_of(T):
+    """温度分档文案（收盘与实时共用）。"""
+    if T < 25:
+        return "冰点区", "恐慌在扩散，抄底仍需等待"
+    if T < 45:
+        return "偏冷", "情绪偏弱，赚钱效应不足"
+    if T < 60:
+        return "中性", "多空均衡，结构性机会为主"
+    if T < 78:
+        return "偏热", "情绪升温，注意追高风险"
+    return "过热", "情绪过热，警惕退潮"
+
+
 def build_temp(days, keys):
     """逐日算温度。返回 {date: {T, parts, conf}}"""
     zt = [days[k].get("zt_count") for k in keys if days[k].get("zt_count") is not None]
@@ -213,16 +226,7 @@ def main():
         log("etf.json 不可用，神秘力量留空")
 
     # 温度文案
-    if T < 25:
-        word, risk = "冰点区", "恐慌在扩散，抄底仍需等待"
-    elif T < 45:
-        word, risk = "偏冷", "情绪偏弱，赚钱效应不足"
-    elif T < 60:
-        word, risk = "中性", "多空均衡，结构性机会为主"
-    elif T < 78:
-        word, risk = "偏热", "情绪升温，注意追高风险"
-    else:
-        word, risk = "过热", "情绪过热，警惕退潮"
+    word, risk = word_of(T)
 
     out = {
         "schema": 1,
@@ -269,8 +273,126 @@ def main():
     return 0
 
 
+def _write_live(zt, zbr, lbc, br, d5, as_of, day):
+    """用实时五项算 T/R 并写入 sentiment.json 的 live 字段（收盘 temp/repair 不动）。
+
+    区间仍取 mood.json 全部交易日的历史 min/max（与收盘 T 完全同口径），
+    R 以昨日收盘 T / 广度 为基准算「截至当前的修复方向与斜率」。
+    """
+    today = time.strftime("%Y-%m-%d")
+    if not day or day != today:
+        log("实时快照日期=%s 非今日 %s，跳过实时 T/R" % (day, today))
+        return 1
+    try:
+        mood = json.load(open(os.path.join(DATA, "mood.json"), encoding="utf-8"))
+    except Exception as e:  # noqa: BLE001
+        log("读 mood.json 失败：%s" % e)
+        return 1
+    days = mood.get("days") or {}
+    keys = sorted(days)
+    if not keys:
+        return 1
+    temps = build_temp(days, keys)
+    have = [k for k in keys if temps[k]["T"] is not None]
+    if not have:
+        return 1
+    last = have[-1]
+    base_T = temps[last]["T"]
+    base_br = days[last].get("breadth")
+
+    def hist(k):
+        return [days[d].get(k) for d in keys if days[d].get(k) is not None]
+
+    parts, w = {}, {}
+    if zt is not None and hist("zt_count"):
+        v = hist("zt_count")
+        parts["zt"] = norm_range(zt, min(v), max(v))
+        w["zt"] = 0.25
+    if zbr is not None and hist("zb_rate"):
+        v = hist("zb_rate")
+        parts["zbr"] = 100.0 - norm_range(zbr, min(v), max(v))
+        w["zbr"] = 0.20
+    if lbc is not None and hist("max_lbc"):
+        v = hist("max_lbc")
+        parts["lbc"] = norm_range(lbc, min(v), max(v))
+        w["lbc"] = 0.15
+    if br is not None:
+        parts["breadth"] = clamp(float(br), 0.0, 100.0)
+        w["breadth"] = 0.25
+    if d5 is not None and hist("drop5_count"):
+        v = hist("drop5_count")
+        parts["drop5"] = 100.0 - norm_range(d5, min(v), max(v))
+        w["drop5"] = 0.15
+    if not w:
+        log("实时快照缺少全部 T 分项，跳过")
+        return 1
+    tot = sum(w.values())
+    T = round(sum(parts[n] * w[n] for n in w) / tot, 1)
+    conf = "高" if tot >= 0.95 else ("中" if tot >= 0.6 else "低")
+
+    dT = round(T - base_T, 1)
+    dB, R = None, None
+    if br is not None and base_br is not None:
+        dB = round(float(br) - float(base_br), 1)
+        R = clamp(0.6 * (dT * 2.0) + 0.4 * (dB * 2.0), -100, 100)
+    else:
+        R = clamp(dT * 2.0, -100, 100)
+    word, risk = word_of(T)
+
+    try:
+        sent = json.load(open(OUT, encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        sent = {}
+    sent["live"] = {
+        "date": today,
+        "as_of": as_of or "",
+        "generated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+        "temp": {"T": T, "word": word, "risk": risk,
+                 "parts": {n: round(v, 1) for n, v in parts.items()},
+                 "conf": conf, "coverage": round(tot, 2)},
+        "repair": {"R": round(R, 1) if R is not None else None,
+                   "delta_T": dT, "delta_breadth": dB,
+                   "base_date": last, "base_T": base_T, "base_breadth": base_br},
+        "inputs": {"zt_count": zt, "zb_rate": zbr, "max_lbc": lbc,
+                   "breadth": br, "drop5_count": d5},
+    }
+    tmp = OUT + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(sent, f, ensure_ascii=False, indent=1)
+    os.replace(tmp, OUT)
+    log("实时 T/R 已写入：%s T=%.1f(%s) R=%.1f（昨收 T=%.1f 广度=%s%%）" % (
+        as_of or "?", T, word, R, base_T, base_br))
+    return 0
+
+
+def build_live():
+    """读 live_amt.json（腾讯成交额 + 新浪全市场宽度 + 东财涨停/炸板池）算实时 T/R。"""
+    try:
+        live = json.load(open(os.path.join(DATA, "live_amt.json"), encoding="utf-8"))
+    except Exception as e:  # noqa: BLE001
+        log("读 live_amt.json 失败：%s" % e)
+        return 1
+    b = live.get("breadth") or {}
+    lm = live.get("limit") or {}
+    return _write_live(lm.get("zt"), lm.get("zb_rate_pct"), lm.get("max_lbc"),
+                       b.get("breadth"), b.get("drop5_count"),
+                       live.get("as_of") or "", live.get("date") or "")
+
+
+def apply_live_snapshot(rec):
+    """timeline.collect 每轮调用：用分钟快照里的宽度 + 涨停池算实时 T/R。"""
+    rec = rec or {}
+    b = rec.get("breadth") or {}
+    lm = rec.get("limit") or {}
+    return _write_live(lm.get("zt"), lm.get("zb_rate_pct"), lm.get("max_lbc"),
+                       b.get("up_ratio_pct"), b.get("drop5_count"),
+                       rec.get("hm") or "", rec.get("day") or "")
+
+
 if __name__ == "__main__":
     try:
+        if "--live" in sys.argv[1:]:
+            sys.exit(build_live() or 0)
         sys.exit(main() or 0)
     except Exception as e:  # noqa: BLE001
         log("失败：%r" % e)
