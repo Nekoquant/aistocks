@@ -381,28 +381,42 @@ def trading_minutes(hhmm):
 
 
 def run_intraday(do_print=False, do_push=True):
-    """盘中决策模式：只用 intraday.py→q.json 与 etf_watch.py→etf.json 的实时时点数据。"""
+    """盘中决策模式：只认「今天」的实时数据，隔夜文件一律不参与决策。
+
+    2026-12-23 修正：q.json 在 15:15 被 review.py 覆写成龙虎榜 schema（无 breadth），
+    且凌晨生成的 desk.json 会带着昨日结论进今日看板。现在：
+      1) q.json / etf.json 日期非今日 → 对应字段全部清空，不沿用昨日值；
+      2) 量能与指数改用 live_amt.py 的腾讯行情固定源（qt.gtimg.cn 实时成交额），
+         不再因 q.json 缺 breadth 而恒显示「量能未知」。
+    """
     q = load("q.json")
     etf = load("etf.json")
-    b = q.get("breadth") or {}
-    idxs = q.get("indices") or []
-    zt = q.get("zt") or {}
-    summary = etf.get("summary") or {}
-    at = q.get("scanned_at") or etf.get("as_of") or ""
+    live = load("data/live_amt.json")
+    today = datetime.datetime.now().strftime("%Y%m%d")
+    q_fresh = norm_date(q.get("day")) == today
+    etf_fresh = norm_date(etf.get("day")) == today
+    live_fresh = bool(live.get("is_today"))
+
+    b = (q.get("breadth") or {}) if q_fresh else {}
+    lb = (live.get("breadth") or {}) if live_fresh and live.get("breadth") else {}
+    idxs = (live.get("indices") or []) if live_fresh else ((q.get("indices") or []) if q_fresh else [])
+    zt = (q.get("zt") or {}) if q_fresh else {}
+    summary = (etf.get("summary") or {}) if etf_fresh else {}
+    at = (q.get("scanned_at") if q_fresh else None) or (etf.get("as_of") if etf_fresh else None) or (live.get("as_of") if live_fresh else "")
     hhmm = (at.split()[-1] if " " in at else at)[:5]
-    mins = trading_minutes(hhmm)
-    amt = b.get("amt_yi")
-    amt_proj = round(amt * 240.0 / mins, 0) if (amt and mins and mins >= 15) else None
+    mins = live.get("elapsed_min") if live_fresh else trading_minutes(hhmm)
+    amt = (live.get("amount_yi") if live_fresh and (live.get("amount_yi") or 0) > 0 else None) or b.get("amt_yi")
+    amt_proj = (live.get("projected_yi") if live_fresh else None) or (round(amt * 240.0 / mins, 0) if (amt and mins and mins >= 15) else None)
     if amt_proj and not (5000 <= amt_proj <= 50000):
         amt_proj = None
 
-    up, down = b.get("up"), b.get("down")
-    med = b.get("median_pct")
+    up, down = (b.get("up"), b.get("down")) if b else (lb.get("up"), lb.get("down"))
+    med = b.get("median_pct") if b.get("median_pct") is not None else lb.get("median_pct")
     up_ratio = round(up / (up + down) * 100, 1) if (up is not None and down and (up + down) > 0) else None
     idx_pcts = [x.get("pct") for x in idxs if isinstance(x.get("pct"), (int, float))]
     idx_avg = round(sum(idx_pcts) / len(idx_pcts), 2) if idx_pcts else None
     net_yi = summary.get("net_yi")
-    zt_cnt = zt.get("count") or b.get("zt")
+    zt_cnt = zt.get("count") or b.get("zt") or lb.get("zt")
 
     g_dir = (idx_avg is not None and med is not None and idx_avg >= -0.3 and med >= -0.5)
     g_bread = (up_ratio is not None and med is not None
@@ -441,7 +455,8 @@ def run_intraday(do_print=False, do_push=True):
     else:
         reg = {"code": "trend", "label": ">2万亿(折算)", "desc": "增量入场，才适合做趋势波段"}
     reg.update({"amount_yi": amt, "projected_yi": amt_proj, "elapsed_min": mins,
-                "source": "q.json.breadth.amt_yi（按交易进度折算全天）"})
+                "source": "腾讯行情实时两市成交额（按交易进度折算全天）" if live_fresh and (live.get("amount_yi") or 0) > 0
+                          else "q.json.breadth.amt_yi（按交易进度折算全天）"})
     max_themes, max_targets, trend_ok = REGIME_CAP.get(reg["code"], (1, 0, False))
     risk_on = all(v["ok"] for v in gates.values()) and max_targets > 0
     verdict = "RISK_ON" if risk_on else "RISK_OFF"
@@ -452,20 +467,19 @@ def run_intraday(do_print=False, do_push=True):
         blocked.append("量能档位为「%s」，禁止新买" % reg["label"])
 
     gaps = []
-    if not at:
-        gaps.append("盘中时点缺失：q.json.scanned_at / etf.json.as_of 均为空")
-    if etf.get("skip") or not etf.get("data_ok"):
-        gaps.append("etf.json 不可用，压力闸门缺 ETF 协同口径")
+    if not q_fresh:
+        gaps.append("盘中简报未更新，宽度/涨停沿用实时快照，未使用昨日值")
+    if not etf_fresh:
+        gaps.append("ETF 协同数据未更新，压力闸门不通过")
     if amt_proj is None:
         gaps.append("成交额折算失败，量能按最严档处理")
-    gaps.append("份额法净申赎盘中不可得（约23:00发布），本模式只用成交额超额口径，不依赖份额法")
     gaps.append("方向层（题材榜/板块/新闻）为日级快照，盘中沿用前一日，仅作观察不做买点")
 
     out = {
         "schema": 1, "mode": "intraday", "as_of": at,
-        "date": q.get("day") or etf.get("day") or "",
+        "date": today[:4] + "-" + today[4:6] + "-" + today[6:],
         "generated_at": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-        "framework": "UPPUP 简单机器思维交易台 · 盘中决策模式（只读 q.json/etf.json，不写 watchlist）",
+        "framework": "盘中决策模式（只认当日实时数据，隔夜文件不参与决策）",
         "verdict": verdict, "action": action,
         "trend_allowed": bool(trend_ok and risk_on),
         "gates": gates, "regime": reg,
@@ -473,8 +487,9 @@ def run_intraday(do_print=False, do_push=True):
         "blocked_reasons": blocked,
         "direction": [], "targets": [],
         "inputs": [
-            {"project": "盘中量能/宽度/指数", "source": "q.json", "date": q.get("day"), "status": "FRESH" if q else "MISSING"},
-            {"project": "ETF协同放量超额（非份额法）", "source": "etf.json", "date": etf.get("day"), "status": "FRESH" if etf.get("data_ok") else "MISSING"},
+            {"project": "实时成交额/指数", "source": "live_amt.json", "date": live.get("date"), "status": "FRESH" if live_fresh else "MISSING"},
+            {"project": "盘中简报宽度/涨停", "source": "q.json", "date": q.get("day"), "status": "FRESH" if q_fresh else "STALE"},
+            {"project": "ETF协同放量超额", "source": "etf.json", "date": etf.get("day"), "status": "FRESH" if etf_fresh else "STALE"},
             {"project": "题材/板块/新闻（日级参考）", "source": "candidates.json / sector.json / news.json", "status": "STALE_BY_DESIGN"},
         ],
         "gaps": gaps,
