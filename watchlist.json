@@ -1,3676 +1,3767 @@
 {
-  "version": 2,
-  "timezone": "Asia/Shanghai",
-  "indices": [
-    "sh000001",
-    "sz399001"
-  ],
-  "groups": {
-    "600519": "watch",
-    "300750": "watch",
-    "002594": "watch",
-    "601579": "focus",
-    "000066": "watch",
-    "600059": "focus",
-    "300953": "watch",
-    "601595": "watch",
-    "300364": "watch",
-    "300788": "watch",
-    "605577": "watch",
-    "300413": "watch",
-    "688836": "watch",
-    "601127": "watch",
-    "688137": "watch",
-    "002624": "watch",
-    "600737": "watch",
-    "600127": "watch",
-    "000560": "watch",
-    "002558": "watch",
-    "600419": "watch",
-    "300347": "watch",
-    "300806": "watch",
-    "002428": "watch",
-    "002738": "watch",
-    "000725": "watch",
-    "300285": "watch",
-    "603256": "watch",
-    "603662": "watch",
-    "601138": "watch",
-    "300136": "watch",
-    "002149": "watch",
-    "300059": "watch",
-    "601318": "watch",
-    "600276": "watch",
-    "600028": "watch",
-    "601398": "watch",
-    "601088": "watch",
-    "000338": "watch",
-    "601919": "watch",
-    "600036": "watch",
-    "600019": "watch",
-    "600309": "watch",
-    "600809": "watch",
-    "300274": "watch",
-    "600690": "watch",
-    "600660": "watch",
-    "603288": "watch",
-    "601888": "watch",
-    "600600": "watch",
-    "600258": "watch",
-    "002001": "watch",
-    "600048": "watch",
-    "600585": "watch",
-    "000858": "watch",
-    "600486": "watch",
-    "603816": "watch",
-    "002271": "watch",
-    "002493": "watch",
-    "300124": "watch",
-    "600436": "watch",
-    "600536": "watch",
-    "300122": "watch",
-    "603345": "watch",
-    "300673": "watch",
-    "600887": "watch",
-    "002299": "watch",
-    "002557": "watch",
-    "600346": "watch",
-    "600900": "watch",
-    "601857": "watch",
-    "300760": "watch",
-    "300014": "watch",
-    "603605": "watch",
-    "601633": "watch",
-    "002475": "watch",
-    "002812": "watch",
-    "300450": "watch",
-    "601100": "watch",
-    "002648": "watch",
-    "603317": "watch",
-    "603737": "watch",
-    "002791": "watch",
-    "603659": "watch",
-    "603129": "watch",
-    "600845": "watch",
-    "002959": "watch",
-    "002891": "watch",
-    "002821": "watch",
-    "002352": "watch",
-    "000799": "watch",
-    "601012": "watch",
-    "000568": "watch",
-    "688363": "watch",
-    "002709": "watch",
-    "000786": "watch",
-    "600893": "watch",
-    "600760": "watch",
-    "601808": "watch",
-    "600438": "watch",
-    "600111": "watch",
-    "000933": "watch",
-    "600754": "watch",
-    "000975": "watch",
-    "300759": "watch",
-    "300661": "watch",
-    "600009": "watch",
-    "002555": "watch",
-    "300769": "watch",
-    "688599": "watch",
-    "601111": "watch",
-    "001979": "watch",
-    "300911": "watch",
-    "603477": "watch",
-    "600795": "watch",
-    "688063": "watch",
-    "300751": "watch",
-    "688223": "watch",
-    "688122": "watch",
-    "601939": "watch",
-    "002415": "watch",
-    "000063": "watch",
-    "002841": "watch",
-    "603486": "watch",
-    "603233": "watch",
-    "600011": "watch",
-    "600938": "watch",
-    "603882": "watch",
-    "300725": "watch",
-    "000513": "watch",
-    "002230": "watch",
-    "002430": "watch",
-    "688185": "watch",
-    "002458": "watch",
-    "601155": "watch",
-    "300782": "watch",
-    "000002": "watch",
-    "600050": "watch",
-    "600941": "watch",
-    "600779": "watch",
-    "000596": "watch",
-    "688318": "watch",
-    "002234": "watch",
-    "688169": "watch",
-    "300033": "watch",
-    "300433": "watch",
-    "688787": "focus",
-    "000425": "watch",
-    "002572": "watch",
-    "601006": "watch",
-    "688981": "watch",
-    "688525": "watch",
-    "600674": "watch",
-    "600547": "watch",
-    "002371": "watch",
-    "300624": "watch",
-    "300570": "watch",
-    "603083": "watch",
-    "300394": "watch",
-    "000807": "watch",
-    "601336": "watch",
-    "688160": "watch",
-    "603198": "watch",
-    "600895": "watch",
-    "000895": "watch",
-    "301236": "watch",
-    "601699": "watch",
-    "688041": "watch",
-    "300226": "watch",
-    "603392": "watch",
-    "301168": "watch",
-    "601225": "watch",
-    "300001": "watch",
-    "601288": "watch",
-    "603099": "watch",
-    "300957": "watch",
-    "688717": "watch",
-    "300418": "watch",
-    "600639": "watch",
-    "600822": "watch",
-    "600088": "watch",
-    "002423": "watch",
-    "300374": "watch",
-    "000070": "watch",
-    "601858": "watch",
-    "600648": "watch",
-    "300052": "watch",
-    "300812": "watch",
-    "002340": "watch",
-    "002693": "watch",
-    "600733": "watch",
-    "600133": "watch",
-    "301073": "watch",
-    "300073": "watch",
-    "688297": "watch",
-    "000592": "watch",
-    "600104": "watch",
-    "600506": "watch",
-    "600150": "watch",
-    "000625": "watch",
-    "300251": "watch",
-    "000628": "watch",
-    "001696": "watch",
-    "601689": "watch",
-    "300870": "watch",
-    "301269": "watch",
-    "300757": "watch",
-    "000831": "watch",
-    "000830": "watch",
-    "300738": "watch",
-    "002460": "watch",
-    "002466": "watch",
-    "688111": "watch",
-    "600621": "watch",
-    "600392": "watch",
-    "302132": "watch",
-    "688775": "watch",
-    "300255": "watch",
-    "002083": "watch",
-    "601933": "watch",
-    "601615": "watch",
-    "300502": "watch",
-    "002054": "watch",
-    "300520": "watch",
-    "301308": "watch",
-    "002837": "watch",
-    "002602": "watch",
-    "001309": "watch",
-    "000661": "watch",
-    "300511": "watch",
-    "688516": "watch",
-    "002202": "watch",
-    "688347": "watch",
-    "601727": "watch",
-    "600021": "watch",
-    "688072": "watch",
-    "002389": "watch",
-    "688270": "watch",
-    "600030": "watch",
-    "000333": "watch",
-    "300763": "watch",
-    "601137": "watch",
-    "603993": "watch",
-    "600188": "watch",
-    "688170": "watch",
-    "603267": "watch",
-    "300726": "watch",
-    "688008": "watch",
-    "688766": "watch",
-    "688146": "watch",
-    "301345": "watch",
-    "002129": "watch",
-    "002463": "watch",
-    "000960": "watch",
-    "600460": "watch",
-    "002378": "watch",
-    "300442": "watch",
-    "688629": "watch",
-    "600172": "watch",
-    "002138": "watch",
-    "600989": "watch",
-    "000636": "watch",
-    "601869": "watch",
-    "300390": "watch",
-    "002353": "watch",
-    "000888": "watch",
-    "688820": "watch",
-    "002384": "watch",
-    "300666": "watch",
-    "300308": "watch",
-    "688578": "watch",
-    "600415": "watch",
-    "300896": "watch",
-    "688825": "watch",
-    "002432": "watch",
-    "002714": "watch",
-    "600066": "watch",
-    "600396": "watch",
-    "600744": "watch",
-    "601991": "watch",
-    "688017": "watch",
-    "603538": "watch",
-    "603127": "watch",
-    "300718": "watch",
-    "601899": "watch",
-    "688256": "watch",
-    "603319": "watch",
-    "601600": "watch",
-    "300119": "watch",
-    "603986": "watch",
-    "002653": "watch",
-    "002396": "watch",
-    "300209": "watch",
-    "600783": "watch",
-    "300558": "watch",
-    "600418": "watch",
-    "603259": "watch",
-    "002851": "watch",
-    "002975": "watch",
-    "003043": "watch",
-    "003018": "watch",
-    "300709": "watch",
-    "300106": "watch",
-    "000911": "watch",
-    "601118": "watch",
-    "001896": "watch",
-    "301230": "watch",
-    "605179": "watch",
-    "601058": "watch",
-    "000993": "watch",
-    "600722": "watch",
-    "300404": "watch",
-    "600664": "watch",
-    "600825": "watch",
-    "002487": "watch",
-    "300476": "watch",
-    "301080": "watch",
-    "300085": "watch",
-    "300561": "watch",
-    "300829": "watch",
-    "002703": "watch",
-    "300703": "watch",
-    "600814": "watch",
-    "002579": "watch",
-    "000530": "watch",
-    "600280": "watch",
-    "300986": "watch",
-    "002086": "focus"
-  },
-  "symbols": [
-    {
-      "sym": "600519",
-      "alias": "茅台",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300750",
-      "alias": "宁德时代",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "002594",
-      "alias": "比亚迪",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "601579",
-      "alias": "会稽山",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        },
-        {
-          "type": "ma",
-          "period": 20,
-          "dir": "both"
-        },
-        {
-          "type": "ma",
-          "period": 60,
-          "dir": "both"
-        }
-      ]
-    },
-    {
-      "sym": "000066",
-      "alias": "中国长城",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        },
-        {
-          "type": "ma",
-          "period": 20,
-          "dir": "both"
-        },
-        {
-          "type": "ma",
-          "period": 60,
-          "dir": "both"
-        }
-      ]
-    },
-    {
-      "sym": "600059",
-      "alias": "古越龙山",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        },
-        {
-          "type": "ma",
-          "period": 20,
-          "dir": "both"
-        },
-        {
-          "type": "ma",
-          "period": 60,
-          "dir": "both"
-        }
-      ]
-    },
-    {
-      "sym": "300953",
-      "alias": "震裕科技",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "601595",
-      "alias": "上海电影",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300364",
-      "alias": "中文在线",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300788",
-      "alias": "中信出版",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "605577",
-      "alias": "龙版传媒",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300413",
-      "alias": "芒果超媒",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "688836",
-      "alias": "宇树科技-W",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "601127",
-      "alias": "赛力斯",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "688137",
-      "alias": "近岸蛋白",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "002624",
-      "alias": "完美世界",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600737",
-      "alias": "中粮糖业",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600127",
-      "alias": "金健米业",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "000560",
-      "alias": "我爱我家",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "002558",
-      "alias": "巨人网络",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600419",
-      "alias": "天润乳业",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300347",
-      "alias": "泰格医药",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300806",
-      "alias": "斯迪克",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "002428",
-      "alias": "云南锗业",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "002738",
-      "alias": "中矿资源",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "000725",
-      "alias": "京东方Ａ",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300285",
-      "alias": "国瓷材料",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "603256",
-      "alias": "宏和科技",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "603662",
-      "alias": "柯力传感",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "601138",
-      "alias": "工业富联",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300136",
-      "alias": "信维通信",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "002149",
-      "alias": "西部材料",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300059",
-      "alias": "东方财富",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "601318",
-      "alias": "中国平安",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600276",
-      "alias": "恒瑞医药",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600028",
-      "alias": "中国石化",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "601398",
-      "alias": "工商银行",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "601088",
-      "alias": "中国神华",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "000338",
-      "alias": "潍柴动力",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "601919",
-      "alias": "中远海控",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600036",
-      "alias": "招商银行",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600019",
-      "alias": "宝钢股份",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600309",
-      "alias": "万华化学",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600809",
-      "alias": "山西汾酒",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300274",
-      "alias": "阳光电源",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600690",
-      "alias": "海尔智家",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600660",
-      "alias": "福耀玻璃",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "603288",
-      "alias": "海天味业",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "601888",
-      "alias": "中国中免",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600600",
-      "alias": "青岛啤酒",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600258",
-      "alias": "首旅酒店",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "002001",
-      "alias": "新 和 成",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600048",
-      "alias": "保利发展",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600585",
-      "alias": "海螺水泥",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "000858",
-      "alias": "五 粮 液",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600486",
-      "alias": "扬农化工",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "603816",
-      "alias": "顾家家居",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "002271",
-      "alias": "东方雨虹",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "002493",
-      "alias": "荣盛石化",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300124",
-      "alias": "汇川技术",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600436",
-      "alias": "片仔癀",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600536",
-      "alias": "中国软件",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300122",
-      "alias": "智飞生物",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "603345",
-      "alias": "安井食品",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300673",
-      "alias": "佩蒂股份",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600887",
-      "alias": "伊利股份",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "002299",
-      "alias": "圣农发展",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "002557",
-      "alias": "洽洽食品",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600346",
-      "alias": "恒力石化",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600900",
-      "alias": "长江电力",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "601857",
-      "alias": "中国石油",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300760",
-      "alias": "迈瑞医疗",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300014",
-      "alias": "亿纬锂能",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "603605",
-      "alias": "珀莱雅",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "601633",
-      "alias": "长城汽车",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "002475",
-      "alias": "立讯精密",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "002812",
-      "alias": "恩捷股份",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300450",
-      "alias": "先导智能",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "601100",
-      "alias": "恒立液压",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "002648",
-      "alias": "卫星化学",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "603317",
-      "alias": "天味食品",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "603737",
-      "alias": "三棵树",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "002791",
-      "alias": "坚朗五金",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "603659",
-      "alias": "璞泰来",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "603129",
-      "alias": "春风动力",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600845",
-      "alias": "宝信软件",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "002959",
-      "alias": "小熊电器",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "002891",
-      "alias": "中宠股份",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "002821",
-      "alias": "凯莱英",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "002352",
-      "alias": "顺丰控股",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "000799",
-      "alias": "酒鬼酒",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "601012",
-      "alias": "隆基绿能",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "000568",
-      "alias": "泸州老窖",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "688363",
-      "alias": "华熙生物",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "002709",
-      "alias": "天赐材料",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "000786",
-      "alias": "北新建材",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600893",
-      "alias": "航发动力",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600760",
-      "alias": "中航沈飞",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "601808",
-      "alias": "中海油服",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600438",
-      "alias": "通威股份",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600111",
-      "alias": "北方稀土",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "000933",
-      "alias": "神火股份",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600754",
-      "alias": "锦江酒店",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "000975",
-      "alias": "山金国际",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300759",
-      "alias": "康龙化成",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300661",
-      "alias": "圣邦股份",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600009",
-      "alias": "上海机场",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "002555",
-      "alias": "三七互娱",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300769",
-      "alias": "德方纳米",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "688599",
-      "alias": "天合光能",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "601111",
-      "alias": "中国国航",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "001979",
-      "alias": "招商蛇口",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300911",
-      "alias": "亿田智能",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "603477",
-      "alias": "巨星农牧",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600795",
-      "alias": "国电电力",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "688063",
-      "alias": "派能科技",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300751",
-      "alias": "迈为股份",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "688223",
-      "alias": "晶科能源",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "688122",
-      "alias": "西部超导",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "601939",
-      "alias": "建设银行",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "002415",
-      "alias": "海康威视",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "000063",
-      "alias": "中兴通讯",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "002841",
-      "alias": "视源股份",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "603486",
-      "alias": "科沃斯",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "603233",
-      "alias": "大参林",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600011",
-      "alias": "华能国际",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600938",
-      "alias": "中国海油",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "603882",
-      "alias": "金域医学",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300725",
-      "alias": "药石科技",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "000513",
-      "alias": "丽珠集团",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "002230",
-      "alias": "科大讯飞",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "002430",
-      "alias": "杭氧股份",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "688185",
-      "alias": "康希诺",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "002458",
-      "alias": "益生股份",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "601155",
-      "alias": "新城控股",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300782",
-      "alias": "卓胜微",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "000002",
-      "alias": "万  科Ａ",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600050",
-      "alias": "中国联通",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600941",
-      "alias": "中国移动",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600779",
-      "alias": "水井坊",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "000596",
-      "alias": "古井贡酒",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "688318",
-      "alias": "财富趋势",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "002234",
-      "alias": "民和股份",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "688169",
-      "alias": "石头科技",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300033",
-      "alias": "同花顺",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300433",
-      "alias": "蓝思科技",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "688787",
-      "alias": "海天瑞声",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "000425",
-      "alias": "徐工机械",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "002572",
-      "alias": "索菲亚",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "601006",
-      "alias": "大秦铁路",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "688981",
-      "alias": "中芯国际",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "688525",
-      "alias": "佰维存储",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600674",
-      "alias": "川投能源",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600547",
-      "alias": "山东黄金",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "002371",
-      "alias": "北方华创",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300624",
-      "alias": "万兴科技",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300570",
-      "alias": "太辰光",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "603083",
-      "alias": "剑桥科技",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300394",
-      "alias": "天孚通信",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "000807",
-      "alias": "云铝股份",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "601336",
-      "alias": "新华保险",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "688160",
-      "alias": "步科股份",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "603198",
-      "alias": "迎驾贡酒",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600895",
-      "alias": "张江高科",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "000895",
-      "alias": "双汇发展",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "301236",
-      "alias": "软通动力",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "601699",
-      "alias": "潞安环能",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "688041",
-      "alias": "海光信息",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300226",
-      "alias": "上海钢联",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "603392",
-      "alias": "万泰生物",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "301168",
-      "alias": "通灵股份",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "601225",
-      "alias": "陕西煤业",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300001",
-      "alias": "特锐德",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "601288",
-      "alias": "农业银行",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "603099",
-      "alias": "长白山",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300957",
-      "alias": "贝泰妮",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "688717",
-      "alias": "艾罗能源",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300418",
-      "alias": "昆仑万维",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600639",
-      "alias": "浦东金桥",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600822",
-      "alias": "上海物贸",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600088",
-      "alias": "中视传媒",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "002423",
-      "alias": "中粮资本",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300374",
-      "alias": "中铁装配",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "000070",
-      "alias": "特发信息",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "601858",
-      "alias": "中国科传",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600648",
-      "alias": "外高桥",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300052",
-      "alias": "中青宝",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300812",
-      "alias": "易天股份",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "002340",
-      "alias": "格林美",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "002693",
-      "alias": "双成药业",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600733",
-      "alias": "北汽蓝谷",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600133",
-      "alias": "东湖高新",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "301073",
-      "alias": "君亭酒店",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300073",
-      "alias": "当升科技",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "688297",
-      "alias": "中无人机",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "000592",
-      "alias": "平潭发展",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600104",
-      "alias": "上汽集团",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600506",
-      "alias": "统一股份",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600150",
-      "alias": "中国船舶",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "000625",
-      "alias": "长安汽车",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300251",
-      "alias": "光线传媒",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "000628",
-      "alias": "高新发展",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "001696",
-      "alias": "宗申动力",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "601689",
-      "alias": "拓普集团",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300870",
-      "alias": "欧陆通",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "301269",
-      "alias": "华大九天",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300757",
-      "alias": "罗博特科",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "000831",
-      "alias": "中国稀土",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "000830",
-      "alias": "鲁西化工",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300738",
-      "alias": "奥飞数据",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "002460",
-      "alias": "赣锋锂业",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "002466",
-      "alias": "天齐锂业",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "688111",
-      "alias": "金山办公",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600621",
-      "alias": "华鑫股份",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600392",
-      "alias": "盛和资源",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "302132",
-      "alias": "中航成飞",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "688775",
-      "alias": "影石创新",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300255",
-      "alias": "常山药业",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "002083",
-      "alias": "孚日股份",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "601933",
-      "alias": "永辉超市",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "601615",
-      "alias": "明阳智能",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300502",
-      "alias": "新易盛",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "002054",
-      "alias": "德美化工",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300520",
-      "alias": "科大国创",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "301308",
-      "alias": "江波龙",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "002837",
-      "alias": "英维克",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "002602",
-      "alias": "世纪华通",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "001309",
-      "alias": "德明利",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "000661",
-      "alias": "长春高新",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300511",
-      "alias": "雪榕生物",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "688516",
-      "alias": "奥特维",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "002202",
-      "alias": "金风科技",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "688347",
-      "alias": "华虹宏力",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "601727",
-      "alias": "上海电气",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600021",
-      "alias": "上海电力",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "688072",
-      "alias": "拓荆科技",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "002389",
-      "alias": "航天彩虹",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "688270",
-      "alias": "ST臻镭",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600030",
-      "alias": "中信证券",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "000333",
-      "alias": "美的集团",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300763",
-      "alias": "锦浪科技",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "601137",
-      "alias": "博威合金",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "603993",
-      "alias": "洛阳钼业",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600188",
-      "alias": "兖矿能源",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "688170",
-      "alias": "德龙激光",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "603267",
-      "alias": "鸿远电子",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300726",
-      "alias": "宏达电子",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "688008",
-      "alias": "澜起科技",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "688766",
-      "alias": "普冉股份",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "688146",
-      "alias": "中船特气",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "301345",
-      "alias": "涛涛车业",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "002129",
-      "alias": "TCL中环",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "002463",
-      "alias": "沪电股份",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "000960",
-      "alias": "锡业股份",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600460",
-      "alias": "士兰微",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "002378",
-      "alias": "章源钨业",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300442",
-      "alias": "润泽科技",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "688629",
-      "alias": "华丰科技",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600172",
-      "alias": "黄河旋风",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "002138",
-      "alias": "顺络电子",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600989",
-      "alias": "宝丰能源",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "000636",
-      "alias": "风华高科",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "601869",
-      "alias": "长飞光纤",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300390",
-      "alias": "天华新能",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "002353",
-      "alias": "杰瑞股份",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "000888",
-      "alias": "峨眉山Ａ",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "688820",
-      "alias": "盛合晶微",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "002384",
-      "alias": "东山精密",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300666",
-      "alias": "江丰电子",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300308",
-      "alias": "中际旭创",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "688578",
-      "alias": "艾力斯",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600415",
-      "alias": "小商品城",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300896",
-      "alias": "爱美客",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "688825",
-      "alias": "长鑫科技",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "002432",
-      "alias": "九安医疗",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "002714",
-      "alias": "牧原股份",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600066",
-      "alias": "宇通客车",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600396",
-      "alias": "华电辽能",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600744",
-      "alias": "华银电力",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "601991",
-      "alias": "大唐发电",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "688017",
-      "alias": "绿的谐波",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "603538",
-      "alias": "美诺华",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "603127",
-      "alias": "昭衍新药",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300718",
-      "alias": "长盛轴承",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "601899",
-      "alias": "紫金矿业",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "688256",
-      "alias": "寒武纪",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "603319",
-      "alias": "美湖股份",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "601600",
-      "alias": "中国铝业",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300119",
-      "alias": "瑞普生物",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "603986",
-      "alias": "兆易创新",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "002653",
-      "alias": "海思科",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "002396",
-      "alias": "星网锐捷",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300209",
-      "alias": "行云科技",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600783",
-      "alias": "鲁信创投",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300558",
-      "alias": "贝达药业",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600418",
-      "alias": "江淮汽车",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "603259",
-      "alias": "药明康德",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "002851",
-      "alias": "麦格米特",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "002975",
-      "alias": "博杰股份",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "003043",
-      "alias": "华亚智能",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "003018",
-      "alias": "金富科技",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300709",
-      "alias": "精研科技",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300106",
-      "alias": "西部牧业",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "000911",
-      "alias": "*ST广糖",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "601118",
-      "alias": "海南橡胶",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "001896",
-      "alias": "豫能控股",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "301230",
-      "alias": "泓博医药",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "605179",
-      "alias": "一鸣食品",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "601058",
-      "alias": "赛轮轮胎",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "000993",
-      "alias": "闽东电力",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600722",
-      "alias": "金牛化工",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300404",
-      "alias": "博济医药",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600664",
-      "alias": "哈药股份",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600825",
-      "alias": "新华传媒",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "002487",
-      "alias": "大金重工",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300476",
-      "alias": "胜宏科技",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "301080",
-      "alias": "百普赛斯",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300085",
-      "alias": "银之杰",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300561",
-      "alias": "汇金科技",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300829",
-      "alias": "金丹科技",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "002703",
-      "alias": "浙江世宝",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300703",
-      "alias": "创源股份",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        },
-        {
-          "type": "ma",
-          "period": 20,
-          "dir": "both"
-        },
-        {
-          "type": "ma",
-          "period": 60,
-          "dir": "both"
-        }
-      ]
-    },
-    {
-      "sym": "600814",
-      "alias": "杭州解百",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        },
-        {
-          "type": "ma",
-          "period": 20,
-          "dir": "both"
-        },
-        {
-          "type": "ma",
-          "period": 60,
-          "dir": "both"
-        }
-      ]
-    },
-    {
-      "sym": "002579",
-      "alias": "中京电子",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "000530",
-      "alias": "冰山冷热",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "600280",
-      "alias": "中央商场",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "300986",
-      "alias": "志特新材",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
-    },
-    {
-      "sym": "002086",
-      "alias": "东方海洋",
-      "rules": [
-        {
-          "type": "pct",
-          "value": 5
-        }
-      ]
+ "version": 2,
+ "timezone": "Asia/Shanghai",
+ "indices": [
+  "sh000001",
+  "sz399001"
+ ],
+ "groups": {
+  "600519": "watch",
+  "300750": "watch",
+  "002594": "watch",
+  "601579": "focus",
+  "000066": "watch",
+  "600059": "focus",
+  "300953": "watch",
+  "601595": "watch",
+  "300364": "watch",
+  "300788": "watch",
+  "605577": "watch",
+  "300413": "watch",
+  "688836": "watch",
+  "601127": "watch",
+  "688137": "watch",
+  "002624": "watch",
+  "600737": "watch",
+  "600127": "watch",
+  "000560": "watch",
+  "002558": "watch",
+  "600419": "watch",
+  "300347": "watch",
+  "300806": "watch",
+  "002428": "watch",
+  "002738": "watch",
+  "000725": "watch",
+  "300285": "watch",
+  "603256": "watch",
+  "603662": "watch",
+  "601138": "watch",
+  "300136": "watch",
+  "002149": "watch",
+  "300059": "watch",
+  "601318": "watch",
+  "600276": "watch",
+  "600028": "watch",
+  "601398": "watch",
+  "601088": "watch",
+  "000338": "watch",
+  "601919": "watch",
+  "600036": "watch",
+  "600019": "watch",
+  "600309": "watch",
+  "600809": "watch",
+  "300274": "watch",
+  "600690": "watch",
+  "600660": "watch",
+  "603288": "watch",
+  "601888": "watch",
+  "600600": "watch",
+  "600258": "watch",
+  "002001": "watch",
+  "600048": "watch",
+  "600585": "watch",
+  "000858": "watch",
+  "600486": "watch",
+  "603816": "watch",
+  "002271": "watch",
+  "002493": "watch",
+  "300124": "watch",
+  "600436": "watch",
+  "600536": "watch",
+  "300122": "watch",
+  "603345": "watch",
+  "300673": "watch",
+  "600887": "watch",
+  "002299": "watch",
+  "002557": "watch",
+  "600346": "watch",
+  "600900": "watch",
+  "601857": "watch",
+  "300760": "watch",
+  "300014": "watch",
+  "603605": "watch",
+  "601633": "watch",
+  "002475": "watch",
+  "002812": "watch",
+  "300450": "watch",
+  "601100": "watch",
+  "002648": "watch",
+  "603317": "watch",
+  "603737": "watch",
+  "002791": "watch",
+  "603659": "watch",
+  "603129": "watch",
+  "600845": "watch",
+  "002959": "watch",
+  "002891": "watch",
+  "002821": "watch",
+  "002352": "watch",
+  "000799": "watch",
+  "601012": "watch",
+  "000568": "watch",
+  "688363": "watch",
+  "002709": "watch",
+  "000786": "watch",
+  "600893": "watch",
+  "600760": "watch",
+  "601808": "watch",
+  "600438": "watch",
+  "600111": "watch",
+  "000933": "watch",
+  "600754": "watch",
+  "000975": "watch",
+  "300759": "watch",
+  "300661": "watch",
+  "600009": "watch",
+  "002555": "watch",
+  "300769": "watch",
+  "688599": "watch",
+  "601111": "watch",
+  "001979": "watch",
+  "300911": "watch",
+  "603477": "watch",
+  "600795": "watch",
+  "688063": "watch",
+  "300751": "watch",
+  "688223": "watch",
+  "688122": "watch",
+  "601939": "watch",
+  "002415": "watch",
+  "000063": "watch",
+  "002841": "watch",
+  "603486": "watch",
+  "603233": "watch",
+  "600011": "watch",
+  "600938": "watch",
+  "603882": "watch",
+  "300725": "watch",
+  "000513": "watch",
+  "002230": "watch",
+  "002430": "watch",
+  "688185": "watch",
+  "002458": "watch",
+  "601155": "watch",
+  "300782": "watch",
+  "000002": "watch",
+  "600050": "watch",
+  "600941": "watch",
+  "600779": "watch",
+  "000596": "watch",
+  "688318": "watch",
+  "002234": "watch",
+  "688169": "watch",
+  "300033": "watch",
+  "300433": "watch",
+  "688787": "focus",
+  "000425": "watch",
+  "002572": "watch",
+  "601006": "watch",
+  "688981": "watch",
+  "688525": "watch",
+  "600674": "watch",
+  "600547": "watch",
+  "002371": "watch",
+  "300624": "watch",
+  "300570": "watch",
+  "603083": "watch",
+  "300394": "watch",
+  "000807": "watch",
+  "601336": "watch",
+  "688160": "watch",
+  "603198": "watch",
+  "600895": "watch",
+  "000895": "watch",
+  "301236": "watch",
+  "601699": "watch",
+  "688041": "watch",
+  "300226": "watch",
+  "603392": "watch",
+  "301168": "watch",
+  "601225": "watch",
+  "300001": "watch",
+  "601288": "watch",
+  "603099": "watch",
+  "300957": "watch",
+  "688717": "watch",
+  "300418": "watch",
+  "600639": "watch",
+  "600822": "watch",
+  "600088": "watch",
+  "002423": "watch",
+  "300374": "watch",
+  "000070": "watch",
+  "601858": "watch",
+  "600648": "watch",
+  "300052": "watch",
+  "300812": "watch",
+  "002340": "watch",
+  "002693": "watch",
+  "600733": "watch",
+  "600133": "watch",
+  "301073": "watch",
+  "300073": "watch",
+  "688297": "watch",
+  "000592": "watch",
+  "600104": "watch",
+  "600506": "watch",
+  "600150": "watch",
+  "000625": "watch",
+  "300251": "watch",
+  "000628": "watch",
+  "001696": "watch",
+  "601689": "watch",
+  "300870": "watch",
+  "301269": "watch",
+  "300757": "watch",
+  "000831": "watch",
+  "000830": "watch",
+  "300738": "watch",
+  "002460": "watch",
+  "002466": "watch",
+  "688111": "watch",
+  "600621": "watch",
+  "600392": "watch",
+  "302132": "watch",
+  "688775": "watch",
+  "300255": "watch",
+  "002083": "watch",
+  "601933": "watch",
+  "601615": "watch",
+  "300502": "watch",
+  "002054": "watch",
+  "300520": "watch",
+  "301308": "watch",
+  "002837": "watch",
+  "002602": "watch",
+  "001309": "watch",
+  "000661": "watch",
+  "300511": "watch",
+  "688516": "watch",
+  "002202": "watch",
+  "688347": "watch",
+  "601727": "watch",
+  "600021": "watch",
+  "688072": "watch",
+  "002389": "watch",
+  "688270": "watch",
+  "600030": "watch",
+  "000333": "watch",
+  "300763": "watch",
+  "601137": "watch",
+  "603993": "watch",
+  "600188": "watch",
+  "688170": "watch",
+  "603267": "watch",
+  "300726": "watch",
+  "688008": "watch",
+  "688766": "watch",
+  "688146": "watch",
+  "301345": "watch",
+  "002129": "watch",
+  "002463": "watch",
+  "000960": "watch",
+  "600460": "watch",
+  "002378": "watch",
+  "300442": "watch",
+  "688629": "watch",
+  "600172": "watch",
+  "002138": "watch",
+  "600989": "watch",
+  "000636": "watch",
+  "601869": "watch",
+  "300390": "watch",
+  "002353": "watch",
+  "000888": "watch",
+  "688820": "watch",
+  "002384": "watch",
+  "300666": "watch",
+  "300308": "watch",
+  "688578": "watch",
+  "600415": "watch",
+  "300896": "watch",
+  "688825": "watch",
+  "002432": "watch",
+  "002714": "watch",
+  "600066": "watch",
+  "600396": "watch",
+  "600744": "watch",
+  "601991": "watch",
+  "688017": "watch",
+  "603538": "watch",
+  "603127": "watch",
+  "300718": "watch",
+  "601899": "watch",
+  "688256": "watch",
+  "603319": "watch",
+  "601600": "watch",
+  "300119": "watch",
+  "603986": "watch",
+  "002653": "watch",
+  "002396": "watch",
+  "300209": "watch",
+  "600783": "watch",
+  "300558": "watch",
+  "600418": "watch",
+  "603259": "watch",
+  "002851": "watch",
+  "002975": "watch",
+  "003043": "watch",
+  "003018": "watch",
+  "300709": "watch",
+  "300106": "watch",
+  "000911": "watch",
+  "601118": "watch",
+  "001896": "watch",
+  "301230": "watch",
+  "605179": "watch",
+  "601058": "watch",
+  "000993": "watch",
+  "600722": "watch",
+  "300404": "watch",
+  "600664": "watch",
+  "600825": "watch",
+  "002487": "watch",
+  "300476": "watch",
+  "301080": "watch",
+  "300085": "watch",
+  "300561": "watch",
+  "300829": "watch",
+  "002703": "watch",
+  "300703": "watch",
+  "600814": "watch",
+  "002579": "watch",
+  "000530": "watch",
+  "600280": "watch",
+  "300986": "watch",
+  "002086": "focus",
+  "301717": "watch",
+  "300346": "watch",
+  "002222": "watch",
+  "688795": "watch",
+  "000525": "watch",
+  "301297": "watch",
+  "002467": "watch"
+ },
+ "symbols": [
+  {
+   "sym": "600519",
+   "alias": "茅台",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
     }
-  ],
-  "hot": [],
-  "defaults": {
-    "pct": 5,
-    "cooldownMin": 30,
-    "quietOnEmpty": true
+   ]
+  },
+  {
+   "sym": "300750",
+   "alias": "宁德时代",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "002594",
+   "alias": "比亚迪",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "601579",
+   "alias": "会稽山",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    },
+    {
+     "type": "ma",
+     "period": 20,
+     "dir": "both"
+    },
+    {
+     "type": "ma",
+     "period": 60,
+     "dir": "both"
+    }
+   ]
+  },
+  {
+   "sym": "000066",
+   "alias": "中国长城",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    },
+    {
+     "type": "ma",
+     "period": 20,
+     "dir": "both"
+    },
+    {
+     "type": "ma",
+     "period": 60,
+     "dir": "both"
+    }
+   ]
+  },
+  {
+   "sym": "600059",
+   "alias": "古越龙山",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    },
+    {
+     "type": "ma",
+     "period": 20,
+     "dir": "both"
+    },
+    {
+     "type": "ma",
+     "period": 60,
+     "dir": "both"
+    }
+   ]
+  },
+  {
+   "sym": "300953",
+   "alias": "震裕科技",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "601595",
+   "alias": "上海电影",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300364",
+   "alias": "中文在线",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300788",
+   "alias": "中信出版",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "605577",
+   "alias": "龙版传媒",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300413",
+   "alias": "芒果超媒",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "688836",
+   "alias": "宇树科技-W",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "601127",
+   "alias": "赛力斯",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "688137",
+   "alias": "近岸蛋白",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "002624",
+   "alias": "完美世界",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600737",
+   "alias": "中粮糖业",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600127",
+   "alias": "金健米业",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "000560",
+   "alias": "我爱我家",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "002558",
+   "alias": "巨人网络",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600419",
+   "alias": "天润乳业",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300347",
+   "alias": "泰格医药",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300806",
+   "alias": "斯迪克",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "002428",
+   "alias": "云南锗业",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "002738",
+   "alias": "中矿资源",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "000725",
+   "alias": "京东方Ａ",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300285",
+   "alias": "国瓷材料",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "603256",
+   "alias": "宏和科技",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "603662",
+   "alias": "柯力传感",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "601138",
+   "alias": "工业富联",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300136",
+   "alias": "信维通信",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "002149",
+   "alias": "西部材料",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300059",
+   "alias": "东方财富",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "601318",
+   "alias": "中国平安",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600276",
+   "alias": "恒瑞医药",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600028",
+   "alias": "中国石化",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "601398",
+   "alias": "工商银行",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "601088",
+   "alias": "中国神华",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "000338",
+   "alias": "潍柴动力",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "601919",
+   "alias": "中远海控",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600036",
+   "alias": "招商银行",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600019",
+   "alias": "宝钢股份",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600309",
+   "alias": "万华化学",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600809",
+   "alias": "山西汾酒",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300274",
+   "alias": "阳光电源",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600690",
+   "alias": "海尔智家",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600660",
+   "alias": "福耀玻璃",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "603288",
+   "alias": "海天味业",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "601888",
+   "alias": "中国中免",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600600",
+   "alias": "青岛啤酒",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600258",
+   "alias": "首旅酒店",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "002001",
+   "alias": "新 和 成",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600048",
+   "alias": "保利发展",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600585",
+   "alias": "海螺水泥",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "000858",
+   "alias": "五 粮 液",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600486",
+   "alias": "扬农化工",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "603816",
+   "alias": "顾家家居",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "002271",
+   "alias": "东方雨虹",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "002493",
+   "alias": "荣盛石化",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300124",
+   "alias": "汇川技术",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600436",
+   "alias": "片仔癀",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600536",
+   "alias": "中国软件",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300122",
+   "alias": "智飞生物",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "603345",
+   "alias": "安井食品",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300673",
+   "alias": "佩蒂股份",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600887",
+   "alias": "伊利股份",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "002299",
+   "alias": "圣农发展",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "002557",
+   "alias": "洽洽食品",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600346",
+   "alias": "恒力石化",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600900",
+   "alias": "长江电力",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "601857",
+   "alias": "中国石油",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300760",
+   "alias": "迈瑞医疗",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300014",
+   "alias": "亿纬锂能",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "603605",
+   "alias": "珀莱雅",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "601633",
+   "alias": "长城汽车",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "002475",
+   "alias": "立讯精密",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "002812",
+   "alias": "恩捷股份",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300450",
+   "alias": "先导智能",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "601100",
+   "alias": "恒立液压",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "002648",
+   "alias": "卫星化学",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "603317",
+   "alias": "天味食品",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "603737",
+   "alias": "三棵树",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "002791",
+   "alias": "坚朗五金",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "603659",
+   "alias": "璞泰来",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "603129",
+   "alias": "春风动力",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600845",
+   "alias": "宝信软件",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "002959",
+   "alias": "小熊电器",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "002891",
+   "alias": "中宠股份",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "002821",
+   "alias": "凯莱英",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "002352",
+   "alias": "顺丰控股",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "000799",
+   "alias": "酒鬼酒",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "601012",
+   "alias": "隆基绿能",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "000568",
+   "alias": "泸州老窖",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "688363",
+   "alias": "华熙生物",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "002709",
+   "alias": "天赐材料",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "000786",
+   "alias": "北新建材",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600893",
+   "alias": "航发动力",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600760",
+   "alias": "中航沈飞",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "601808",
+   "alias": "中海油服",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600438",
+   "alias": "通威股份",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600111",
+   "alias": "北方稀土",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "000933",
+   "alias": "神火股份",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600754",
+   "alias": "锦江酒店",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "000975",
+   "alias": "山金国际",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300759",
+   "alias": "康龙化成",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300661",
+   "alias": "圣邦股份",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600009",
+   "alias": "上海机场",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "002555",
+   "alias": "三七互娱",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300769",
+   "alias": "德方纳米",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "688599",
+   "alias": "天合光能",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "601111",
+   "alias": "中国国航",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "001979",
+   "alias": "招商蛇口",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300911",
+   "alias": "亿田智能",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "603477",
+   "alias": "巨星农牧",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600795",
+   "alias": "国电电力",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "688063",
+   "alias": "派能科技",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300751",
+   "alias": "迈为股份",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "688223",
+   "alias": "晶科能源",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "688122",
+   "alias": "西部超导",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "601939",
+   "alias": "建设银行",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "002415",
+   "alias": "海康威视",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "000063",
+   "alias": "中兴通讯",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "002841",
+   "alias": "视源股份",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "603486",
+   "alias": "科沃斯",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "603233",
+   "alias": "大参林",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600011",
+   "alias": "华能国际",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600938",
+   "alias": "中国海油",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "603882",
+   "alias": "金域医学",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300725",
+   "alias": "药石科技",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "000513",
+   "alias": "丽珠集团",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "002230",
+   "alias": "科大讯飞",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "002430",
+   "alias": "杭氧股份",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "688185",
+   "alias": "康希诺",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "002458",
+   "alias": "益生股份",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "601155",
+   "alias": "新城控股",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300782",
+   "alias": "卓胜微",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "000002",
+   "alias": "万  科Ａ",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600050",
+   "alias": "中国联通",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600941",
+   "alias": "中国移动",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600779",
+   "alias": "水井坊",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "000596",
+   "alias": "古井贡酒",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "688318",
+   "alias": "财富趋势",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "002234",
+   "alias": "民和股份",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "688169",
+   "alias": "石头科技",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300033",
+   "alias": "同花顺",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300433",
+   "alias": "蓝思科技",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "688787",
+   "alias": "海天瑞声",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "000425",
+   "alias": "徐工机械",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "002572",
+   "alias": "索菲亚",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "601006",
+   "alias": "大秦铁路",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "688981",
+   "alias": "中芯国际",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "688525",
+   "alias": "佰维存储",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600674",
+   "alias": "川投能源",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600547",
+   "alias": "山东黄金",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "002371",
+   "alias": "北方华创",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300624",
+   "alias": "万兴科技",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300570",
+   "alias": "太辰光",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "603083",
+   "alias": "剑桥科技",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300394",
+   "alias": "天孚通信",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "000807",
+   "alias": "云铝股份",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "601336",
+   "alias": "新华保险",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "688160",
+   "alias": "步科股份",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "603198",
+   "alias": "迎驾贡酒",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600895",
+   "alias": "张江高科",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "000895",
+   "alias": "双汇发展",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "301236",
+   "alias": "软通动力",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "601699",
+   "alias": "潞安环能",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "688041",
+   "alias": "海光信息",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300226",
+   "alias": "上海钢联",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "603392",
+   "alias": "万泰生物",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "301168",
+   "alias": "通灵股份",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "601225",
+   "alias": "陕西煤业",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300001",
+   "alias": "特锐德",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "601288",
+   "alias": "农业银行",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "603099",
+   "alias": "长白山",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300957",
+   "alias": "贝泰妮",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "688717",
+   "alias": "艾罗能源",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300418",
+   "alias": "昆仑万维",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600639",
+   "alias": "浦东金桥",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600822",
+   "alias": "上海物贸",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600088",
+   "alias": "中视传媒",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "002423",
+   "alias": "中粮资本",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300374",
+   "alias": "中铁装配",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "000070",
+   "alias": "特发信息",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "601858",
+   "alias": "中国科传",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600648",
+   "alias": "外高桥",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300052",
+   "alias": "中青宝",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300812",
+   "alias": "易天股份",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "002340",
+   "alias": "格林美",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "002693",
+   "alias": "双成药业",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600733",
+   "alias": "北汽蓝谷",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600133",
+   "alias": "东湖高新",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "301073",
+   "alias": "君亭酒店",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300073",
+   "alias": "当升科技",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "688297",
+   "alias": "中无人机",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "000592",
+   "alias": "平潭发展",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600104",
+   "alias": "上汽集团",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600506",
+   "alias": "统一股份",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600150",
+   "alias": "中国船舶",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "000625",
+   "alias": "长安汽车",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300251",
+   "alias": "光线传媒",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "000628",
+   "alias": "高新发展",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "001696",
+   "alias": "宗申动力",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "601689",
+   "alias": "拓普集团",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300870",
+   "alias": "欧陆通",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "301269",
+   "alias": "华大九天",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300757",
+   "alias": "罗博特科",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "000831",
+   "alias": "中国稀土",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "000830",
+   "alias": "鲁西化工",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300738",
+   "alias": "奥飞数据",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "002460",
+   "alias": "赣锋锂业",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "002466",
+   "alias": "天齐锂业",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "688111",
+   "alias": "金山办公",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600621",
+   "alias": "华鑫股份",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600392",
+   "alias": "盛和资源",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "302132",
+   "alias": "中航成飞",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "688775",
+   "alias": "影石创新",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300255",
+   "alias": "常山药业",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "002083",
+   "alias": "孚日股份",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "601933",
+   "alias": "永辉超市",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "601615",
+   "alias": "明阳智能",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300502",
+   "alias": "新易盛",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "002054",
+   "alias": "德美化工",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300520",
+   "alias": "科大国创",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "301308",
+   "alias": "江波龙",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "002837",
+   "alias": "英维克",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "002602",
+   "alias": "世纪华通",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "001309",
+   "alias": "德明利",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "000661",
+   "alias": "长春高新",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300511",
+   "alias": "雪榕生物",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "688516",
+   "alias": "奥特维",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "002202",
+   "alias": "金风科技",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "688347",
+   "alias": "华虹宏力",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "601727",
+   "alias": "上海电气",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600021",
+   "alias": "上海电力",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "688072",
+   "alias": "拓荆科技",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "002389",
+   "alias": "航天彩虹",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "688270",
+   "alias": "ST臻镭",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600030",
+   "alias": "中信证券",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "000333",
+   "alias": "美的集团",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300763",
+   "alias": "锦浪科技",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "601137",
+   "alias": "博威合金",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "603993",
+   "alias": "洛阳钼业",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600188",
+   "alias": "兖矿能源",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "688170",
+   "alias": "德龙激光",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "603267",
+   "alias": "鸿远电子",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300726",
+   "alias": "宏达电子",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "688008",
+   "alias": "澜起科技",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "688766",
+   "alias": "普冉股份",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "688146",
+   "alias": "中船特气",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "301345",
+   "alias": "涛涛车业",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "002129",
+   "alias": "TCL中环",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "002463",
+   "alias": "沪电股份",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "000960",
+   "alias": "锡业股份",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600460",
+   "alias": "士兰微",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "002378",
+   "alias": "章源钨业",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300442",
+   "alias": "润泽科技",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "688629",
+   "alias": "华丰科技",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600172",
+   "alias": "黄河旋风",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "002138",
+   "alias": "顺络电子",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600989",
+   "alias": "宝丰能源",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "000636",
+   "alias": "风华高科",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "601869",
+   "alias": "长飞光纤",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300390",
+   "alias": "天华新能",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "002353",
+   "alias": "杰瑞股份",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "000888",
+   "alias": "峨眉山Ａ",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "688820",
+   "alias": "盛合晶微",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "002384",
+   "alias": "东山精密",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300666",
+   "alias": "江丰电子",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300308",
+   "alias": "中际旭创",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "688578",
+   "alias": "艾力斯",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600415",
+   "alias": "小商品城",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300896",
+   "alias": "爱美客",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "688825",
+   "alias": "长鑫科技",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "002432",
+   "alias": "九安医疗",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "002714",
+   "alias": "牧原股份",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600066",
+   "alias": "宇通客车",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600396",
+   "alias": "华电辽能",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600744",
+   "alias": "华银电力",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "601991",
+   "alias": "大唐发电",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "688017",
+   "alias": "绿的谐波",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "603538",
+   "alias": "美诺华",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "603127",
+   "alias": "昭衍新药",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300718",
+   "alias": "长盛轴承",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "601899",
+   "alias": "紫金矿业",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "688256",
+   "alias": "寒武纪",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "603319",
+   "alias": "美湖股份",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "601600",
+   "alias": "中国铝业",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300119",
+   "alias": "瑞普生物",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "603986",
+   "alias": "兆易创新",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "002653",
+   "alias": "海思科",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "002396",
+   "alias": "星网锐捷",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300209",
+   "alias": "行云科技",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600783",
+   "alias": "鲁信创投",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300558",
+   "alias": "贝达药业",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600418",
+   "alias": "江淮汽车",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "603259",
+   "alias": "药明康德",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "002851",
+   "alias": "麦格米特",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "002975",
+   "alias": "博杰股份",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "003043",
+   "alias": "华亚智能",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "003018",
+   "alias": "金富科技",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300709",
+   "alias": "精研科技",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300106",
+   "alias": "西部牧业",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "000911",
+   "alias": "*ST广糖",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "601118",
+   "alias": "海南橡胶",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "001896",
+   "alias": "豫能控股",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "301230",
+   "alias": "泓博医药",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "605179",
+   "alias": "一鸣食品",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "601058",
+   "alias": "赛轮轮胎",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "000993",
+   "alias": "闽东电力",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600722",
+   "alias": "金牛化工",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300404",
+   "alias": "博济医药",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600664",
+   "alias": "哈药股份",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600825",
+   "alias": "新华传媒",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "002487",
+   "alias": "大金重工",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300476",
+   "alias": "胜宏科技",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "301080",
+   "alias": "百普赛斯",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300085",
+   "alias": "银之杰",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300561",
+   "alias": "汇金科技",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300829",
+   "alias": "金丹科技",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "002703",
+   "alias": "浙江世宝",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300703",
+   "alias": "创源股份",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    },
+    {
+     "type": "ma",
+     "period": 20,
+     "dir": "both"
+    },
+    {
+     "type": "ma",
+     "period": 60,
+     "dir": "both"
+    }
+   ]
+  },
+  {
+   "sym": "600814",
+   "alias": "杭州解百",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    },
+    {
+     "type": "ma",
+     "period": 20,
+     "dir": "both"
+    },
+    {
+     "type": "ma",
+     "period": 60,
+     "dir": "both"
+    }
+   ]
+  },
+  {
+   "sym": "002579",
+   "alias": "中京电子",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "000530",
+   "alias": "冰山冷热",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "600280",
+   "alias": "中央商场",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "300986",
+   "alias": "志特新材",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "002086",
+   "alias": "东方海洋",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ]
+  },
+  {
+   "sym": "301717",
+   "alias": "超纯应材",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ],
+   "src": "trade_loop",
+   "added": "2026-12-23"
+  },
+  {
+   "sym": "300346",
+   "alias": "南大光电",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ],
+   "src": "trade_loop",
+   "added": "2026-12-23"
+  },
+  {
+   "sym": "002222",
+   "alias": "福晶科技",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ],
+   "src": "trade_loop",
+   "added": "2026-12-23"
+  },
+  {
+   "sym": "688795",
+   "alias": "摩尔线程-U",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ],
+   "src": "trade_loop",
+   "added": "2026-12-23"
+  },
+  {
+   "sym": "000525",
+   "alias": "红太阳",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ],
+   "src": "trade_loop",
+   "added": "2026-12-23"
+  },
+  {
+   "sym": "301297",
+   "alias": "富乐德",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ],
+   "src": "trade_loop",
+   "added": "2026-12-23"
+  },
+  {
+   "sym": "002467",
+   "alias": "二六三",
+   "rules": [
+    {
+     "type": "pct",
+     "value": 5
+    }
+   ],
+   "src": "trade_loop",
+   "added": "2026-12-23"
   }
+ ],
+ "hot": [],
+ "defaults": {
+  "pct": 5,
+  "cooldownMin": 30,
+  "quietOnEmpty": true
+ }
 }
