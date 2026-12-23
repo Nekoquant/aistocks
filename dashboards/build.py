@@ -42,7 +42,7 @@ except Exception as _e:
 # 功能版本号：改功能就手动 +1（日期.n），别自动加。
 # 它会被写进每份 index.html 的 <meta name=feature-ver>，并汇总到 dashboards/VERSION.json，
 # 这样别的账号/别的机器只要比一下这个字符串，就知道自己的站是不是旧代码，不用翻日志。
-FEATURE_VER = "2026-12-23.2"
+FEATURE_VER = "2026-12-23.10"
 
 
 # 输出目录可能不存在：本机是历史遗留的现成目录，但 boot.py 拉下来的干净工作区里没有，
@@ -80,7 +80,10 @@ def qcode(sym):
 def pack(items):
     out = []
     for s in items:
-        out.append({"q": qcode(s["sym"]), "c": s["sym"], "n": alias.get(s["sym"], "")})
+        item = {"q": qcode(s["sym"]), "c": s["sym"], "n": alias.get(s["sym"], "")}
+        if s.get("pin"):
+            item["pin"] = 1
+        out.append(item)
     return out
 
 focus_packed = pack(focus)
@@ -627,6 +630,7 @@ th,td{padding:8px 6px;text-align:right;border-bottom:1px solid #eef0f5;font-size
 th{color:#7a8699;font-weight:400;font-size:12px;position:sticky;top:0;background:#fff}
 th:nth-child(1),th:nth-child(2),td:nth-child(1),td:nth-child(2){text-align:left}
 td.nm{font-weight:500}
+.pin{display:inline-block;font-size:10px;line-height:1.4;padding:0 4px;border-radius:3px;background:#fff1e0;color:#e0661a;margin-right:4px;vertical-align:1px;font-weight:600}
 .tabbar{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
 .tabbar button,.mtabs button{border:1px solid #dde2ec;background:#fff;color:#5b6779;border-radius:16px;padding:5px 14px;font-size:12px;cursor:pointer}
 .tabbar button.on,.mtabs button.on{background:#3b6cf0;color:#fff;border-color:#3b6cf0}
@@ -704,33 +708,26 @@ td.nm{font-weight:500}
 .tlgates{font-size:12px;color:#5b6779;line-height:1.7}
 .tlempty{font-size:12px;color:#6b778c;padding:10px 0}
 .d8top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:#f7f9fc;border:1px solid #e6ebf3;margin-bottom:10px}
-.d8top.on{background:#fdecec;border-color:#f5c2c2}
-.d8verdict{font-size:16px;font-weight:700;padding:5px 14px;border-radius:16px;background:#eef1f6;color:#5b6779}
-.d8top.on .d8verdict{background:#e5484d;color:#fff}
-.d8action{font-size:13px;font-weight:600;color:#5b6779}
-.d8top.on .d8action{color:#c62828}
+.d8top.off{background:#fdecec;border-color:#f5c2c2}
+.d8verdict{font-size:16px;font-weight:700;padding:5px 14px;border-radius:16px;background:#e8f6ee;color:#23804f}
+.d8top.off .d8verdict{background:#e5484d;color:#fff}
+.d8action{font-size:13px;font-weight:600;color:#334155}
+.d8top.off .d8action{color:#c62828}
 .d8meta{font-size:11px;color:#7a8699;margin-left:auto}
-.d8grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.d8m{background:#fbfcfe;border:1px solid #e6ebf3;border-radius:8px;padding:9px 10px;display:flex;flex-direction:column;gap:4px}
-.d8m .h{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:#1a2233}
-.d8m .no{width:17px;height:17px;border-radius:5px;background:#eef2fb;color:#3b6cf0;font-size:10px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
-.d8m .st{font-size:10px;padding:1px 6px;border-radius:8px;margin-left:auto;font-weight:400;white-space:nowrap}
-.d8m .st.OK{background:#e8f6ee;color:#23804f}
-.d8m .st.WEAK{background:#fff4e5;color:#b26a00}
-.d8m .st.MISSING{background:#f2f3f6;color:#8a94a6}
-.d8m .st.STALE_BY_DESIGN{background:#eef2fb;color:#5a7bc8}
-.d8m .src{font-size:10px;color:#9aa4b4;word-break:break-all}
-.d8m .val{font-size:12px;color:#334155;line-height:1.45}
-.d8m .cb{font-size:10px;color:#9aa4b4;line-height:1.4}
-.d8engine{margin-top:10px;background:#f8f9fc;border:1px solid #e6ebf3;border-radius:10px;padding:10px 12px}
-.d8engine>.t{font-size:12px;font-weight:600;color:#1a2233}
-.d8steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
-.d8step{background:#fff;border:1px solid #e6ebf3;border-radius:8px;padding:8px 9px;font-size:11px}
-.d8step .t{font-weight:600;color:#1a2233;margin-bottom:4px;display:flex;align-items:center;gap:5px}
-.d8step .x{font-size:11px;padding:0 5px;border-radius:6px;background:#f2f3f6;color:#8a94a6}
-.d8step .x.ok{background:#e8f6ee;color:#23804f}.d8step .x.no{background:#fdecec;color:#c62828}
-.d8step .d{color:#5b6779;line-height:1.5}
-@media(max-width:760px){.d8grid,.d8steps{grid-template-columns:repeat(2,1fr)}.d8meta{margin-left:0}}
+.d8gates{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.d8g{background:#fbfcfe;border:1px solid #e6ebf3;border-radius:8px;padding:9px 11px}
+.d8g .t{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:#1a2233}
+.d8g .x{font-size:11px;padding:0 6px;border-radius:6px;background:#f2f3f6;color:#8a94a6}
+.d8g .x.ok{background:#e8f6ee;color:#23804f}.d8g .x.no{background:#fdecec;color:#c62828}
+.d8g .d{font-size:11.5px;color:#5b6779;line-height:1.5;margin-top:5px}
+.d8sec{margin-top:12px;border-top:1px dashed #e2e8f0;padding-top:10px}
+.d8sec h3{font-size:13px;font-weight:700;color:#1a2233;margin:0 0 8px}
+.d8list{display:flex;flex-direction:column;gap:6px}
+.d8row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fbfcfe;border:1px solid #e6ebf3;border-radius:7px;padding:7px 10px;font-size:12px;color:#334155}
+.d8row .k{font-weight:700;color:#1a2233}
+.d8row .r{color:#5b6779;margin-left:auto}
+.up{color:#e5484d}.dn{color:#1a9d5c}
+@media(max-width:760px){.d8gates{grid-template-columns:1fr}.d8meta{margin-left:0}.d8row .r{margin-left:0;width:100%}}
 </style>
 </head>
 <body>
@@ -743,8 +740,8 @@ td.nm{font-weight:500}
 <div class="idx" id="idxBox"></div>
 </div>
 <div class="card">
-<h2>8+1 交易台 <span class="tag">8 项原料 + 第 9 项简单机器决策引擎</span></h2>
-<div id="d8Body"><div class="tlempty">等待交易台数据…</div></div>
+<h2>今日能不能做 <span class="tag">三道闸门</span></h2>
+<div id="d8Body"><div class="tlempty">等待数据…</div></div>
 </div>
 <div class="card">
 <h2>异动提醒 <span class="tag">全池涨跌幅 ≥ 5%</span></h2>
@@ -849,16 +846,17 @@ async function renderList(){
   arr.forEach((x,i)=>{
     const d=parseQuote(raws[i],x.q);
     if(!d)return;
+    d.pin=!!x.pin;
     rows.push(d);
   });
-  rows.sort((a,b)=>Math.abs(b.pct)-Math.abs(a.pct));
+  rows.sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||Math.abs(b.pct)-Math.abs(a.pct));
   $("listInfo").textContent=rows.length+" 只";
   const tb=$("stockList");tb.innerHTML="";
   rows.forEach(d=>{
     ROW[d.code]=d;
     const tr=document.createElement("tr");
     tr.dataset.code=d.code;
-    tr.innerHTML='<td class="nm">'+d.name+'</td><td>'+d.code.replace(/^(sh|sz|bj)/,"")+'</td>'+
+    tr.innerHTML='<td class="nm">'+(d.pin?'<span class="pin">新选</span>':'')+d.name+'</td><td>'+d.code.replace(/^(sh|sz|bj)/,"")+'</td>'+
       '<td class="'+cls(d.pct)+'">'+d.price.toFixed(2)+'</td>'+
       '<td class="'+cls(d.pct)+'">'+fmtPct(d.pct)+'</td>'+
       '<td>'+fmtAmt(d.amount)+'</td><td>'+d.amp.toFixed(2)+'%</td>';
@@ -1380,31 +1378,28 @@ tick();setInterval(tick,10000);
       ["ETF 5分钟净额",e.status==="ok"?fv(e.net_yi,2)+"亿":"-"],
       ["代理(前300昨额加权)",proxy],["当日推送信号",(r.signals&&r.signals.count)!==undefined?r.signals.count+" 条":"-"]];
     box.innerHTML='<div class="tlhead"><span class="tlverdict '+(on?"on":"off")+'">'+
-      (d.verdict||"等待 5 分钟演算")+'</span><span class="sub">'+r.day+' '+r.hm+
+      (d.verdict?(d.verdict==="RISK_ON"?"可以做":"不能做"):"等待数据")+'</span><span class="sub">'+r.day+' '+r.hm+
       ' · '+(r.session==="auction"?"集合竞价":"连续交易")+'</span></div>'+
       '<input type="range" class="tlslider" id="tlRange" min="0" max="'+(recs.length-1)+'" value="'+i+'">'+
       '<div class="tlbars">'+recs.map(x=>'<i class="'+(x.desk&&x.desk.verdict==="RISK_ON"?"on":"off")+'"></i>').join("")+'</div>'+
       '<div class="tlgrid">'+rows.map(x=>'<div class="tlcell"><div class="k">'+x[0]+'</div><div class="v">'+x[1]+'</div></div>').join("")+'</div>'+
-      '<div class="tlgates">闸门：'+(gtxt||"等待逐 5 分钟演算产出")+'</div>'+
-      '<div class="note">同口径分位基线需满 20 个交易日；样本不足时相关闸门自动跳过，不臆造 p90。仅作公开行情的规则化回放，不构成投资建议。</div>';
+      '<div class="tlgates">闸门：'+(gtxt||"等待逐 5 分钟演算产出")+'</div>';
     document.getElementById("tlRange").oninput=ev=>show(Number(ev.target.value),recs);
   }
   fetch(qurl("timeline.json"),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{
     const recs=(j&&j.records||[]).filter(r=>r.session==="auction"||r.session==="open");
-    if(!recs.length){box.innerHTML='<div class="tlempty">尚无盘中分钟级快照（'+(j&&j.day||"冷启动")+
-      '）。开盘后每分钟落盘，攒满 20 个交易日再启用同口径分位，缺失期不臆造阈值。</div>';return;}
+    if(!recs.length){box.innerHTML='<div class="tlempty">尚无盘中分钟级快照</div>';return;}
     show(recs.length-1,recs);
   }).catch(()=>{box.innerHTML='<div class="tlempty">时轴数据暂不可用，稍后重试。</div>';});
 })();
 </script>
 <script>
-/* 8+1 交易台：一路向北「8 项原料 + 第 9 项简单机器决策引擎」
+/* 今日能不能做：只给结论与三道闸门，不展示内部文件名、口径对照与状态标签。
    运行时双通道加载 desk-data.json（GitCode 优先→同源兜底），数据刷新无需重发 App。 */
 (function(){
   const box=document.getElementById("d8Body");
   if(!box) return;
   const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const ST={OK:"具备",WEAK:"偏弱",MISSING:"缺口",STALE_BY_DESIGN:"日级沿用"};
   const qurl=f=>f+(location.search||"?")+(location.search?"&":"?")+"t="+Date.now();
   const API="https://api.gitcode.com/api/v5/repos/neko-quant/aistocks/contents/dashboards/desk-data.json";
   function dec(j){
@@ -1419,38 +1414,66 @@ tick();setInterval(tick,10000);
   function same(){
     return fetch(qurl("desk-data.json"),{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null);
   }
+  function n1(v){return v==null?"":Number(v).toFixed(1);}
+  function mood(t){return t==null?"":(t<20?"冰点":t<35?"偏冷":t<50?"中性":"偏暖");}
+  function repair(r){return r==null?"":(r<-30?"极弱":r<0?"偏弱":"正常");}
+  function gate(name,ok,detail){
+    return '<div class="d8g"><div class="t">'+esc(name)+
+      '<span class="x '+(ok===true?"ok":ok===false?"no":"")+'">'+(ok===true?"✓":ok===false?"✗":"—")+'</span></div>'+
+      '<div class="d">'+esc(detail||"—")+'</div></div>';
+  }
+  function todayStr(){
+    const d=new Date();
+    return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  }
   function render(d){
-    const b=d.board8||{},mods=b.modules||[],eng=b.engine||{},steps=eng.steps||[];
-    const on=d.verdict==="RISK_ON";
-    const gates=Object.keys(d.gates||{}).map(k=>{
-      const v=d.gates[k]||{};
-      return esc(v.label||k)+(v.ok===true?"✓":v.ok===false?"✗":"跳过");
-    }).join(" · ");
-    const head='<div class="d8top '+(on?"on":"")+'"><span class="d8verdict">'+esc(d.verdict||"-")+'</span>'+
-      '<span class="d8action">'+esc(d.action||"")+'</span>'+
-      '<span class="d8meta">'+esc((d.as_of||d.date||"")+" · "+(d.mode||""))+' · 闸门 '+esc(gates||"-")+'</span></div>';
-    const cards=mods.map(m=>'<div class="d8m"><div class="h"><span class="no">'+m.idx+'</span>'+
-      '<span>'+esc(m.name)+'</span><span class="st '+esc(m.status)+'">'+(ST[m.status]||esc(m.status))+'</span></div>'+
-      '<div class="src">'+esc(m.ours||"")+'</div><div class="val">'+esc(m.metric||"")+'</div>'+
-      (m.caliber?'<div class="cb">'+esc(m.caliber)+'</div>':'')+'</div>').join("");
-    const stxt=v=>v===true?"✓":v===false?"✗":"观察";
-    const scls=v=>v===true?"ok":v===false?"no":"";
-    const stps=steps.map(s=>'<div class="d8step"><div class="t">'+esc(s.name)+
-      '<span class="x '+scls(s.ok)+'">'+stxt(s.ok)+'</span></div><div class="d">'+esc(s.text||"")+'</div></div>').join("");
-    const engBox='<div class="d8engine"><div class="t">第 9 项 · 简单机器决策引擎（市场开关 → 方向判断 → 因子筛选 → 涨跌确认）</div>'+
-      '<div class="d8steps">'+stps+'</div>'+
-      '<div class="note">'+esc(eng.action||d.action||"")+'｜实际输出标的数 '+(eng.target_count||0)+
-      '。方向判断与能否下手彻底分开：情报层只给观察方向，决策层用硬阈值决定是否承担风险。</div></div>';
-    const note='<div class="note">口径边界：①「神秘力量」我方=ETF+指数5分钟窗成交额相对20日同窗中位数超额，与一路向北的市场情绪T/R代理同名不同物，数值不可直接比，只结论互证；②份额法盘中不可得，不依赖份额法；③盘中日级原料沿用前一日，仅作观察不构成买点；④'+
-      esc(d.disclaimer||"仅作公开行情规则化汇总，不构成投资建议。")+'</div>';
-    box.innerHTML=head+'<div class="d8grid">'+cards+'</div>'+engBox+note;
+    const g=d.gates||{},md=g.market_direction||{},bp=g.breadth_participation||{},pr=g.pressure||{};
+    const isLive=(d.date===todayStr());
+    if(!isLive){
+      box.innerHTML='<div class="tlempty">今日盘中数据未更新（最新 '+(d.date||"—")+' 收盘结论），不参与今日决策</div>';
+      return;
+    }
+    const off=d.verdict==="RISK_OFF";
+    const action=String(d.action||"").replace(/^[^:：]*[:：]\s*/,"");
+    const reg=d.regime||{};
+    const amt=reg.projected_yi!=null?('折算 '+Math.round(reg.projected_yi)+'亿'):(reg.amount_yi!=null?(Math.round(reg.amount_yi)+'亿'):'');
+    const head='<div class="d8top '+(off?"off":"")+'"><span class="d8verdict">'+(off?"不能做":"可以做")+'</span>'+
+      '<span class="d8action">'+esc(action)+'</span>'+
+      '<span class="d8meta">'+esc(d.as_of||"实时")+(reg.label?' · '+esc(reg.label)+(amt?' '+amt:''):'')+'</span></div>';
+    const idxTxt='指数均值 '+(md.indices_avg_pct!=null?(md.indices_avg_pct>=0?'+':'')+n1(md.indices_avg_pct)+'%':'—')+
+        ' · 涨跌中位数 '+(md.median_pct!=null?(md.median_pct>=0?'+':'')+n1(md.median_pct)+'%':'—');
+    const trTxt=md.T!=null
+      ?('情绪温度 '+n1(md.T)+(mood(md.T)?'（'+mood(md.T)+'）':'')+' · 修复 '+n1(md.R)+(repair(md.R)?'（'+repair(md.R)+'）':''))
+      :'';
+    const s1=trTxt?(trTxt+' · '+idxTxt):idxTxt;
+    const ratio=bp.breadth!=null?bp.breadth:bp.up_ratio_pct;
+    const s2='上涨占比 '+n1(ratio)+'%'+(bp.up!=null&&bp.down!=null?'（涨'+bp.up+' / 跌'+bp.down+'）':'');
+    const net=pr.force_net_yi!=null?pr.force_net_yi:pr.etf_net_yi;
+    const s3=pr.zb_rate!=null
+      ?('炸板率 '+n1(pr.zb_rate)+'%'+(net!=null?' · 资金'+(net<0?'净流出 ':'净流入 ')+n1(Math.abs(net))+'亿':''))
+      :('涨停 '+(pr.zt_count!=null?pr.zt_count+'家':'—')+(net!=null?' · ETF协同'+(net<0?'净流出 ':'净流入 ')+n1(Math.abs(net))+'亿':''));
+    function cls(v){return v==null?'':(v>0?'up':v<0?'dn':'');}
+    function pct(v){return v==null?'':(v>=0?'+':'')+n1(v)+'%';}
+    const dirs=d.direction||[], tgts=off?[]:(d.targets||[]);
+    const dirHtml=dirs.length?'<div class="d8sec"><h3>方向判断</h3><div class="d8list">'+
+      dirs.map(x=>'<div class="d8row"><span class="k">'+esc(x.theme)+'</span><span class="r">'+esc(x.reason||'')+'</span></div>').join('')+
+      '</div></div>':'';
+    const tgtHtml=tgts.length?'<div class="d8sec"><h3>候选池</h3><div class="d8list">'+
+      tgts.map(x=>'<div class="d8row"><span class="k">'+esc(x.name)+'</span><span>'+esc(x.code)+'</span>'+
+        '<span class="'+cls(x.pct)+'">'+pct(x.pct)+'</span><span class="r">'+esc(x.reason||'')+'</span></div>').join('')+
+      '</div></div>':'';
+    box.innerHTML=head+'<div class="d8gates">'+
+      gate('市场方向',md.ok,s1)+gate('参与度',bp.ok,s2)+gate('抛压',pr.ok,s3)+'</div>'+dirHtml+tgtHtml;
   }
   function load(){
-    Promise.race([fetch(API+"?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(dec),
-      new Promise(r=>setTimeout(()=>r(null),4000))])
-      .then(j=>(j&&j.board8)?j:same())
-      .then(j=>{if(j&&j.board8) render(j);})
-      .catch(()=>{same().then(j=>{if(j&&j.board8) render(j);});});
+    const remote=fetch(API+"?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(dec).catch(()=>null);
+    const local=same();
+    Promise.all([Promise.race([remote,new Promise(r=>setTimeout(()=>r(null),10000))]),local])
+      .then(([a,b])=>{
+        const j=(a&&a.gates&&b&&b.gates)?(String(b.generated_at||"")>String(a.generated_at||"")?b:a):((a&&a.gates)?a:b);
+        if(j&&j.gates) render(j);
+      })
+      .catch(()=>{same().then(j=>{if(j&&j.gates) render(j);});});
   }
   load();setInterval(load,60000);
 })();
@@ -1475,7 +1498,12 @@ tick();setInterval(tick,10000);
     return JSON.parse(new TextDecoder("utf-8").decode(u));
   }
   function apply(j){
-    if(!j||!j.generated||String(j.generated)<=local) return false;
+    if(!j||!j.generated) return false;
+    let cur=null;
+    try{cur=JSON.parse(sessionStorage.getItem("wb_watch_pool")||"null");}catch(e){}
+    const curGen=cur&&cur.generated?String(cur.generated):"";
+    const base=curGen||local;
+    if(String(j.generated)<=base) return false;
     sessionStorage.setItem("wb_watch_pool",JSON.stringify({focus:j.focus,watch:j.watch,generated:j.generated}));
     sessionStorage.setItem("wb_watch_checked","1");
     location.reload();
