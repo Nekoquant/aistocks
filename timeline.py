@@ -147,6 +147,8 @@ def calc_breadth(rows):
         "up_ratio_pct": _r(up / nonflat * 100, 1) if nonflat else None,
         "median_pct": _r(pcts[n // 2], 2),
         "mean_pct": _r(sum(pcts) / n, 2),
+        "drop5_count": sum(1 for p in pcts if p <= -5),
+        "rise5_count": sum(1 for p in pcts if p >= 5),
         "amt_yi": _r(amt_tot / 1e8, 0),
         "amt_weighted_pct": _r(sum(x["pct"] * x["amt"] for x in valid) / amt_tot, 2)
                             if amt_tot > 0 else None,
@@ -183,11 +185,14 @@ def fetch_limit_pools(day):
         try:
             j = json.loads(http_get(url.format(d=d), timeout=10))
             data = j.get("data") or {}
-            out[key] = int(data.get("tc") or len(data.get("pool") or []))
+            pool = data.get("pool") or []
+            out[key] = int(data.get("tc") or len(pool))
+            if key == "zt":
+                out["max_lbc"] = max((int(x.get("lbc") or 0) for x in pool), default=0)
         except Exception:
             out[key] = None
     zt, zb = out.get("zt"), out.get("zb")
-    return {"zt": zt, "zb": zb,
+    return {"zt": zt, "zb": zb, "max_lbc": out.get("max_lbc"),
             "zb_rate_pct": _r(zb / (zt + zb) * 100, 1) if (zt is not None and zb is not None and (zt + zb) > 0) else None}
 
 
@@ -397,6 +402,13 @@ def collect(now=None, signals=None, force=False):
             "names": [s.get("name") or s.get("sym") for s in signals[:8]],
         }
     rec["data_ok"] = bool((breadth and sess == "open") or idxs or rec.get("limit"))
+    # 实时 T/R：用本轮快照的宽度 + 涨停池刷新 sentiment.json 的 live（每轮分钟快照同步更新）
+    if sess == "open" or force:
+        try:
+            import sentiment_index as _si
+            _si.apply_live_snapshot(rec)
+        except Exception as _e:
+            rec["partial"].append("senttr:%s" % type(_e).__name__)
     append_record(rec)
     # L3：每 5 分钟对齐时点触发逐 5 分钟滚动演算（desk.py 只读 timeline.jsonl）
     if sess == "open" and (hm.endswith(("0", "5")) or slot in ("11:30", "15:00")):
