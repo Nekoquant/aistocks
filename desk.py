@@ -71,6 +71,7 @@ REGIME_CAP = {
     "easy":    (2, 4, False),
     "trend":   (3, 4, True),
     "unknown": (1, 0, False),
+    "opening": (0, 0, False),   # 9:25-9:45 成交集中，不做全天折算，不放行
 }
 
 # 8 项原料 → 我方数据源对照
@@ -365,19 +366,21 @@ def day_of(d, key="date"):
 
 
 def trading_minutes(hhmm):
-    """当日已交易分钟数（9:30-11:30 / 13:00-15:00，共 240 分钟）。"""
+    """当日已计入交易分钟数（9:25 集合竞价起算，共 245 分钟）。"""
     try:
         h, m = [int(x) for x in hhmm.split(":")[:2]]
     except Exception:
         return None
     t = h * 60 + m
-    if t < 570 or t > 900:
+    if t < 565 or t > 900:
         return None
+    if t <= 570:
+        return 5
     if t <= 690:
-        return t - 570
+        return 5 + (t - 570)
     if t < 780:
-        return 120
-    return 120 + min(t - 780, 120)
+        return 125
+    return 125 + min(t - 780, 120)
 
 
 def run_intraday(do_print=False, do_push=True):
@@ -406,7 +409,7 @@ def run_intraday(do_print=False, do_push=True):
     hhmm = (at.split()[-1] if " " in at else at)[:5]
     mins = live.get("elapsed_min") if live_fresh else trading_minutes(hhmm)
     amt = (live.get("amount_yi") if live_fresh and (live.get("amount_yi") or 0) > 0 else None) or b.get("amt_yi")
-    amt_proj = (live.get("projected_yi") if live_fresh else None) or (round(amt * 240.0 / mins, 0) if (amt and mins and mins >= 15) else None)
+    amt_proj = (live.get("projected_yi") if live_fresh else None) or (round(amt * 245.0 / mins, 0) if (amt and mins and mins >= 15) else None)
     if amt_proj and not (5000 <= amt_proj <= 50000):
         amt_proj = None
 
@@ -442,7 +445,9 @@ def run_intraday(do_print=False, do_push=True):
     }
 
     cap_amt = amt_proj if amt_proj is not None else amt
-    if cap_amt is None:
+    if mins is not None and mins < 15:
+        reg = {"code": "opening", "label": "开盘初", "desc": "开盘前15分钟成交集中，不做全天折算，禁止新买"}
+    elif cap_amt is None:
         reg = {"code": "unknown", "label": "量能未知", "desc": "盘中成交额缺失，按最严档禁止新买"}
     elif cap_amt < 13000:
         reg = {"code": "tight", "label": "<1.3万亿(折算)", "desc": "拒绝趋势，仅1个题材+1-2只抱团"}
@@ -592,7 +597,7 @@ def run_rolling(do_print=False, do_push=True):
     skipped = [v["label"] for v in gates.values() if v.get("ok") is None]
     mins = trading_minutes(rec.get("hm", ""))
     amt = (rec.get("breadth") or {}).get("amt_yi")
-    amt_proj = round(amt * 240.0 / mins, 0) if (amt and mins and mins >= 15) else None
+    amt_proj = round(amt * 245.0 / mins, 0) if (amt and mins and mins >= 5) else None
     if amt_proj and not (5000 <= amt_proj <= 50000):
         amt_proj = None
     cap_amt = amt_proj if amt_proj is not None else (amt if rec.get("hm") == "15:00" else None)
