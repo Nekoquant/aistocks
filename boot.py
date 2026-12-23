@@ -57,7 +57,7 @@ CORE = [
     "privacy_guard.py",
     "watchlist.json", "dynamic.json", "etf_list.json",
     # 采集与复盘
-    "alert.py", "intraday.py", "intraday_push.py", "review.py", "surge.py",
+    "alert.py", "intraday.py", "intraday_push.py", "desk.py", "live_amt.py", "review.py", "surge.py",
     "sector_scan.py", "hot_monitor.py", "news_scan.py", "sentiment_index.py",
     "market_mood.py", "lhb_history.py", "etf_flow.py", "etf_watch.py",
     "theme_scan.py", "theme_run.py", "theme_digest.py", "crowd_heat.py",
