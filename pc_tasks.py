@@ -97,6 +97,23 @@ def task_em_probe():
 TASKS = {"open": task_open, "em_probe": task_em_probe}
 
 
+def task_factor_snapshot():
+    run("factor_snapshot.py", "--update", "--print")
+    run("factor_system.py", "--layers")
+    rows = 0
+    try:
+        with open(os.path.join(HERE, "data", "factor_snapshots.jsonl"), encoding="utf-8") as f:
+            rows = sum(1 for line in f if line.strip())
+    except Exception:
+        pass
+    note("盘后因子快照：%d 天，已更新" % rows)
+    log("DONE factor_snapshot: rows=%d" % rows)
+
+
+TASKS = {"open": task_open, "em_probe": task_em_probe,
+         "factor_snapshot": task_factor_snapshot}
+
+
 def main():
     if len(sys.argv) < 2 or sys.argv[1] not in TASKS:
         print("usage: python pc_tasks.py {%s}" % "|".join(TASKS))
