@@ -19,6 +19,7 @@
 
 ## 变更记录
 
+- 2026-12-23 12:41 [local] 12:42 新建 trade_loop.py 交易闭环（筛选→买入决策→持仓跟踪→卖出/做T信号，T+1硬约束：当日买入不可卖、做T仅用底仓），注册 AShareTradeLoop-5min 盘中每5分钟；positions.json 空模板待填
 - 2026-12-23 12:39 [local] 12:39 因子快照+分层检验上线：factor_snapshot.py 每日盘后固化市场/题材/板块/结构/龙虎榜五层到 data/factor_snapshots.jsonl（已回填29天）；factor_system.py --layers 市场层时序检验（N=24仅登记）；pc_tasks.py 加 factor_snapshot 子命令，注册 Windows 计划任务 AShareFactorSnapshot-1810（工作日18:10）；boot.py 清单同步；文件已推远端
 - 2026-12-23 12:38 [local] 盘后因子快照：29 天，已更新
 - 2026-12-23 12:23 [local] 12:35 新建因子系统 factor_system.py（20个因子×RankIC/ICIR/非重叠t/5层分层/衰减/多重检验），面板849只涨停过票×184日OHLCV；结论：h1无显著因子，h5仅pos_60/zt_20/zt_5方向一致为负但过不了Bonferroni+非重叠检验，降级待验证
