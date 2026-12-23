@@ -137,9 +137,20 @@ def attach_board8(out, live=False, rec=None, q=None, etf=None):
     etf_live = (rec or {}).get("etf") or (etf or {}).get("summary") or {}
     mp = (rec or {}).get("market_proxy") or out.get("market_proxy") or {}
 
-    temp = (sent.get("temp") or {}).get("T")
-    word = (sent.get("temp") or {}).get("word") or ""
-    rep = (sent.get("repair") or {}).get("R")
+    # T/R：盘中优先用实时值（sentiment.json 的 live 字段，当日有效），否则回退昨日收盘值
+    lv = sent.get("live") or {}
+    tr_live = (norm_date(lv.get("date")) == norm_date(ds)
+               and (lv.get("temp") or {}).get("T") is not None)
+    if tr_live:
+        temp = lv["temp"]["T"]
+        word = lv["temp"].get("word") or ""
+        rep = (lv.get("repair") or {}).get("R")
+        tr_asof = lv.get("as_of") or ""
+    else:
+        temp = (sent.get("temp") or {}).get("T")
+        word = (sent.get("temp") or {}).get("word") or ""
+        rep = (sent.get("repair") or {}).get("R")
+        tr_asof = ""
     net_yi = etf_live.get("net_yi") if (etf_live.get("status") in (None, "ok")) else None
     if net_yi is None:
         net_yi = (sent.get("force") or {}).get("net_yi")
@@ -174,7 +185,9 @@ def attach_board8(out, live=False, rec=None, q=None, etf=None):
         {
             "idx": 1, "name": "神秘力量 T/R",
             "ours": "sentiment.json + etf.json",
-            "metric": "T=%s%s / R=%s · ETF超额%s亿" % (_n(temp, 1), ("(" + word + ")") if word else "", _n(rep, 0), _n(net_yi, 2)),
+            "metric": "T=%s%s / R=%s%s · ETF超额%s亿" % (
+                _n(temp, 1), ("(" + word + ")") if word else "", _n(rep, 0),
+                ("（实时 " + tr_asof + "）") if (tr_live and tr_asof) else "", _n(net_yi, 2)),
             "status": "OK" if (temp is not None or net_yi is not None) else "MISSING",
             "caliber": "我方 force=宽基ETF+指数5分钟窗成交额相对20日同窗中位数超额，与他的市场情绪T/R代理口径不同，数值不可直接比，仅结论可互证",
         },
@@ -292,6 +305,8 @@ def attach_board8(out, live=False, rec=None, q=None, etf=None):
         "regime": reg,
         "limits": limits,
         "blocked_reasons": out.get("blocked_reasons", []),
+        "direction": out.get("direction", []),
+        "targets": out.get("targets", []),
         "gaps": out.get("gaps", []),
         "board8": out["board8"],
         "disclaimer": out.get("disclaimer", ""),
@@ -383,6 +398,51 @@ def trading_minutes(hhmm):
     return 125 + min(t - 780, 120)
 
 
+def build_intraday_direction_targets(q, max_themes, max_targets):
+    """盘中实时方向判断 + 候选池：只用当日盘中简报的板块/信号/涨停，不读隔夜文件。"""
+    sectors = (q.get("sectors_up") or []) if q else []
+    zt = (q.get("zt") or {}) if q else {}
+    zt_hy = dict(zt.get("top_hy") or [])
+    signals = (q.get("signals") or []) if q else []
+
+    dirs = []
+    for s in sectors[:8]:
+        name = s.get("name") or ""
+        pct = s.get("pct") or 0
+        lead = s.get("lead") or ""
+        lead_pct = s.get("lead_pct") or 0
+        hy_n = zt_hy.get(name, 0)
+        score = round(pct * 2 + hy_n * 3 + min(max(lead_pct, 0), 10) * 0.2, 1)
+        reason = "%s %+.2f%%" % (name, pct)
+        if lead:
+            reason += "，%s %+.2f%%" % (lead, lead_pct)
+        if hy_n:
+            reason += "，涨停%d只" % hy_n
+        dirs.append({"theme": name, "score": score, "reason": reason,
+                     "sector_pct": round(pct, 2), "zt_in_sector": hy_n})
+    dirs.sort(key=lambda x: -x["score"])
+    direction = dirs[:max(3, max_themes)]
+
+    pool = []
+    for s in signals:
+        sym = s.get("sym") or ""
+        code = sym[2:] if sym[:2] in ("sh", "sz", "bj") else sym
+        types = s.get("types") or []
+        why = []
+        if "vwap_hold" in types:
+            why.append("放量站稳均价线%d个时点" % (s.get("hold") or 0))
+        if "momentum" in types:
+            why.append("短时拉升%s%%、量能放大%s倍" % (s.get("ret5"), s.get("vol_ratio")))
+        pool.append({
+            "code": code, "name": s.get("name"), "pct": s.get("pct"),
+            "price": s.get("price"), "reason": "；".join(why) or "盘中异动",
+            "score": round((s.get("vol_ratio") or 0) + (s.get("ret5") or 0), 1),
+        })
+    pool.sort(key=lambda x: -x["score"])
+    targets = pool[:max(1, max_targets)]
+    return direction, targets
+
+
 def run_intraday(do_print=False, do_push=True):
     """盘中决策模式：只认「今天」的实时数据，隔夜文件一律不参与决策。
 
@@ -405,7 +465,7 @@ def run_intraday(do_print=False, do_push=True):
     idxs = (live.get("indices") or []) if live_fresh else ((q.get("indices") or []) if q_fresh else [])
     zt = (q.get("zt") or {}) if q_fresh else {}
     summary = (etf.get("summary") or {}) if etf_fresh else {}
-    at = (q.get("scanned_at") if q_fresh else None) or (etf.get("as_of") if etf_fresh else None) or (live.get("as_of") if live_fresh else "")
+    at = (live.get("as_of") if live_fresh else None) or (q.get("scanned_at") if q_fresh else None) or (etf.get("as_of") if etf_fresh else "")
     hhmm = (at.split()[-1] if " " in at else at)[:5]
     mins = live.get("elapsed_min") if live_fresh else trading_minutes(hhmm)
     amt = (live.get("amount_yi") if live_fresh and (live.get("amount_yi") or 0) > 0 else None) or b.get("amt_yi")
@@ -413,15 +473,25 @@ def run_intraday(do_print=False, do_push=True):
     if amt_proj and not (5000 <= amt_proj <= 50000):
         amt_proj = None
 
-    up, down = (b.get("up"), b.get("down")) if b else (lb.get("up"), lb.get("down"))
-    med = b.get("median_pct") if b.get("median_pct") is not None else lb.get("median_pct")
+    # 宽度以更新的实时快照为准（q.json 可能是 10:11 的旧快照，live_amt 每 5 分钟刷新）
+    bb = lb if lb else b
+    up, down = bb.get("up"), bb.get("down")
+    med = bb.get("median_pct")
     up_ratio = round(up / (up + down) * 100, 1) if (up is not None and down and (up + down) > 0) else None
     idx_pcts = [x.get("pct") for x in idxs if isinstance(x.get("pct"), (int, float))]
     idx_avg = round(sum(idx_pcts) / len(idx_pcts), 2) if idx_pcts else None
     net_yi = summary.get("net_yi")
-    zt_cnt = zt.get("count") or b.get("zt") or lb.get("zt")
+    zt_cnt = lb.get("zt") or zt.get("count") or b.get("zt")
 
-    g_dir = (idx_avg is not None and med is not None and idx_avg >= -0.3 and med >= -0.5)
+    # 实时 T/R（sentiment.json 的 live 字段，当日有效）；缺失时市场方向只按指数/中位判
+    sent_live = load("data/sentiment.json")
+    lv = sent_live.get("live") or {}
+    tr_live = (norm_date(lv.get("date")) == today
+               and (lv.get("temp") or {}).get("T") is not None)
+    T_live = (lv.get("temp") or {}).get("T") if tr_live else None
+    R_live = (lv.get("repair") or {}).get("R") if tr_live else None
+    tr_ok = (T_live is None or R_live is None) or (T_live >= GATE_T_MIN and R_live >= GATE_R_MIN)
+    g_dir = (idx_avg is not None and med is not None and idx_avg >= -0.3 and med >= -0.5 and tr_ok)
     g_bread = (up_ratio is not None and med is not None
                and up_ratio >= GATE_INTRADAY_UP_RATIO_MIN and med >= -1.0)
     g_press = (net_yi is not None and zt_cnt is not None and net_yi >= -10.0 and zt_cnt >= 15)
@@ -429,7 +499,9 @@ def run_intraday(do_print=False, do_push=True):
         "market_direction": {
             "ok": bool(g_dir), "label": "市场方向",
             "indices_avg_pct": idx_avg, "median_pct": med,
-            "threshold": "指数均值>=-0.3% 且 涨跌中位数>=-0.5%",
+            "T": T_live, "R": R_live, "T_live": bool(tr_live),
+            "T_as_of": (lv.get("as_of") or "") if tr_live else None,
+            "threshold": "指数均值>=-0.3%% 且 涨跌中位数>=-0.5%% 且 T>=%s 且 R>=%s" % (GATE_T_MIN, GATE_R_MIN),
         },
         "breadth_participation": {
             "ok": bool(g_bread), "label": "参与度/宽度",
@@ -478,7 +550,11 @@ def run_intraday(do_print=False, do_push=True):
         gaps.append("ETF 协同数据未更新，压力闸门不通过")
     if amt_proj is None:
         gaps.append("成交额折算失败，量能按最严档处理")
-    gaps.append("方向层（题材榜/板块/新闻）为日级快照，盘中沿用前一日，仅作观察不做买点")
+    direction, targets = build_intraday_direction_targets(q if q_fresh else None,
+                                                          max_themes, max_targets)
+    # RISK_OFF 一律 0 标的：与大V R2「RISK OFF → 正式标的 0 只」一致，方向仅作观察
+    if not risk_on:
+        targets = []
 
     out = {
         "schema": 1, "mode": "intraday", "as_of": at,
@@ -490,7 +566,7 @@ def run_intraday(do_print=False, do_push=True):
         "gates": gates, "regime": reg,
         "limits": {"max_themes": max_themes, "max_targets": max_targets},
         "blocked_reasons": blocked,
-        "direction": [], "targets": [],
+        "direction": direction, "targets": targets,
         "inputs": [
             {"project": "实时成交额/指数", "source": "live_amt.json", "date": live.get("date"), "status": "FRESH" if live_fresh else "MISSING"},
             {"project": "盘中简报宽度/涨停", "source": "q.json", "date": q.get("day"), "status": "FRESH" if q_fresh else "STALE"},
@@ -531,7 +607,14 @@ def rolling_gates(rec, baseline):
     zb_rate = lim.get("zb_rate_pct")
     net_yi = etf.get("net_yi") if etf.get("status") == "ok" else None
 
-    g_dir = (idx_avg is not None and med is not None and idx_avg >= -0.3 and med >= -0.5)
+    sent_live = load("data/sentiment.json")
+    lv = sent_live.get("live") or {}
+    tr_live = (norm_date(lv.get("date")) == norm_date(rec.get("day"))
+               and (lv.get("temp") or {}).get("T") is not None)
+    T_live = (lv.get("temp") or {}).get("T") if tr_live else None
+    R_live = (lv.get("repair") or {}).get("R") if tr_live else None
+    tr_ok = (T_live is None or R_live is None) or (T_live >= GATE_T_MIN and R_live >= GATE_R_MIN)
+    g_dir = (idx_avg is not None and med is not None and idx_avg >= -0.3 and med >= -0.5 and tr_ok)
     g_bread = (up_ratio is not None and med is not None
                and up_ratio >= GATE_INTRADAY_UP_RATIO_MIN and med >= -1.0)
     g_press = (net_yi is not None and zt_cnt is not None and net_yi >= -10.0 and zt_cnt >= 15)
@@ -539,7 +622,9 @@ def rolling_gates(rec, baseline):
         "market_direction": {
             "ok": bool(g_dir), "label": "市场方向",
             "indices_avg_pct": idx_avg, "median_pct": med,
-            "threshold": "指数均值>=-0.3% 且 涨跌中位数>=-0.5%",
+            "T": T_live, "R": R_live, "T_live": bool(tr_live),
+            "T_as_of": (lv.get("as_of") or "") if tr_live else None,
+            "threshold": "指数均值>=-0.3%% 且 涨跌中位数>=-0.5%% 且 T>=%s 且 R>=%s" % (GATE_T_MIN, GATE_R_MIN),
         },
         "breadth_participation": {
             "ok": bool(g_bread), "label": "参与度/宽度",
@@ -597,7 +682,13 @@ def run_rolling(do_print=False, do_push=True):
     skipped = [v["label"] for v in gates.values() if v.get("ok") is None]
     mins = trading_minutes(rec.get("hm", ""))
     amt = (rec.get("breadth") or {}).get("amt_yi")
-    amt_proj = round(amt * 245.0 / mins, 0) if (amt and mins and mins >= 5) else None
+    amt_proj = None
+    if amt and mins and mins >= 5:
+        try:
+            import live_amt as _la
+            amt_proj, _ = _la.project_amount(amt, mins)
+        except Exception:
+            amt_proj = round(amt * 245.0 / mins, 0)
     if amt_proj and not (5000 <= amt_proj <= 50000):
         amt_proj = None
     cap_amt = amt_proj if amt_proj is not None else (amt if rec.get("hm") == "15:00" else None)
@@ -644,6 +735,13 @@ def run_rolling(do_print=False, do_push=True):
         "gaps": gaps,
         "disclaimer": "本模块仅对公开行情数据做规则化汇总，不预测涨跌、不给买卖建议、不识别资金身份。",
     }
+    # 滚动模式同样产出方向/候选池，且 RISK_OFF 下标的一律清零；避免每 5 分钟把盘中模式字段冲成空
+    q_r = load("q.json")
+    q_r_fresh = norm_date(q_r.get("day")) == norm_date(rec.get("day"))
+    _dir, _tgt = build_intraday_direction_targets(q_r if q_r_fresh else None,
+                                                  max_themes, max_targets)
+    out["direction"] = _dir
+    out["targets"] = _tgt if risk_on else []
     out = attach_board8(out, live=True, rec=rec)
     with open(os.path.join(HERE, "data", "desk.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=2)
