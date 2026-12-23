@@ -19,6 +19,7 @@
 
 ## 变更记录
 
+- 2026-12-23 12:52 [local] trade_loop 加 sync_watchlist：每轮筛出的候选自动写入 watchlist.json watch 组（src=trade_loop，不动 focus/手工条目，次日不再入选的自动条目自动清理），同步备份远端并刷新 watch-data.json（本地看板目录+GitCode），看板运行时加载器发现 generated 变新自动重载。首次运行已加 7 只：301717 超纯应材/300346 南大光电/002222 福晶科技/688795 摩尔线程-U/000525 红太阳/301297 富乐德/002467 二六三（300666、002396 原已在自选）。刷新节奏：Windows 任务 AShareTradeLoop-5min 工作日 9:30 起每 5 分钟至 15:00。
 - 2026-12-23 12:44 [local] trade_loop 改造：闸门未过仍照常筛出候选池（screen 不再返回空），仅禁止立即买入；所有候选转条件等待，条件=闸门开门(RISK_ON)且个股站上均价+量比≥1.2；输出加 gate.open/prev_verdict/just_opened，候选代码也抓实时行情；修正科创板均价字段（成交额/成交量落在当日高低区间校正单位）。positions.json 录入首开股份 600376 43000股 成本3.44 买入日2026-12-22。
 - 2026-12-23 12:41 [local] 12:42 新建 trade_loop.py 交易闭环（筛选→买入决策→持仓跟踪→卖出/做T信号，T+1硬约束：当日买入不可卖、做T仅用底仓），注册 AShareTradeLoop-5min 盘中每5分钟；positions.json 空模板待填
 - 2026-12-23 12:39 [local] 12:39 因子快照+分层检验上线：factor_snapshot.py 每日盘后固化市场/题材/板块/结构/龙虎榜五层到 data/factor_snapshots.jsonl（已回填29天）；factor_system.py --layers 市场层时序检验（N=24仅登记）；pc_tasks.py 加 factor_snapshot 子命令，注册 Windows 计划任务 AShareFactorSnapshot-1810（工作日18:10）；boot.py 清单同步；文件已推远端
