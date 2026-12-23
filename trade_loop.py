@@ -18,9 +18,11 @@
   python trade_loop.py --run --print
 """
 import argparse
+import base64
 import datetime
 import json
 import os
+import shutil
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -28,6 +30,10 @@ DATA = os.path.join(HERE, "data")
 POS = os.path.join(DATA, "positions.json")
 DESK = os.path.join(DATA, "desk-data.json")
 OUT = os.path.join(DATA, "trade_signals.json")
+WATCHLIST = os.path.join(HERE, "watchlist.json")
+DASH_DIR = (os.environ.get("DASH_DIR")
+            or r"C:\Users\Atlas\WorkBuddy\2026-11-09-23-38-50\dashboards")
+DASH_STATIONS = ("watch", "watch_a", "watch_b", "watch_c", "watch_d")
 
 STOP_PCT = 0.92      # 默认止损：成本 -8%
 TP_PCT = 1.15        # 默认止盈：成本 +15%
@@ -76,11 +82,26 @@ def fetch_quotes(codes):
             prev = float(f[4])
             high = float(f[33])
             low = float(f[34])
-            vol = float(f[36])          # 手
+            vol = float(f[36])          # 手（部分高价/科创板返回股数，按均价是否落在当日区间校正）
             amt = float(f[37])          # 万元
             pct = float(f[32])
             vr = float(f[49]) if len(f) > 49 and f[49] else None
-            avg = (amt * 10000.0 / (vol * 100.0)) if vol > 0 else None
+            avg = None
+            parts = (f[35] or "").split("/")
+            if len(parts) == 3:
+                try:
+                    amt_yuan = float(parts[2])   # 成交额（元）
+                    if vol > 0 and amt_yuan > 0:
+                        a1 = amt_yuan / vol          # 视 vol 为股
+                        a2 = amt_yuan / (vol * 100.0)  # 视 vol 为手
+                        if low <= a1 <= high:
+                            avg = a1
+                        elif low <= a2 <= high:
+                            avg = a2
+                except Exception:
+                    avg = None
+            if avg is None and vol > 0:
+                avg = (amt * 10000.0 / (vol * 100.0))
             out[code] = {"price": price, "prev": prev, "open": float(f[5]),
                          "high": high, "low": low, "pct": pct, "vol": vol,
                          "amt_wan": amt, "vr": vr, "avg": avg}
@@ -101,10 +122,10 @@ def t1_available(pos, today):
 
 
 def screen(desk, q):
-    """第一环：实时筛选。RISK_OFF 直接返回空；否则从候选池/盘中信号取。"""
+    """第一环：实时筛选。闸门未过也照常筛（候选池/盘中信号），只标 gate_open=False；
+    闸门只卡“立即买入”，不卡筛选。"""
     verdict = desk.get("verdict")
-    if verdict != "RISK_ON":
-        return {"ok": False, "reason": "闸门未过（%s），不筛选" % verdict, "items": []}
+    gate_open = verdict == "RISK_ON"
     items = []
     for t in (desk.get("targets") or []):
         items.append({"code": str(t.get("code") or ""), "name": t.get("name"),
@@ -117,38 +138,66 @@ def screen(desk, q):
             seen.add(code)
             items.append({"code": code, "name": s.get("name"), "src": "盘中信号",
                           "why": "；".join(s.get("types") or [])})
-    return {"ok": True, "reason": "", "items": items[:10]}
+    reason = "" if gate_open else "闸门未过（%s）：候选照常筛出，仅观察，禁止立即买入" % verdict
+    return {"ok": gate_open, "gate_open": gate_open, "reason": reason,
+            "items": items[:10]}
+
+
+def stock_ready(q):
+    """个股指标：现价站上分时均价且量比≥1.2。返回 (ready, 说明, 触发价)。"""
+    price = q.get("price")
+    avg = q.get("avg")
+    vr = q.get("vr")
+    if not price:
+        return None, "无实时价", None
+    trig = round(avg, 2) if avg else round(price, 2)
+    if avg and price >= avg and (vr is None or vr >= 1.2):
+        return True, "现价%.2f≥均价%.2f 且量比%s" % (price, avg, vr), trig
+    return False, "现价%.2f 未站稳均价%s（量比%s）" % (
+        price, ("%.2f" % avg) if avg else "—", vr if vr is not None else "—"), trig
 
 
 def decide(desk, items, quotes, today):
-    """第二环：买入决策。立即买入 / 条件等待 / 不买，且每条必须带 T+1 预案。"""
+    """第二环：买入决策。立即买入 / 条件等待 / 不买，且每条必须带 T+1 预案。
+    闸门未过：禁止任何“立即买入”；候选一律转为“条件等待”，
+    等待条件 = 闸门开门（verdict 转为 RISK_ON）且个股指标达标（站上均价+量比≥1.2）。"""
     verdict = desk.get("verdict")
-    if verdict != "RISK_ON":
-        return [{"action": "不买", "reason": "闸门未过（%s）：禁止新买" % verdict}]
+    gate_open = verdict == "RISK_ON"
     if not items:
-        return [{"action": "不买", "reason": "闸门通过但无候选"}]
+        return [{"action": "不买", "reason": ("闸门通过但无候选" if gate_open
+                                             else "闸门未过（%s）且无候选" % verdict)}]
     out = []
     for it in items:
         code = it["code"]
         q = quotes.get(code) or {}
         price = q.get("price")
-        avg = q.get("avg")
-        vr = q.get("vr")
-        if not price:
+        ready, why_stock, trig = stock_ready(q)
+        if ready is None:
             out.append({"code": code, "name": it.get("name"), "action": "条件等待",
-                        "reason": "无实时价，等盘中数据", "plan": "T+1：次日止损=成本-8%"})
+                        "gate_required": True, "stock_ok": None,
+                        "cond": ["闸门开门（当前 %s）" % verdict, "个股实时价站上均价且量比≥1.2"],
+                        "reason": "无实时价，等盘中数据",
+                        "plan": "T+1：次日止损=成本-8%"})
             continue
-        if avg and price >= avg and (vr is None or vr >= 1.2):
+        if not gate_open:
+            out.append({"code": code, "name": it.get("name"), "action": "条件等待",
+                        "gate_required": True, "stock_ok": ready, "trigger": trig,
+                        "cond": ["闸门开门（当前 %s）" % verdict,
+                                 "现价≥均价%s 且量比≥1.2" % (("%.2f" % q.get("avg")) if q.get("avg") else "—")],
+                        "reason": ("个股指标已达标（%s），但闸门未过（%s），只等开门" % (why_stock, verdict)
+                                   if ready else
+                                   "闸门未过（%s）；个股也未达标（%s）" % (verdict, why_stock)),
+                        "plan": "T+1：当日买入不可卖；次日止损=成本×0.92"})
+        elif ready:
             out.append({"code": code, "name": it.get("name"), "action": "立即买入",
-                        "price": price,
-                        "reason": "现价%.2f≥均价%.2f 且量比%s" % (price, avg, vr),
+                        "gate_required": False, "stock_ok": True, "price": price,
+                        "reason": "闸门已开；" + why_stock,
                         "plan": "T+1：当日买入不可卖；次日止损=成本×0.92（%.2f）" % (price * STOP_PCT)})
         else:
-            trig = round(avg, 2) if avg else round(price, 2)
             out.append({"code": code, "name": it.get("name"), "action": "条件等待",
-                        "trigger": trig,
-                        "reason": "现价%.2f 未站稳均价%s，等回踩站稳%s再买" % (
-                            price, ("%.2f" % avg) if avg else "—", trig),
+                        "gate_required": False, "stock_ok": False, "trigger": trig,
+                        "cond": ["闸门保持开门（当前 RISK_ON）", "回踩站稳%.2f 且量比≥1.2" % trig],
+                        "reason": "闸门已开；" + why_stock + "，等回踩站稳%.2f再买" % trig,
                         "plan": "T+1：当日买入不可卖；次日止损=成本×0.92"})
     return out
 
@@ -211,6 +260,158 @@ def track(positions, quotes, desk, today):
     return out
 
 
+def _qcode(sym):
+    s = str(sym)
+    if s.startswith(("sh", "sz", "bj")):
+        return s
+    if s.startswith("6"):
+        return "sh" + s
+    if s.startswith(("0", "3")):
+        return "sz" + s
+    if s.startswith(("8", "4")):
+        return "bj" + s
+    return s
+
+
+def sync_watchlist(items, today):
+    """筛选出的候选直接写入 watchlist.json 的 watch 组（盯盘看板自选）。
+    只加 watch 组，绝不动 focus 组和手工自选；自动加入的条目标 src=trade_loop，
+    次日不再入选的自动条目会被清理（手工条目永不清理）。"""
+    cfg = load(WATCHLIST, None)
+    if not isinstance(cfg, dict):
+        return {"added": [], "removed": [], "changed": False}
+    groups = cfg.setdefault("groups", {})
+    syms = cfg.setdefault("symbols", [])
+    want = [(str(it.get("code") or ""), it.get("name") or "") for it in items if it.get("code")]
+    want_codes = {c for c, _ in want}
+    removed, added, pin_changed = [], [], False
+    keep = []
+    for s in syms:
+        c = str(s.get("sym"))
+        if s.get("src") == "trade_loop" and s.get("added") != today and c not in want_codes:
+            if groups.get(c) == "watch":
+                groups.pop(c, None)
+            removed.append(c)
+            continue
+        # 非本轮候选的 watch 条目取消置顶
+        if c not in want_codes and s.get("pin") and groups.get(c) == "watch":
+            s.pop("pin", None)
+            pin_changed = True
+        keep.append(s)
+    syms[:] = keep
+    by_sym = {str(s.get("sym")): s for s in syms}
+    for c, name in want:
+        cur = groups.get(c)
+        if cur in ("focus", "watch", "theme", "downgraded"):
+            # 本轮筛出的候选一律置顶（包括原本就在自选池里的手工条目），focus 组不动
+            if cur == "watch" and c in by_sym and by_sym[c].get("pin") != today:
+                by_sym[c]["pin"] = today
+                pin_changed = True
+            if by_sym.get(c, {}).get("src") == "trade_loop":
+                by_sym[c]["added"] = today
+            continue
+        if c not in by_sym:
+            entry = {"sym": c, "alias": name or c,
+                     "rules": [{"type": "pct", "value": 5}],
+                     "src": "trade_loop", "added": today, "pin": today}
+            syms.append(entry)
+            by_sym[c] = entry
+        else:
+            by_sym[c].setdefault("src", "trade_loop")
+            by_sym[c]["added"] = today
+            by_sym[c]["pin"] = today
+        groups[c] = "watch"
+        added.append(c)
+    changed = bool(added or removed or pin_changed)
+    if changed:
+        try:
+            shutil.copy2(WATCHLIST, WATCHLIST + ".bak-trade")
+        except Exception:
+            pass
+        tmp = WATCHLIST + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(cfg, f, ensure_ascii=False, indent=1)
+        os.replace(tmp, WATCHLIST)
+        # run.bat 每轮告警都会从远端拉 watchlist.json 覆盖本地，本地改完必须同步备份，
+        # 否则 13:00 开盘第一轮告警就把自动加入的自选冲掉。
+        try:
+            import remote as _remote
+            _remote.write("watchlist.json", open(WATCHLIST, "rb").read(),
+                          "watchlist: trade_loop auto pool %s" % today)
+        except Exception:
+            pass
+    return {"added": added, "removed": removed, "changed": changed}
+
+
+def _push_gitcode(raw, repo_path):
+    """把看板数据推到 GitCode contents API（与 desk.push_desk_data 同款）。"""
+    tok = ""
+    for p in (os.path.join(HERE, "gitee_token.txt"),
+              os.path.expanduser(os.path.join("~", ".aistocks", "gitcode_token"))):
+        if os.path.exists(p):
+            tok = open(p, encoding="utf-8").read().strip()
+            break
+    if not tok:
+        return False
+    api = "https://api.gitcode.com/api/v5/repos/neko-quant/aistocks/contents/" + repo_path
+    try:
+        req = urllib.request.Request(api + "?access_token=" + tok,
+                                     headers={"User-Agent": "aistocks/1.0"})
+        with urllib.request.urlopen(req, timeout=15) as r:
+            meta = json.loads(r.read().decode("utf-8"))
+        sha = meta.get("sha") if isinstance(meta, dict) else None
+    except Exception:
+        sha = None
+    payload = {"content": base64.b64encode(raw).decode("ascii"),
+               "message": "watch-data auto pool", "branch": "master"}
+    if sha:
+        payload["sha"] = sha
+    try:
+        req = urllib.request.Request(
+            api + "?access_token=" + tok, data=json.dumps(payload).encode(),
+            method="PUT" if sha else "POST",
+            headers={"Content-Type": "application/json", "User-Agent": "aistocks/1.0"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            return r.status == 200
+    except Exception:
+        return False
+
+
+def refresh_watch_data():
+    """按 watchlist.json 重算 watch-data.json（与 build.py 同格式），写本地看板目录并推 GitCode。
+    看板运行时加载器发现 generated 变新会自动重载，无需重发 App。"""
+    cfg = load(WATCHLIST, {}) or {}
+    groups = cfg.get("groups", {})
+    syms = cfg.get("symbols", [])
+    def pack(grp):
+        out = []
+        for s in syms:
+            if groups.get(s.get("sym")) != grp:
+                continue
+            item = {"q": _qcode(s.get("sym")), "c": str(s.get("sym")), "n": s.get("alias", "")}
+            if s.get("pin"):
+                item["pin"] = 1
+            out.append(item)
+        return out
+    data = {"generated": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"),
+            "focus": pack("focus"), "watch": pack("watch")}
+    raw = json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    local_ok = False
+    try:
+        if os.path.isdir(DASH_DIR):
+            paths = [os.path.join(DASH_DIR, "watch-data.json")]
+            paths += [os.path.join(DASH_DIR, d, "watch-data.json") for d in DASH_STATIONS]
+            for p in paths:
+                if os.path.isdir(os.path.dirname(p)):
+                    with open(p, "wb") as f:
+                        f.write(raw)
+            local_ok = True
+    except Exception:
+        pass
+    pushed = _push_gitcode(raw, "dashboards/watch-data.json")
+    return {"local": local_ok, "pushed": pushed, "focus": len(data["focus"]), "watch": len(data["watch"])}
+
+
 def run(do_print=False):
     today = datetime.date.today().isoformat()
     pos_doc = load(POS, {}) or {}
@@ -218,15 +419,25 @@ def run(do_print=False):
     desk = load(DESK, {}) or {}
     q = load(os.path.join(HERE, "q.json"), {}) or {}
     codes = [str(p.get("code")) for p in positions if p.get("code")]
-    quotes = fetch_quotes(codes)
     scr = screen(desk, q)
+    codes += [c for c in (it["code"] for it in (scr.get("items") or [])) if c and c not in codes]
+    quotes = fetch_quotes(codes)
+    prev = (load(OUT, {}) or {}).get("verdict")
+    verdict = desk.get("verdict")
     decisions = decide(desk, scr.get("items") or [], quotes, today)
     tracked = track(positions, quotes, desk, today)
+    wl = sync_watchlist(scr.get("items") or [], today)
+    wd = refresh_watch_data() if wl.get("changed") else None
     out = {
         "date": today,
         "as_of": datetime.datetime.now().strftime("%H:%M"),
-        "verdict": desk.get("verdict"),
+        "verdict": verdict,
+        "gate": {"open": verdict == "RISK_ON", "verdict": verdict,
+                 "prev_verdict": prev,
+                 "just_opened": verdict == "RISK_ON" and prev is not None and prev != "RISK_ON"},
         "screen": scr,
+        "watchlist_sync": wl,
+        "watch_data_refresh": wd,
         "buy_decisions": decisions,
         "positions": tracked,
         "t1_rule": "A股T+1：当日买入不可卖；高抛低吸只能对可用底仓（buy_date<今日）做，买回部分当日不可卖",
@@ -234,8 +445,13 @@ def run(do_print=False):
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=1)
     if do_print:
-        print("date", out["date"], "verdict", out["verdict"])
-        print("screen:", scr.get("reason") or ("%d 候选" % len(scr.get("items") or [])))
+        print("date", out["date"], "verdict", out["verdict"],
+              "gate", "OPEN" if out["gate"]["open"] else "CLOSED",
+              ("(just_opened)" if out["gate"]["just_opened"] else ""))
+        print("screen:", scr.get("reason") or ("%d 候选" % len(scr.get("items") or [])),
+              "items", len(scr.get("items") or []))
+        print("watchlist: +%s -%s %s" % (wl.get("added"), wl.get("removed"),
+                                        ("refresh=%s" % wd) if wd else ""))
         for d in decisions:
             print("  buy:", d.get("code"), d.get("name"), d.get("action"), d.get("reason"))
         print("positions:", len(tracked))
