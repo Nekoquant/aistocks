@@ -29,7 +29,7 @@ ALLMK = ("https://vip.stock.finance.sina.com.cn/quotes_service/api/json_v2.php/"
          "Market_Center.getHQNodeData?page={p}&num=100&sort=symbol&asc=1&node=hs_a&symbol=&_s_r_a=init")
 UA = {"User-Agent": "Mozilla/5.0", "Referer": "https://gu.qq.com/", "Accept-Encoding": "identity"}
 INDEX_NAME = {"000001": "上证指数", "399001": "深证成指", "399006": "创业板指", "000688": "科创50"}
-TOTAL_MIN = 240  # 9:30-11:30 + 13:00-15:00
+TOTAL_MIN = 245  # 9:25 集合竞价 5 分钟 + 9:30-11:30 + 13:00-15:00
 
 
 def _f(x):
@@ -40,17 +40,19 @@ def _f(x):
 
 
 def elapsed_min(now=None):
-    """当前时刻已开盘分钟数（0=未开盘，240=已收盘）。"""
+    """当前时刻已计入的交易分钟数（9:25 集合竞价起算，首窗 5 分钟）。"""
     now = now or datetime.datetime.now()
     t = now.hour * 60 + now.minute
-    if t < 9 * 60 + 30:
+    if t < 9 * 60 + 25:
         return 0
+    if t <= 9 * 60 + 30:
+        return 5
     if t <= 11 * 60 + 30:
-        return t - (9 * 60 + 30)
+        return 5 + (t - (9 * 60 + 30))
     if t < 13 * 60:
-        return 120
+        return 125
     if t <= 15 * 60:
-        return 120 + t - 13 * 60
+        return 125 + min(t - 13 * 60, 120)
     return TOTAL_MIN
 
 
@@ -95,7 +97,8 @@ def fetch():
     sz_yi = sz.get("amt_wan", 0.0) / 1e4
     amt_yi = round(sh_yi + sz_yi, 1) if (sh or sz) else None
     mins = elapsed_min()
-    proj = round(amt_yi * TOTAL_MIN / mins, 0) if (amt_yi is not None and mins >= 5) else None
+    # 开盘前 15 分钟成交高度集中，线性外推会严重虚高，只报实测额、不臆造全天折算
+    proj = round(amt_yi * TOTAL_MIN / mins, 0) if (amt_yi is not None and mins >= 15) else None
     ts = sh.get("ts") or sz.get("ts") or ""
     day = ("%s-%s-%s" % (ts[:4], ts[4:6], ts[6:8])) if len(ts) >= 8 else ""
     now = datetime.datetime.now()
@@ -114,7 +117,8 @@ def fetch():
             for k, v in quotes.items()
         ],
         "is_today": day == now.strftime("%Y-%m-%d"),
-        "regime": regime_of(proj if proj is not None else amt_yi),
+        "regime": ({"code": "opening", "label": "开盘初", "max_themes": 0, "max_targets": 0}
+                   if mins and mins < 15 else regime_of(proj if proj is not None else amt_yi)),
     }
 
 
