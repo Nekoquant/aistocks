@@ -333,20 +333,7 @@
   "000530": "watch",
   "600280": "watch",
   "300986": "watch",
-  "002086": "focus",
-  "301717": "watch",
-  "300346": "watch",
-  "002222": "watch",
-  "688795": "watch",
-  "000525": "watch",
-  "301297": "watch",
-  "002467": "watch",
-  "002368": "watch",
-  "002119": "watch",
-  "000158": "watch",
-  "002583": "watch",
-  "002685": "watch",
-  "002642": "watch"
+  "002086": "focus"
  },
  "symbols": [
   {
@@ -917,8 +904,7 @@
      "type": "pct",
      "value": 5
     }
-   ],
-   "pin": "2026-12-23"
+   ]
   },
   {
    "sym": "000858",
@@ -948,8 +934,7 @@
      "type": "pct",
      "value": 5
     }
-   ],
-   "pin": "2026-12-23"
+   ]
   },
   {
    "sym": "002271",
@@ -1529,8 +1514,7 @@
      "type": "pct",
      "value": 5
     }
-   ],
-   "pin": "2026-12-23"
+   ]
   },
   {
    "sym": "688063",
@@ -3580,8 +3564,7 @@
      "type": "pct",
      "value": 5
     }
-   ],
-   "pin": "2026-12-23"
+   ]
   },
   {
    "sym": "002703",
@@ -3682,168 +3665,6 @@
      "value": 5
     }
    ]
-  },
-  {
-   "sym": "301717",
-   "alias": "超纯应材",
-   "rules": [
-    {
-     "type": "pct",
-     "value": 5
-    }
-   ],
-   "src": "trade_loop",
-   "added": "2026-12-23"
-  },
-  {
-   "sym": "300346",
-   "alias": "南大光电",
-   "rules": [
-    {
-     "type": "pct",
-     "value": 5
-    }
-   ],
-   "src": "trade_loop",
-   "added": "2026-12-23"
-  },
-  {
-   "sym": "002222",
-   "alias": "福晶科技",
-   "rules": [
-    {
-     "type": "pct",
-     "value": 5
-    }
-   ],
-   "src": "trade_loop",
-   "added": "2026-12-23"
-  },
-  {
-   "sym": "688795",
-   "alias": "摩尔线程-U",
-   "rules": [
-    {
-     "type": "pct",
-     "value": 5
-    }
-   ],
-   "src": "trade_loop",
-   "added": "2026-12-23"
-  },
-  {
-   "sym": "000525",
-   "alias": "红太阳",
-   "rules": [
-    {
-     "type": "pct",
-     "value": 5
-    }
-   ],
-   "src": "trade_loop",
-   "added": "2026-12-23"
-  },
-  {
-   "sym": "301297",
-   "alias": "富乐德",
-   "rules": [
-    {
-     "type": "pct",
-     "value": 5
-    }
-   ],
-   "src": "trade_loop",
-   "added": "2026-12-23"
-  },
-  {
-   "sym": "002467",
-   "alias": "二六三",
-   "rules": [
-    {
-     "type": "pct",
-     "value": 5
-    }
-   ],
-   "src": "trade_loop",
-   "added": "2026-12-23"
-  },
-  {
-   "sym": "002368",
-   "alias": "太极股份",
-   "rules": [
-    {
-     "type": "pct",
-     "value": 5
-    }
-   ],
-   "src": "trade_loop",
-   "added": "2026-12-23",
-   "pin": "2026-12-23"
-  },
-  {
-   "sym": "002119",
-   "alias": "康强电子",
-   "rules": [
-    {
-     "type": "pct",
-     "value": 5
-    }
-   ],
-   "src": "trade_loop",
-   "added": "2026-12-23",
-   "pin": "2026-12-23"
-  },
-  {
-   "sym": "000158",
-   "alias": "常山北明",
-   "rules": [
-    {
-     "type": "pct",
-     "value": 5
-    }
-   ],
-   "src": "trade_loop",
-   "added": "2026-12-23",
-   "pin": "2026-12-23"
-  },
-  {
-   "sym": "002583",
-   "alias": "海能达",
-   "rules": [
-    {
-     "type": "pct",
-     "value": 5
-    }
-   ],
-   "src": "trade_loop",
-   "added": "2026-12-23",
-   "pin": "2026-12-23"
-  },
-  {
-   "sym": "002685",
-   "alias": "华东重机",
-   "rules": [
-    {
-     "type": "pct",
-     "value": 5
-    }
-   ],
-   "src": "trade_loop",
-   "added": "2026-12-23",
-   "pin": "2026-12-23"
-  },
-  {
-   "sym": "002642",
-   "alias": "荣联科技",
-   "rules": [
-    {
-     "type": "pct",
-     "value": 5
-    }
-   ],
-   "src": "trade_loop",
-   "added": "2026-12-23",
-   "pin": "2026-12-23"
   }
  ],
  "hot": [],
