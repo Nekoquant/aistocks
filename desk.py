@@ -482,6 +482,17 @@ def run_intraday(do_print=False, do_push=True):
     idx_avg = round(sum(idx_pcts) / len(idx_pcts), 2) if idx_pcts else None
     net_yi = summary.get("net_yi")
     zt_cnt = lb.get("zt") or zt.get("count") or b.get("zt")
+    lim_live = (live.get("limit") or {}) if live_fresh else {}
+    # 盘前竞价（9:25-9:40，mins<15）：还没开盘，涨停数天然很少，
+    # 绝不能用盘中「涨停数>=15 / ETF净额>=-10亿」去判通过与不通过；
+    # 反而竞价一字/高开过多是「情绪亢奋→高开低走」的风险信号。
+    pre_open = bool(live_fresh and mins is not None and mins < 15)
+    auction_zt = lb.get("zt") if lb else lim_live.get("zt")
+    overheat = bool(
+        (auction_zt is not None and auction_zt >= 15)
+        or (up_ratio is not None and up_ratio >= 75.0)
+        or (idx_avg is not None and idx_avg >= 1.0)
+    )
 
     # 实时 T/R（sentiment.json 的 live 字段，当日有效）；缺失时市场方向只按指数/中位判
     sent_live = load("data/sentiment.json")
@@ -509,16 +520,21 @@ def run_intraday(do_print=False, do_push=True):
             "caliber": "全A沪深涨跌家数（剔除平盘）",
             "threshold": "全A上涨占比>=40% 且 涨跌中位数>=-1.0%",
         },
-        "pressure": {
+        "pressure": ({
+            "ok": None, "status": "not_applicable_pre_open", "label": "压力（盘前不适用）",
+            "auction_zt": auction_zt, "auction_amount_yi": amt,
+            "overheat_risk": overheat, "etf_net_yi": net_yi, "zt_count": zt_cnt,
+            "threshold": "盘前不套盘中涨停>=15/ETF净额门槛；竞价一字/高开过多按高开低走风险提示",
+        } if pre_open else {
             "ok": bool(g_press), "label": "压力（True=压力可控）",
             "etf_net_yi": net_yi, "zt_count": zt_cnt,
             "threshold": "ETF协同偏卖超额净额>=-10亿 且 涨停数>=15",
-        },
+        }),
     }
 
     cap_amt = amt_proj if amt_proj is not None else amt
-    if mins is not None and mins < 15:
-        reg = {"code": "opening", "label": "开盘初", "desc": "开盘前15分钟成交集中，不做全天折算，禁止新买"}
+    if pre_open:
+        reg = {"code": "opening", "label": "盘前竞价", "desc": "竞价不判涨停门槛，09:30 后按三闸门确认，禁止立即买入"}
     elif cap_amt is None:
         reg = {"code": "unknown", "label": "量能未知", "desc": "盘中成交额缺失，按最严档禁止新买"}
     elif cap_amt < 13000:
@@ -535,18 +551,27 @@ def run_intraday(do_print=False, do_push=True):
                 "source": "腾讯行情实时两市成交额（按交易进度折算全天）" if live_fresh and (live.get("amount_yi") or 0) > 0
                           else "q.json.breadth.amt_yi（按交易进度折算全天）"})
     max_themes, max_targets, trend_ok = REGIME_CAP.get(reg["code"], (1, 0, False))
-    risk_on = all(v["ok"] for v in gates.values()) and max_targets > 0
+    risk_on = all(v["ok"] is True for v in gates.values()) and max_targets > 0
     verdict = "RISK_ON" if risk_on else "RISK_OFF"
-    action = ("可以做（最多 %d 个题材 / %d 只标的）" % (max_themes, max_targets)
-              if risk_on else "不能做：禁止新买 / 优先处理退出 / 空仓等待")
-    blocked = [v["label"] + "未通过" for v in gates.values() if not v["ok"]]
-    if max_targets == 0:
+    if pre_open:
+        action = ("盘前观察：待 09:30-09:35 首笔可成交报价确认，涨停价不追；"
+                  + ("竞价一字/高开偏热，警惕高开低走；" if overheat else "")
+                  + "RISK OFF 触发时优先退出持仓、禁新买")
+    else:
+        action = ("可以做（最多 %d 个题材 / %d 只标的）" % (max_themes, max_targets)
+                  if risk_on else "不能做：禁止新买 / 优先处理退出 / 空仓等待")
+    blocked = [v["label"] + "未通过" for v in gates.values() if v["ok"] is False]
+    if pre_open:
+        blocked.append("盘前竞价不判盘中涨停/ETF门槛，09:30 后按三闸门确认")
+    if max_targets == 0 and not pre_open:
         blocked.append("量能档位为「%s」，禁止新买" % reg["label"])
 
     gaps = []
+    if pre_open:
+        gaps.append("盘前不套涨停>=15/ETF净额门槛；竞价一字/高开过多仅作高开低走风险提示")
     if not q_fresh:
         gaps.append("盘中简报未更新，宽度/涨停沿用实时快照，未使用昨日值")
-    if not etf_fresh:
+    if not etf_fresh and not pre_open:
         gaps.append("ETF 协同数据未更新，压力闸门不通过")
     if amt_proj is None:
         gaps.append("成交额折算失败，量能按最严档处理")
@@ -567,6 +592,15 @@ def run_intraday(do_print=False, do_push=True):
         "limits": {"max_themes": max_themes, "max_targets": max_targets},
         "blocked_reasons": blocked,
         "direction": direction, "targets": targets,
+        "pre_open": ({
+            "active": True,
+            "auction_amount_yi": amt, "auction_zt": auction_zt,
+            "up_ratio_pct": up_ratio, "indices_avg_pct": idx_avg,
+            "overheat_risk": overheat,
+            "risk_note": ("竞价一字/高开偏热，提示盘前情绪亢奋、高开低走风险" if overheat
+                          else "竞价情绪未过热，仍需 09:30 后按盘中三闸门确认"),
+            "r2_rule": "09:30-09:35 首笔可成交报价入场（涨停价不追）；跌停价可成交且竞价退出；RISK OFF 触发时所有可卖持仓优先退出、禁新买；跌停无买/停牌记录未退出并顺延",
+        } if pre_open else {"active": False}),
         "inputs": [
             {"project": "实时成交额/指数", "source": "live_amt.json", "date": live.get("date"), "status": "FRESH" if live_fresh else "MISSING"},
             {"project": "盘中简报宽度/涨停", "source": "q.json", "date": q.get("day"), "status": "FRESH" if q_fresh else "STALE"},
@@ -618,6 +652,12 @@ def rolling_gates(rec, baseline):
     g_bread = (up_ratio is not None and med is not None
                and up_ratio >= GATE_INTRADAY_UP_RATIO_MIN and med >= -1.0)
     g_press = (net_yi is not None and zt_cnt is not None and net_yi >= -10.0 and zt_cnt >= 15)
+    is_auction = (rec.get("session") == "auction")
+    overheat = bool(is_auction and (
+        (zt_cnt is not None and zt_cnt >= 15)
+        or (up_ratio is not None and up_ratio >= 75.0)
+        or (idx_avg is not None and idx_avg >= 1.0)
+    ))
     gates = {
         "market_direction": {
             "ok": bool(g_dir), "label": "市场方向",
@@ -632,11 +672,16 @@ def rolling_gates(rec, baseline):
             "median_pct": med, "caliber": "全A沪深涨跌家数（剔除平盘）",
             "threshold": "全A上涨占比>=40% 且 涨跌中位数>=-1.0%",
         },
-        "pressure": {
+        "pressure": ({
+            "ok": None, "status": "not_applicable_pre_open", "label": "压力（盘前不适用）",
+            "auction_zt": zt_cnt, "overheat_risk": overheat,
+            "etf_net_yi": net_yi, "zt_count": zt_cnt,
+            "threshold": "竞价不套盘中涨停>=15/ETF净额门槛；一字/高开过多按高开低走风险提示",
+        } if is_auction else {
             "ok": bool(g_press), "label": "压力（True=压力可控）",
             "etf_net_yi": net_yi, "zt_count": zt_cnt,
             "threshold": "ETF 5分钟窗口超额净额>=-10亿 且 涨停数>=15",
-        },
+        }),
     }
     slots = (baseline or {}).get("slots") or {}
     base = slots.get(rec.get("slot") or "", {}).get("zb_rate_pct")
@@ -710,14 +755,23 @@ def run_rolling(do_print=False, do_push=True):
     max_themes, max_targets, trend_ok = REGIME_CAP.get(reg["code"], (1, 0, False))
     risk_on = bool(active) and all(v["ok"] for v in active) and max_targets > 0
     verdict = "RISK_ON" if risk_on else "RISK_OFF"
-    action = ("可以做（最多 %d 个题材 / %d 只标的）" % (max_themes, max_targets)
-              if risk_on else "不能做：禁止新买 / 优先处理退出 / 空仓等待")
+    is_auction = (rec.get("session") == "auction")
+    if is_auction:
+        overheat = bool(gates["pressure"].get("overheat_risk"))
+        action = ("盘前观察：待 09:30-09:35 首笔可成交报价确认，涨停价不追；"
+                  + ("竞价一字/高开偏热，警惕高开低走；" if overheat else "")
+                  + "RISK OFF 触发时优先退出持仓、禁新买")
+    else:
+        action = ("可以做（最多 %d 个题材 / %d 只标的）" % (max_themes, max_targets)
+                  if risk_on else "不能做：禁止新买 / 优先处理退出 / 空仓等待")
     gaps = []
+    if is_auction:
+        gaps.append("盘前竞价不套涨停>=15/ETF净额门槛；一字/高开过多仅作高开低走风险提示")
     if skipped:
         gaps.append("同口径样本不足，已跳过闸门：%s（不参与判定，不臆造阈值）" % "、".join(skipped))
     if mp.get("status") != "ok":
         gaps.append("market_proxy fixed_top300_prev_amount_weighted 冷启动：%s" % mp.get("reason"))
-    if (rec.get("etf") or {}).get("status") != "ok":
+    if not is_auction and (rec.get("etf") or {}).get("status") != "ok":
         gaps.append("ETF 5分钟窗口超额不可用，压力闸门按缺数据否决")
     out = {
         "schema": 2, "mode": "rolling", "date": rec.get("day", ""),
@@ -730,7 +784,17 @@ def run_rolling(do_print=False, do_push=True):
         "regime": reg, "limits": {"max_themes": max_themes, "max_targets": max_targets},
         "market_proxy": mp,
         "baseline_status": baseline.get("status", "insufficient"),
-        "blocked_reasons": [v["label"] + "未通过" for v in active if not v["ok"]],
+        "blocked_reasons": ([v["label"] + "未通过" for v in active if not v["ok"]]
+                            + (["盘前竞价不判盘中涨停/ETF门槛，09:30 后按三闸门确认"] if is_auction else [])),
+        "pre_open": ({
+            "active": True, "auction_zt": gates["pressure"].get("auction_zt"),
+            "up_ratio_pct": up_ratio, "indices_avg_pct": idx_avg,
+            "overheat_risk": bool(gates["pressure"].get("overheat_risk")),
+            "risk_note": ("竞价一字/高开偏热，提示盘前情绪亢奋、高开低走风险"
+                          if gates["pressure"].get("overheat_risk")
+                          else "竞价情绪未过热，仍需 09:30 后按盘中三闸门确认"),
+            "r2_rule": "09:30-09:35 首笔可成交报价入场（涨停价不追）；跌停价可成交且竞价退出；RISK OFF 触发时所有可卖持仓优先退出、禁新买；跌停无买/停牌记录未退出并顺延",
+        } if is_auction else {"active": False}),
         "direction": [], "targets": [],
         "gaps": gaps,
         "disclaimer": "本模块仅对公开行情数据做规则化汇总，不预测涨跌、不给买卖建议、不识别资金身份。",
