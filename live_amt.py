@@ -324,15 +324,17 @@ def main():
             lm = res["limit"]
             print("  涨停池 %d家 / 炸板 %d家 = 炸板率%.1f%% · 最高%d板" % (
                 lm["zt"], lm["zb"], lm["zb_rate_pct"], lm.get("max_lbc") or 0))
-    # 9:26 开盘首份数据 automaticaly 带出 R2 盘前标的（仅 09:20-09:40，异常静默）
+    # R2 最终标的：盘中滚动（每 5 分钟一次，09:35 起），异常静默。
+    # 2026-12-24 复盘结论：对方 R2 卡片是盘中滚动口径（其「09:25竞价」一栏实为发布时实时价），
+    # 盘前竞价口径选不出同类标的，故不再在 09:20-09:40 出盘前清单。
     try:
         import datetime as _dt
         import r2 as _r2
         _now = _dt.datetime.now(_r2.CST)
-        if _r2.session_of(_now) == "preopen":
+        if _r2.session_of(_now) == "open" and _now.minute % 5 == 0:
             _r2.capture(do_print=args.do_print, do_push=True)
     except Exception as _e:
-        sys.stderr.write("[live_amt] r2 preopen skipped: %s\n" % str(_e)[:100])
+        sys.stderr.write("[live_amt] r2 intraday skipped: %s\n" % str(_e)[:100])
     return 0
 
 
