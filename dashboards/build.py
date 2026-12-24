@@ -42,7 +42,7 @@ except Exception as _e:
 # 功能版本号：改功能就手动 +1（日期.n），别自动加。
 # 它会被写进每份 index.html 的 <meta name=feature-ver>，并汇总到 dashboards/VERSION.json，
 # 这样别的账号/别的机器只要比一下这个字符串，就知道自己的站是不是旧代码，不用翻日志。
-FEATURE_VER = "2026-12-23.10"
+FEATURE_VER = "2026-12-24.1"
 
 
 # 输出目录可能不存在：本机是历史遗留的现成目录，但 boot.py 拉下来的干净工作区里没有，
@@ -727,7 +727,19 @@ td.nm{font-weight:500}
 .d8row .k{font-weight:700;color:#1a2233}
 .d8row .r{color:#5b6779;margin-left:auto}
 .up{color:#e5484d}.dn{color:#1a9d5c}
-@media(max-width:760px){.d8gates{grid-template-columns:1fr}.d8meta{margin-left:0}.d8row .r{margin-left:0;width:100%}}
+.r2cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.r2c{background:#fbfcfe;border:1px solid #e6ebf3;border-radius:10px;padding:11px 12px;display:flex;flex-direction:column;gap:6px}
+.r2c.lead{background:#fffaf2;border-color:#f4d9b0}
+.r2h{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.r2h .nm{font-size:15px;font-weight:700;color:#1a2233}
+.r2h .cd{font-size:12px;color:#7a8699}
+.r2seat{margin-left:auto;font-size:11px;padding:2px 8px;border-radius:10px;background:#fff1e0;color:#d96b1a;font-weight:600}
+.r2f{font-size:11px;padding:2px 7px;border-radius:8px;background:#eef4ff;color:#3b6cf0}
+.r2line{font-size:11.5px;color:#5b6779;line-height:1.55}
+.r2line b{color:#1a2233;font-weight:600}
+.r2entry{font-size:12px;font-weight:600;color:#c62828;background:#fdecec;border-radius:6px;padding:6px 8px;margin-top:auto}
+.r2foot{font-size:11px;color:#8a94a6;line-height:1.5;margin-top:8px}
+@media(max-width:760px){.d8gates{grid-template-columns:1fr}.d8meta{margin-left:0}.d8row .r{margin-left:0;width:100%}.r2cards{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -742,6 +754,10 @@ td.nm{font-weight:500}
 <div class="card">
 <h2>今日能不能做 <span class="tag">三道闸门</span></h2>
 <div id="d8Body"><div class="tlempty">等待数据…</div></div>
+</div>
+<div class="card">
+<h2>R2 最终标的 <span class="tag">0-3 只 · 强势席位优先 · 条件入场</span></h2>
+<div id="r2Body"><div class="tlempty">等待盘前 R2 数据…</div></div>
 </div>
 <div class="card">
 <h2>异动提醒 <span class="tag">全池涨跌幅 ≥ 5%</span></h2>
@@ -1479,6 +1495,73 @@ tick();setInterval(tick,10000);
 })();
 </script>
 <script>
+/* R2 最终标的（0-3只，强势席位优先）：运行时双通道加载 r2-data.json，
+   数据刷新无需重发 App；只读条件观察标的，不改变「今日能不能做」开关。 */
+(function(){
+  const box=document.getElementById("r2Body");
+  if(!box) return;
+  const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const qurl=f=>f+(location.search||"?")+(location.search?"&":"?")+"t="+Date.now();
+  const API="https://api.gitcode.com/api/v5/repos/neko-quant/aistocks/contents/dashboards/r2-data.json";
+  function dec(j){
+    if(!j||!j.content) return null;
+    try{
+      const b=atob(j.content.replace(/\s/g,""));
+      const u=new Uint8Array(b.length);
+      for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i);
+      return JSON.parse(new TextDecoder("utf-8").decode(u));
+    }catch(e){return null;}
+  }
+  function same(){return fetch(qurl("r2-data.json"),{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null);}
+  function n(v,d){return v==null?"—":Number(v).toFixed(d==null?1:d);}
+  function pct(v){return v==null?"—":(v>=0?"+":"")+Number(v).toFixed(2)+"%";}
+  function cls(v){return v==null?"":(v>0?"up":v<0?"dn":"");}
+  function todayStr(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+  function render(d){
+    if(d.day!==todayStr()){
+      box.innerHTML='<div class="tlempty">今日盘前 R2 标的未生成（最新 '+(d.day||"—")+'），09:25 竞价后自动更新</div>';
+      return;
+    }
+    const tgts=d.targets||[];
+    if(!tgts.length){
+      box.innerHTML='<div class="tlempty">R2 今日无达标标的（0 只）· '+esc(d.as_of||"")+' · '+esc(d.mode_note||"")+'</div>';
+      return;
+    }
+    const cards=tgts.map((t,i)=>{
+      const s=t.sector||{},f=t.factors||{};
+      const dl=s.share_delta_pp!=null?('Δ'+pct(s.share_delta_pp)+'pp'):'Δ基线不足跳过';
+      const info='<div class="r2line"><b>板块</b> '+esc(s.name)+' · 份额 '+n(s.share_pct)+'% ('+esc(dl)+') · 相对市场 '+pct(s.rel_mkt_pct)+'</div>'
+        +'<div class="r2line"><b>ATR14</b> '+n(t.atr14_pct)+'% · 5日振幅中位 '+n(t.amp5_med_pct)+'% · 成交额 '+n(t.ref_amt_yi)+'亿 / 20日基准 '+n(t.amt20_avg_yi)+'亿</div>'
+        +'<div class="r2line"><b>换手</b> '+n(t.turn_pct)+'%（板块分位 '+n(t.turn_pctile,0)+'%）· 相对板块 '+pct(t.rel_sector_pct)+' · '+(t.above_vwap?'站上VWAP':'未站上VWAP')+'</div>'
+        +'<div class="r2line"><b>09:25参考</b> <span class="'+cls(t.ref_pct)+'">'+n(t.ref_price)+'元 ('+pct(t.ref_pct)+')</span> · 成交额 '+n(t.ref_amt_yi)+'亿 / 门槛100万</div>';
+      return '<div class="r2c'+(i===0?' lead':'')+'">'
+        +'<div class="r2h"><span class="nm">'+esc(t.name)+'</span><span class="cd">'+esc(t.code)+'</span>'
+        +'<span class="r2f">F '+(f.sum||0)+'/5</span><span class="r2seat">'+esc(t.seat||"")+'</span></div>'
+        +info
+        +'<div class="r2entry">入场：09:30-09:35 首笔可成交报价 '+n(t.entry_price)+' 元（涨停价不追）</div>'
+        +'</div>';
+    }).join('');
+    const off=d.desk_verdict==="RISK_OFF";
+    box.innerHTML='<div class="r2cards">'+cards+'</div>'
+      +'<div class="r2foot">'+esc(d.as_of||"")+' · '+esc(d.mode_note||"")
+      +(off?' · <span class="up">RISK OFF：禁新买、可卖持仓优先退出</span>':'')
+      +'<br>退出：'+esc(d.exit_rule||"")
+      +'<br>口径：'+esc(d.caliber||"")+'</div>';
+  }
+  function load(){
+    const remote=fetch(API+"?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(dec).catch(()=>null);
+    const local=same();
+    Promise.all([Promise.race([remote,new Promise(r=>setTimeout(()=>r(null),10000))]),local])
+      .then(([a,b])=>{
+        const j=(a&&a.as_of&&b&&b.as_of)?(String(b.as_of)>String(a.as_of)?b:a):((a&&a.as_of)?a:b);
+        if(j&&j.targets) render(j);
+      })
+      .catch(()=>{same().then(j=>{if(j&&j.targets) render(j);});});
+  }
+  load();setInterval(load,60000);
+})();
+</script>
+<script>
 /* 盯盘池外置加载器（双通道）：① GitCode contents API（可跨账号更新，不需重发）
    ② 同源 watch-data.json（随目录发布，匿名读被限流时兜底）
    池子确实变新才写 sessionStorage 并 reload 一次，带标记防循环。 */
@@ -1563,6 +1646,15 @@ else:
     with open(_d8_out, "w", encoding="utf-8") as f:
         json.dump({"schema": 1, "verdict": "RISK_OFF", "action": "等待交易台数据…",
                    "board8": {"modules": [], "engine": {"steps": []}}}, f)
+_r2_src = os.path.join(WD, "dashboards", "r2-data.json")
+_r2_out = os.path.join(OUT, "r2-data.json")
+if os.path.exists(_r2_src):
+    shutil.copy2(_r2_src, _r2_out)
+else:
+    with open(_r2_out, "w", encoding="utf-8") as f:
+        json.dump({"schema": 1, "day": "", "as_of": "", "n": 0, "targets": [],
+                   "mode_note": "待 09:25 盘前竞价生成", "exit_rule": "",
+                   "caliber": "R2 为本机复刻的条件观察标的，不构成投资建议。"}, f)
 for _d in ("watch", "watch_b", "watch_c", "watch_d", "watch_a"):
     _dst_dir = os.path.join(OUT, _d)
     if not os.path.isdir(_dst_dir):
@@ -1573,6 +1665,7 @@ for _d in ("watch", "watch_b", "watch_c", "watch_d", "watch_a"):
     shutil.copy2(_pool_path, os.path.join(_dst_dir, "watch-data.json"))
     shutil.copy2(_tl_out, os.path.join(_dst_dir, "timeline.json"))
     shutil.copy2(_d8_out, os.path.join(_dst_dir, "desk-data.json"))
+    shutil.copy2(_r2_out, os.path.join(_dst_dir, "r2-data.json"))
     print("WROTE:", os.path.join(_dst_dir, "index.html"))
 write_pwa("watch", "A股盯盘", "盯盘")
 
