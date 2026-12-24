@@ -208,7 +208,8 @@ def fetch():
             for k, v in quotes.items()
         ],
         "is_today": day == now.strftime("%Y-%m-%d"),
-        "regime": ({"code": "opening", "label": "开盘初", "max_themes": 0, "max_targets": 0}
+        "regime": ({"code": "opening", "label": "盘前竞价", "desc": "竞价不判涨停门槛，09:30 后按三闸门确认",
+                    "max_themes": 0, "max_targets": 0}
                    if mins and mins < 15 else regime_of(proj if proj is not None else amt_yi)),
     }
 
