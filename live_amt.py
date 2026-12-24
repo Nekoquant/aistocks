@@ -21,6 +21,7 @@ import datetime
 import json
 import os
 import statistics
+import sys
 import time
 import urllib.request
 
@@ -323,6 +324,15 @@ def main():
             lm = res["limit"]
             print("  涨停池 %d家 / 炸板 %d家 = 炸板率%.1f%% · 最高%d板" % (
                 lm["zt"], lm["zb"], lm["zb_rate_pct"], lm.get("max_lbc") or 0))
+    # 9:26 开盘首份数据 automaticaly 带出 R2 盘前标的（仅 09:20-09:40，异常静默）
+    try:
+        import datetime as _dt
+        import r2 as _r2
+        _now = _dt.datetime.now(_r2.CST)
+        if _r2.session_of(_now) == "preopen":
+            _r2.capture(do_print=args.do_print, do_push=True)
+    except Exception as _e:
+        sys.stderr.write("[live_amt] r2 preopen skipped: %s\n" % str(_e)[:100])
     return 0
 
 
