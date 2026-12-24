@@ -115,6 +115,12 @@ def main():
         ok = _push_file(d8local, "dashboards/desk-data.json") and ok
     else:
         print("desk-data.json 缺失，跳过（先跑 desk.py 与 build.py）")
+    # 盘前 R2 最终标的（r2.py 09:25 竞价产出，盘中增量刷新）
+    r2local = os.path.join(os.path.dirname(LOCAL), "r2-data.json")
+    if os.path.exists(r2local):
+        ok = _push_file(r2local, "dashboards/r2-data.json") and ok
+    else:
+        print("r2-data.json 缺失，跳过（先跑 r2.py 与 build.py）")
     # 版本清单一起推：别的账号/别的机器打开仓库就能比对自己是不是旧代码
     vlocal = os.path.join(os.path.dirname(LOCAL), "VERSION.json")
     if os.path.exists(vlocal):
