@@ -86,6 +86,19 @@ FACTOR_DEFS = {
 ENTRY_RULE = "09:30-09:35 首笔可成交报价（参考价x1.005）；涨停价可成交量超报价不追"
 EXIT_RULE = ("下一交易日 09:30 起竞价退出或报价退出；RISK OFF 触发时所有可卖持仓优先退出、禁新买；"
              "跌停无买/停牌记录未退出并顺延")
+THEME_CFG = os.path.join(HERE, "data", "r2_theme.json")   # 每日大V主线覆盖；仅当日生效
+
+
+def load_theme_cfg(day):
+    """读当日大V主线/规避题材配置（data/r2_theme.json）；非当日返回空配置，不跨日沿用。"""
+    try:
+        d = json.load(open(THEME_CFG, encoding="utf-8"))
+        if d.get("day") == day:
+            return {"day": day, "main": list(d.get("main") or []),
+                    "avoid": list(d.get("avoid") or []), "note": d.get("note") or ""}
+    except Exception:
+        pass
+    return {"day": day, "main": [], "avoid": [], "note": ""}
 
 
 def _f(x, d=0.0):
@@ -402,6 +415,7 @@ def select(day=None, now=None, do_push=False, verbose=False):
         raise RuntimeError("全A快照失败：%s" % e)
 
     tags = load_concept_tags()
+    theme_cfg = load_theme_cfg(day)
     secs, code2sec = fetch_sectors(rows, tags)
     if not secs:
         raise RuntimeError("概念板块为空：先运行 python ths_concepts.py")
@@ -508,8 +522,12 @@ def select(day=None, now=None, do_push=False, verbose=False):
                  + min(sec["share_pct"], 30) * 0.2 + rel_sec * 2
                  + (turn_pos or 0) * 0.05
                  - max(0, x["ref_pct"] - 7.0) * 4)
+        ctags = tags.get(x["code"]) or []
+        theme_hit = [t for t in ctags if t in theme_cfg["main"]]
+        theme_avoid = [t for t in ctags if t in theme_cfg["avoid"]]
         results.append({
             "code": x["code"], "name": x["name"], "sym": x["sym"],
+            "theme_hit": theme_hit, "theme_avoid": theme_avoid,
             "factors": {"F1": fs[0], "F2": fs[1], "F3": fs[2], "F4": fs[3], "F5": fs[4],
                         "sum": fsum},
             "score": _r(score, 1),
@@ -536,7 +554,13 @@ def select(day=None, now=None, do_push=False, verbose=False):
     results.sort(key=lambda r: (-r["factors"]["sum"], -r["score"]))
     global LAST_RESULTS
     LAST_RESULTS = results
-    picked = results[:MAX_TARGETS]
+    # v3：当日大V主线优先（题材先于因子），规避题材降权；无主线配置时退回纯因子排序
+    pool = results
+    if theme_cfg["main"]:
+        pool = [r for r in results if r["theme_hit"] and not r["theme_avoid"]]
+        if not pool:
+            pool = [r for r in results if r["theme_hit"]] or results
+    picked = pool[:MAX_TARGETS]
     for i, r in enumerate(picked):
         r["seat"] = "盘中强势席位" if i == 0 else "盘中竞争席位"
         r["fact_status"] = "趋势强势" if r["factors"]["F2"] else "事实强势：趋势未确认"
@@ -547,6 +571,17 @@ def select(day=None, now=None, do_push=False, verbose=False):
     except Exception:
         pass
     desk_verdict = desk.get("verdict") or "UNKNOWN"
+    up_ratio = ((desk.get("gates") or {}).get("breadth_participation") or {}).get("up_ratio_pct")
+    regime_code = (desk.get("regime") or {}).get("code")
+    can_buy = bool(desk_verdict == "RISK_ON" and regime_code != "tight"
+                   and (up_ratio is None or up_ratio >= 40.0))
+    gate_reason = ("允许条件开仓：RISK_ON 且非 <1.3万亿 且全A上涨占比>=40%"
+                   if can_buy else
+                   "禁止开仓：desk=%s / 量能档=%s / 全A上涨占比=%s%%（一路向北 10:30 同口径禁止开仓）"
+                   % (desk_verdict, regime_code, up_ratio))
+    # 输出标签明示「观察名单」，避免把闸门关闭时的候选误读成买入建议
+    for r in picked:
+        r["can_buy"] = can_buy
     overheat = bool((pcts and (sum(1 for p in pcts if p > 0) / len(pcts) >= 0.75))
                     or (is_preopen and len([x for x in cand if x["auction_pct"] >= 9.8]) >= 15))
 
@@ -565,12 +600,14 @@ def select(day=None, now=None, do_push=False, verbose=False):
         "share_delta_status": delta_status, "share_baseline_days": hist_n,
         "factor_defs": FACTOR_DEFS,
         "entry_rule": ENTRY_RULE, "exit_rule": EXIT_RULE,
-        "desk_verdict": desk_verdict,
+        "desk_verdict": desk_verdict, "can_buy": can_buy, "gate_reason": gate_reason,
+        "theme": {"main": theme_cfg["main"], "avoid": theme_cfg["avoid"], "note": theme_cfg["note"]},
         "risk_note": ("RISK OFF 触发时所有可卖持仓优先退出、禁新买；R2 仅为条件观察标的，不改变开关"
                       if desk_verdict == "RISK_OFF" else
                       "RISK ON 时按 09:30-09:35 条件报价入场；涨停价不追"),
         "overheat_risk": overheat,
-        "caliber": ("板块源=同花顺个股F10所属概念(v2 修正)；门槛100万按成交额而非竞价额；"
+        "caliber": ("板块源=东财 F10 精确概念 tags(v2)；门槛100万按成交额而非竞价额；"
+                    "v3 叠加当日大V主线(data/r2_theme.json)与 desk 开仓闸门；"
                     "F1~F5 为本机重构口径非其源码；板块份额Δ不足20日显式跳过；"
                     "R2 不独立拍板，不预测涨跌，不构成投资建议。"),
         "stats": {"universe": len(rows), "concepts": len(secs), "tagged": len(tags),
