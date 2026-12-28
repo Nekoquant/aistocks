@@ -42,13 +42,13 @@ except Exception as _e:
 # 功能版本号：改功能就手动 +1（日期.n），别自动加。
 # 它会被写进每份 index.html 的 <meta name=feature-ver>，并汇总到 dashboards/VERSION.json，
 # 这样别的账号/别的机器只要比一下这个字符串，就知道自己的站是不是旧代码，不用翻日志。
-FEATURE_VER = "2026-12-24.1"
+FEATURE_VER = "2026-12-28.1"
 
 
 # 输出目录可能不存在：本机是历史遗留的现成目录，但 boot.py 拉下来的干净工作区里没有，
 # 不先建会在写 watch/index.html 时 FileNotFoundError（2026-12-12 云端冷启动实测）。
 # 2026-12-19：站点标识与账号代号解耦，新建 review_a/watch_a（域名 -a），旧 c3 保留观察。
-for _d in ("review", "watch", "review_a", "watch_a"):
+for _d in ("review", "watch", "review_a", "watch_a", "review_e", "watch_e"):
     os.makedirs(os.path.join(OUT, _d), exist_ok=True)
 
 def load(path, default=None):
@@ -740,6 +740,22 @@ td.nm{font-weight:500}
 .r2entry{font-size:12px;font-weight:600;color:#c62828;background:#fdecec;border-radius:6px;padding:6px 8px;margin-top:auto}
 .r2foot{font-size:11px;color:#8a94a6;line-height:1.5;margin-top:8px}
 @media(max-width:760px){.d8gates{grid-template-columns:1fr}.d8meta{margin-left:0}.d8row .r{margin-left:0;width:100%}.r2cards{grid-template-columns:1fr}}
+.simkpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.simk{background:#fbfcfe;border:1px solid #e6ebf3;border-radius:9px;padding:9px 10px;display:flex;flex-direction:column;gap:3px}
+.simk .k{font-size:11px;color:#8a94a6}
+.simk b{font-size:18px;color:#1a2233}
+.simk .sub{font-size:11px;color:#7a8699}
+.simk .up{color:#d32f2f}.simk .dn{color:#2e7d32}
+.simgate{font-size:11.5px;color:#5b6779;background:#f4f7fd;border-radius:7px;padding:7px 9px;margin:8px 0}
+.simhd{display:flex;align-items:baseline;gap:8px;margin:8px 0 6px;font-size:13px;color:#1a2233}
+.simhd span{font-size:11px;color:#8a94a6}
+.simtbl{width:100%;border-collapse:collapse;font-size:12px}
+.simtbl th,.simtbl td{padding:6px 8px;border-bottom:1px solid #eef1f6;text-align:left}
+.simtbl th{background:#f7f9fc;color:#7a8699;font-weight:600}
+.simtbl tr.simno{opacity:.62}
+.simfoot{font-size:11px;color:#8a94a6;line-height:1.55;margin-top:8px}
+.simok{color:#2e7d32;font-weight:600}.simno-t{color:#d32f2f}
+@media(max-width:760px){.simkpis{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
@@ -758,6 +774,10 @@ td.nm{font-weight:500}
 <div class="card">
 <h2>R2 最终标的 <span class="tag">0-3 只 · 强势席位优先 · 条件入场</span></h2>
 <div id="r2Body"><div class="tlempty">等待盘前 R2 数据…</div></div>
+</div>
+<div class="card">
+<h2>创板择时反核策略 · 模拟盘 <span class="tag">实时净值 · 11:30 前今日候选 / 之后明日候选</span></h2>
+<div id="simBody"><div class="tlempty">等待策略模拟盘数据…</div></div>
 </div>
 <div class="card">
 <h2>异动提醒 <span class="tag">全池涨跌幅 ≥ 5%</span></h2>
@@ -1562,6 +1582,71 @@ tick();setInterval(tick,10000);
 })();
 </script>
 <script>
+/* 创板择时反核策略（T≤30 · 回场A）模拟盘：实时净值 + 候选标的
+   11:30 前显示「今日候选标的」（09:25 竞价结束更新一次），11:30 后显示「明日候选标的」。
+   双通道加载 sim-data.json：GitCode contents API 优先，同源副本兜底。 */
+(function(){
+  const box=document.getElementById("simBody");
+  if(!box) return;
+  const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const qurl=f=>f+(location.search||"?")+(location.search?"&":"?")+"t="+Date.now();
+  const API="https://api.gitcode.com/api/v5/repos/neko-quant/aistocks/contents/dashboards/sim-data.json";
+  function dec(j){
+    if(!j||!j.content) return null;
+    try{
+      const b=atob(j.content.replace(/\s/g,""));
+      const u=new Uint8Array(b.length);
+      for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i);
+      return JSON.parse(new TextDecoder("utf-8").decode(u));
+    }catch(e){return null;}
+  }
+  function same(){return fetch(qurl("sim-data.json"),{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null);}
+  function num(v,d){return v==null?"—":Number(v).toFixed(d==null?2:d);}
+  function pct(v){return v==null?"—":(v>=0?"+":"")+Number(v).toFixed(2)+"%";}
+  function cls(v){return v==null?"":(v>0?"up":v<0?"dn":"");}
+  function render(d){
+    const nav=d.nav||{},g=d.gate||{},bm=nav.benchmark||{};
+    const now=new Date(),hm=now.getHours()*60+now.getMinutes();
+    const before1130=hm<11*60+30;
+    const label=before1130?"今日候选标的":"明日候选标的";
+    const cands=before1130?(d.today_candidates||[]):(d.next_candidates||[]);
+    const pos=nav.etf_shares?('ETF '+nav.etf_shares+'份'):(nav.anti_count?(nav.anti_count+'只反核'):'空仓');
+    const kpis='<div class="simkpis">'
+      +'<div class="simk"><span class="k">策略净值（模拟）</span><b>'+num(nav.nav,4)+'</b><span class="'+cls(nav.day_pct)+'">'+pct(nav.day_pct)+' 今日</span><span class="sub">累计 '+pct(nav.total_pct)+'</span></div>'
+      +'<div class="simk"><span class="k">总资产 / 现金</span><b>'+num(nav.equity,0)+'</b><span class="sub">现金 '+num(nav.cash,0)+' 元</span></div>'
+      +'<div class="simk"><span class="k">持仓</span><b>'+esc(pos)+'</b><span class="sub">ETF '+num(nav.etf_shares,0)+' 份 · 反核 '+num(nav.anti_count,0)+' 只</span></div>'
+      +'<div class="simk"><span class="k">创业板指 / 159915</span><b class="'+cls(bm.cyb_pct)+'">'+pct(bm.cyb_pct)+'</b><span class="'+cls(bm.etf_pct)+'">ETF '+pct(bm.etf_pct)+'</span></div>'
+      +'</div>';
+    const gate='<div class="simgate">信号日 '+esc(g.date||"—")+' T='+esc(g.T==null?"—":g.T)+'（'+(g.T_ok?"≤30 放行":">30/缺失 禁止")+'） · 指数突破 '+esc(g.idx_trigger==null?"—":g.idx_trigger)+' / ETF '+esc(g.etf_trigger==null?"—":g.etf_trigger)+' · MA30 止损收盘线 '+esc(g.stop_close_line==null?"—":g.stop_close_line)+'</div>';
+    let tbl='';
+    if(!cands.length) tbl='<div class="tlempty">'+label+'：无候选（0 只）· '+esc(d.as_of||"")+'</div>';
+    else tbl='<table class="simtbl"><thead><tr><th>名称</th><th>代码</th><th>前收</th><th>'+(before1130?'竞价开盘':'现价')+'</th><th>竞价合格区间</th><th>段前涨停</th><th>判定</th></tr></thead><tbody>'
+      +cands.map(c=>{
+        const ok=before1130?(c.eligible===true):true;
+        const px=before1130?c.open:c.price;
+        const rng=(c.bid_low!=null&&c.bid_high!=null)?(num(c.bid_low,2)+'–'+num(c.bid_high,2)):'—';
+        return '<tr'+(ok?'':' class="simno"')+'><td><b>'+esc(c.name)+'</b></td><td>'+esc(c.code)+'</td><td>'+num(c.prev_close,2)+'</td>'
+          +'<td class="'+cls(before1130?c.open_pct:null)+'">'+(px==null?'—':num(px,2))+(before1130&&c.open_pct!=null?' ('+pct(c.open_pct)+')':'')+'</td>'
+          +'<td>'+rng+'</td><td>'+(c.zt_before==null?'—':c.zt_before)+'</td>'
+          +'<td>'+(before1130?(ok?'<span class="simok">可入场</span>':'<span class="simno-t">'+esc(c.note||"未通过")+'</span>'):'<span class="simok">形态候选</span>')+'</td></tr>';
+      }).join('')+'</tbody></table>';
+    const hdr='<div class="simhd"><b>'+label+'</b><span>'+(before1130?'09:25 竞价结束更新一次':(hm>=15*60?'收盘定稿':'盘中预筛，15:00 收盘定稿'))+' · '+cands.length+' 只'+(d.limit_down_total!=null?' · 主板跌停 '+d.limit_down_total+' 只':'')+'</span></div>';
+    box.innerHTML=kpis+gate+hdr+tbl
+      +'<div class="simfoot">'+esc(d.as_of||"")+' · '+esc(d.update_rule||"")+'<br>'+esc(d.disclaimer||"模拟盘 ≠ 实盘，不构成投资建议。")+'</div>';
+  }
+  function load(){
+    const r=fetch(API+"?t="+Date.now(),{cache:"no-store"}).then(x=>x.ok?x.json():null).then(dec).catch(()=>null);
+    const l=same();
+    Promise.all([Promise.race([r,new Promise(z=>setTimeout(()=>z(null),8000))]),l])
+      .then(([a,b])=>{
+        const j=(a&&a.day&&b&&b.day)?(String(b.as_of||"")>String(a.as_of||"")?b:a):((a&&a.day)?a:b);
+        if(j&&j.nav) render(j);
+      }).catch(()=>{same().then(j=>{if(j&&j.nav)render(j);});});
+  }
+  load();setInterval(load,60000);
+})();
+</script>
+<script>
 /* 盯盘池外置加载器（双通道）：① GitCode contents API（可跨账号更新，不需重发）
    ② 同源 watch-data.json（随目录发布，匿名读被限流时兜底）
    池子确实变新才写 sessionStorage 并 reload 一次，带标记防循环。 */
@@ -1630,6 +1715,7 @@ _OG_STATIONS_W = {
     "watch_c": "https://a-share-watch-dashboard-c3.app.workbuddy.host/og.png?sharecode=ANIXR76OJN",
     "watch_d": "https://a-share-watch-dashboard-d.app.workbuddy.host/og.png?sharecode=KR2YZQLLTQ",
     "watch_a": "https://a-share-watch-dashboard-a.app.workbuddy.host/og.png?sharecode=TTI4IMUK42",
+    "watch_e": "https://a-share-watch-dashboard-e.app.workbuddy.host/og.png?sharecode=MZ5WHWO6LN",
 }
 _tl_src = os.path.join(WD, "data", "timeline.json")
 _tl_out = os.path.join(OUT, "timeline.json")
@@ -1655,7 +1741,18 @@ else:
         json.dump({"schema": 1, "day": "", "as_of": "", "n": 0, "targets": [],
                    "mode_note": "待 09:25 盘前竞价生成", "exit_rule": "",
                    "caliber": "R2 为本机复刻的条件观察标的，不构成投资建议。"}, f)
-for _d in ("watch", "watch_b", "watch_c", "watch_d", "watch_a"):
+_sim_src = os.path.join(OUT, "sim-data.json")
+_sim_alt = os.path.join(r"D:\ashare-watchdog", "dashboards", "sim-data.json")
+_sim_out = os.path.join(OUT, "sim-data.json")
+if not os.path.exists(_sim_src) and os.path.exists(_sim_alt):
+    shutil.copy2(_sim_alt, _sim_src)
+if not os.path.exists(_sim_out):
+    with open(_sim_out, "w", encoding="utf-8") as f:
+        json.dump({"schema": 1, "day": "", "as_of": "", "nav": {}, "gate": {},
+                   "today_candidates": [], "next_candidates": [],
+                   "update_rule": "09:25 竞价结束更新一次；11:30 前显示今日候选，11:30 后显示明日候选",
+                   "disclaimer": "模拟盘 ≠ 实盘，不构成投资建议。"}, f)
+for _d in ("watch", "watch_b", "watch_c", "watch_d", "watch_a", "watch_e"):
     _dst_dir = os.path.join(OUT, _d)
     if not os.path.isdir(_dst_dir):
         continue
@@ -1666,6 +1763,7 @@ for _d in ("watch", "watch_b", "watch_c", "watch_d", "watch_a"):
     shutil.copy2(_tl_out, os.path.join(_dst_dir, "timeline.json"))
     shutil.copy2(_d8_out, os.path.join(_dst_dir, "desk-data.json"))
     shutil.copy2(_r2_out, os.path.join(_dst_dir, "r2-data.json"))
+    shutil.copy2(_sim_out, os.path.join(_dst_dir, "sim-data.json"))
     print("WROTE:", os.path.join(_dst_dir, "index.html"))
 write_pwa("watch", "A股盯盘", "盯盘")
 
@@ -1691,12 +1789,14 @@ _OG_STATIONS = {
     "review_c": "https://signal-review-dashboard-c3.app.workbuddy.host/og.png?sharecode=ABWJEYKUFO",
     "review_d": "https://signal-review-dashboard-d.app.workbuddy.host/og.png?sharecode=IMV47MLAXV",
     "review_a": "https://signal-review-dashboard-a.app.workbuddy.host/og.png?sharecode=O237YM2WGU",
+    "review_e": "https://signal-review-dashboard-e.app.workbuddy.host/og.png?sharecode=RO3LT25XV4",
 }
-for _d in ("review", "review_b", "review_c", "review_d", "review_a"):
+for _d in ("review", "review_b", "review_c", "review_d", "review_a", "review_e"):
     _dst_dir = os.path.join(OUT, _d)
     if not os.path.isdir(_dst_dir):
         continue
     shutil.copy2(_data_path, os.path.join(_dst_dir, "review-data.json"))
+    shutil.copy2(_sim_out, os.path.join(_dst_dir, "sim-data.json"))
     _h = rv_html if _d == "review" else rv_html.replace(_OG_SRC, _OG_STATIONS[_d])
     with open(os.path.join(_dst_dir, "index.html"), "w", encoding="utf-8") as f:
         f.write(_h)
@@ -1723,7 +1823,7 @@ _v = {
     "howto": "站点=最新 <-> 该目录 index.html 的 <meta name=feature-ver> 等于本文件 feature_ver。"
              "不等就重跑 build.py 并重发该目录（发布工具按目录找 App，不要新建）。",
 }
-for _d in ("review", "review_b", "review_c", "review_d", "review_a", "watch", "watch_b", "watch_c", "watch_d", "watch_a"):
+for _d in ("review", "review_b", "review_c", "review_d", "review_a", "review_e", "watch", "watch_b", "watch_c", "watch_d", "watch_a", "watch_e"):
     _p = os.path.join(OUT, _d, "index.html")
     if os.path.exists(_p):
         _v["stations"][_d] = _hasher.sha1(open(_p, "rb").read()).hexdigest()[:10]
