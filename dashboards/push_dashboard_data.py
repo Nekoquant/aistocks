@@ -121,6 +121,12 @@ def main():
         ok = _push_file(r2local, "dashboards/r2-data.json") and ok
     else:
         print("r2-data.json 缺失，跳过（先跑 r2.py 与 build.py）")
+    # 创板择时反核策略模拟盘：实时净值 + 今日/明日候选标的（09:25 竞价后更新一次）
+    simlocal = os.path.join(os.path.dirname(LOCAL), "sim-data.json")
+    if os.path.exists(simlocal):
+        ok = _push_file(simlocal, "dashboards/sim-data.json") and ok
+    else:
+        print("sim-data.json 缺失，跳过（先跑 sim_dashboard.py 与 build.py）")
     # 版本清单一起推：别的账号/别的机器打开仓库就能比对自己是不是旧代码
     vlocal = os.path.join(os.path.dirname(LOCAL), "VERSION.json")
     if os.path.exists(vlocal):
