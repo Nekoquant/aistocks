@@ -42,7 +42,7 @@ except Exception as _e:
 # 功能版本号：改功能就手动 +1（日期.n），别自动加。
 # 它会被写进每份 index.html 的 <meta name=feature-ver>，并汇总到 dashboards/VERSION.json，
 # 这样别的账号/别的机器只要比一下这个字符串，就知道自己的站是不是旧代码，不用翻日志。
-FEATURE_VER = "2026-12-28.1"
+FEATURE_VER = "2026-12-29.1"
 
 
 # 输出目录可能不存在：本机是历史遗留的现成目录，但 boot.py 拉下来的干净工作区里没有，
@@ -641,6 +641,36 @@ td.nm{font-weight:500}
 .al .up{background:#e5484d}.al .dn{background:#2f9e64}
 .note{font-size:11px;color:#9aa4b4;margin-top:10px;line-height:1.6}
 .ver{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:8px;background:#eef2fb;color:#7c8aa5;font-size:10px}
+.hint{font-size:11px;color:#3b6cf0;margin-top:6px}
+/* 顶部 banner 导航（同复盘看板） */
+.tabs{position:sticky;top:0;z-index:40;background:rgba(244,246,250,.95);backdrop-filter:saturate(1.4) blur(10px);margin:-12px -12px 12px;padding:8px 12px;border-bottom:1px solid #e6e9f0}
+.tabs-in{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;max-width:1200px;margin:0 auto}
+.tabs-in::-webkit-scrollbar{display:none}
+.tab-btn{appearance:none;border:1px solid transparent;background:transparent;color:#5b6779;padding:6px 14px;border-radius:999px;font-size:13px;cursor:pointer;white-space:nowrap;flex:0 0 auto}
+.tab-btn:hover{background:#fff;border-color:#e6e9f0}
+.tab-btn[aria-selected="true"]{background:#1a2233;color:#fff;border-color:#1a2233;font-weight:600}
+.tabpanel{display:none}
+.tabpanel.on{display:block}
+.idx .it{cursor:pointer;transition:background .15s}
+.idx .it:hover{background:#eef4ff}
+.al.clk{cursor:pointer}
+.al.clk:hover{background:#eef4ff}
+.r2c.clk{cursor:pointer}
+.r2c.clk:hover{border-color:#b9cdf5;box-shadow:0 2px 8px rgba(59,108,240,.08)}
+.d8row.clk{cursor:pointer}
+.d8row.clk:hover{background:#eef4ff}
+.simtbl tbody tr{cursor:pointer}
+.simtbl tbody tr:hover td{background:#f0f4ff}
+@media(max-width:700px){.tabs{margin:-8px -8px 10px;padding:6px 8px}.tabs-in{gap:4px;flex-wrap:wrap}.tab-btn{padding:5px 8px;font-size:12px}}
+.simpos{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:8px}
+.simpos .simtbl{min-width:640px}
+.simpos .simtbl td,.simpos .simtbl th{text-align:right;white-space:nowrap}
+.simpos .simtbl th:nth-child(1),.simpos .simtbl td:nth-child(1),.simpos .simtbl td.nmc{text-align:left}
+.simpos .nmc{font-weight:600;color:#1a2233}
+.simpos .cd{font-size:11px;color:#8a94a6;margin-left:4px;font-weight:400}
+.simpos .up{color:#d32f2f}.simpos .dn{color:#2e7d32}
+.simlive{font-size:10px;padding:1px 6px;border-radius:8px;background:#e8f6ee;color:#23804f;font-weight:600;vertical-align:1px;margin-left:4px}
+.simnote{font-size:11px;color:#8a94a6;margin-top:6px;line-height:1.6}
 #stockList tr{cursor:pointer}
 #stockList tr:hover td{background:#f0f4ff}
 .hint{font-size:11px;color:#3b6cf0;margin-top:6px}
@@ -762,7 +792,18 @@ td.nm{font-weight:500}
 <div class="hd">
 <h1>A股盯盘 <span class="tag">实时行情 · 每 10 秒自动刷新</span></h1>
 <div class="sub"><span id="clock"></span> · <span id="status">连接中…</span></div>
+<div class="hint">点击任意指数 / 个股（卡片、表格行、异动条目）可查看分时 · 日K · 周K走势 ↗</div>
 </div>
+<nav class="tabs" aria-label="模块切换">
+<div class="tabs-in" id="tabs">
+<button class="tab-btn" data-tab="overview" aria-selected="true">大盘·闸门</button>
+<button class="tab-btn" data-tab="r2" aria-selected="false">R2 标的</button>
+<button class="tab-btn" data-tab="sim" aria-selected="false">量化策略</button>
+<button class="tab-btn" data-tab="pool" aria-selected="false">异动·自选</button>
+<button class="tab-btn" data-tab="timeline" aria-selected="false">时轴回放</button>
+</div>
+</nav>
+<div class="tabpanel on" id="tab-overview">
 <div class="card">
 <h2>大盘指数</h2>
 <div class="idx" id="idxBox"></div>
@@ -771,14 +812,20 @@ td.nm{font-weight:500}
 <h2>今日能不能做 <span class="tag">三道闸门</span></h2>
 <div id="d8Body"><div class="tlempty">等待数据…</div></div>
 </div>
+</div>
+<div class="tabpanel" id="tab-r2">
 <div class="card">
 <h2>R2 最终标的 <span class="tag">0-3 只 · 强势席位优先 · 条件入场</span></h2>
 <div id="r2Body"><div class="tlempty">等待盘前 R2 数据…</div></div>
 </div>
-<div class="card">
-<h2>创板择时反核策略 · 模拟盘 <span class="tag">实时净值 · 11:30 前今日候选 / 之后明日候选</span></h2>
-<div id="simBody"><div class="tlempty">等待策略模拟盘数据…</div></div>
 </div>
+<div class="tabpanel" id="tab-sim">
+<div class="card">
+<h2>量化策略表现 <span class="tag">实时净值与持仓 · 11:30 前今日候选 / 之后明日候选</span></h2>
+<div id="simBody"><div class="tlempty">等待量化策略表现数据…</div></div>
+</div>
+</div>
+<div class="tabpanel" id="tab-pool">
 <div class="card">
 <h2>异动提醒 <span class="tag">全池涨跌幅 ≥ 5%</span></h2>
 <div class="alerts" id="alerts"><div class="sub">扫描中…</div></div>
@@ -796,9 +843,12 @@ td.nm{font-weight:500}
 <div class="hint">点击任意一行可查看分时 / 日K走势 ↗</div>
 <div class="note">数据来源：腾讯行情（公开接口），浏览器直连。涨红跌绿为 A 股惯例。非交易时段显示最近收盘数据。本看板仅供观察参考，不构成投资建议。<span class="ver">v__BUILDVER__</span></div>
 </div>
+</div>
+<div class="tabpanel" id="tab-timeline">
 <div class="card tlcard">
 <h2>盘中时轴回放 <span class="tag">逐分钟快照 · 5 分钟开关演算</span></h2>
 <div id="tlBody"><div class="tlempty">等待盘中分钟级快照积累…</div></div>
+</div>
 </div>
 <div class="mask" id="mask">
 <div class="modal">
@@ -833,6 +883,28 @@ let curG="focus";
 const ROW={};
 const $=id=>document.getElementById(id);
 function qstr(codes){return codes.join(",");}
+/* 代码归一：6位数字 → sh/sz/bj 前缀（与腾讯行情/走势弹窗一致） */
+function normCode(c){
+  c=String(c==null?"":c).trim().toLowerCase();
+  if(/^(sh|sz|bj)\d{6}$/.test(c)) return c;
+  c=c.replace(/^(\d{6})\..*$/,"$1");
+  if(/^\d{6}$/.test(c)) return (c[0]==="6"?"sh":(c[0]==="0"||c[0]==="3"||c[0]==="1"?"sz":"bj"))+c;
+  return c;
+}
+/* banner 切换（大盘·闸门 / R2 / 量化策略 / 异动·自选 / 时轴） */
+(function(){
+  const btns=document.querySelectorAll("#tabs .tab-btn");
+  function go(tab){
+    btns.forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===tab?"true":"false"));
+    document.querySelectorAll(".tabpanel").forEach(p=>p.classList.toggle("on",p.id==="tab-"+tab));
+  }
+  btns.forEach(b=>b.addEventListener("click",()=>{
+    try{history.replaceState(null,"","#tab-"+b.dataset.tab);}catch(e){}
+    go(b.dataset.tab);
+  }));
+  const m=(location.hash||"").match(/^#tab-(overview|r2|sim|pool|timeline)$/);
+  if(m) go(m[1]);
+})();
 function num(v){return parseFloat(v)||0;}
 function fetchQuotes(codes){
   if(!codes.length) return Promise.resolve([]);
@@ -861,8 +933,10 @@ async function renderIdx(){
   codes.forEach((c,i)=>{
     const d=parseQuote(raws[i],c);
     if(!d)return;
-    const div=document.createElement("div");div.className="it";
+    const div=document.createElement("div");div.className="it clk";
+    ROW[c]={code:c,name:names[i],price:d.price,pct:d.pct};
     div.innerHTML='<div class="nm">'+names[i]+'</div><div class="pv '+cls(d.pct)+'">'+d.price.toFixed(2)+'</div><div class="pc '+cls(d.pct)+'">'+fmtPct(d.pct)+'</div>';
+    div.onclick=()=>openChart(c,{name:names[i],price:d.price,pct:d.pct});
     box.appendChild(div);
   });
 }
@@ -906,10 +980,11 @@ async function renderList(){
   else{
     al.innerHTML="";
     movers.slice(0,10).forEach(d=>{
-      const div=document.createElement("div");div.className="al";
+      const div=document.createElement("div");div.className="al clk";
       div.innerHTML='<span class="badge '+(d.pct>0?"up":"dn")+'">'+(d.pct>0?"涨":"跌")+'</span>'+
         '<span>'+d.name+'</span><span class="'+cls(d.pct)+'" style="margin-left:auto;font-weight:600">'+fmtPct(d.pct)+'</span>'+
         '<span class="sub">'+d.price.toFixed(2)+'</span>';
+      div.onclick=()=>openChart(d.code,{name:d.name,price:d.price,pct:d.pct});
       al.appendChild(div);
     });
   }
@@ -965,7 +1040,7 @@ function macd(closes,fast,slow,sig){
   return {dif:dif.map(v=>+v.toFixed(3)),dea:d.map(v=>+v.toFixed(3)),hist};
 }
 const P={ma:[5,10,20,60,250],mk:[12,26,9]};
-function openChart(code){
+function openChart(code,meta){
   // 手机点过别处的 tooltip 后可能一直浮着；打开弹窗前统一收起，避免盖住走势图
   if(typeof echarts!=="undefined"){
     document.querySelectorAll("[_echarts_instance_]").forEach(el=>{
@@ -973,8 +1048,9 @@ function openChart(code){
       if(old) old.dispatchAction({type:"hideTip"});
     });
   }
+  code=normCode(code);
   curCode=code;
-  const d=ROW[code]||{};
+  const d=ROW[code]||meta||{};
   pushHist();
   $("mTitle").textContent=(d.name||code.replace(/^(sh|sz|bj)/,""))+"  "+code.replace(/^(sh|sz|bj)/,"");
   $("mSub").textContent="现价 "+(d.price!=null?d.price.toFixed(2):"-")+"  "+fmtPct(d.pct||0);
@@ -1165,10 +1241,13 @@ async function drawChart(){
       return;
     }
     const rows=drows.map(x=>x.split(" "));
+    // 指数分时的量/额是累计值，且无「均价」口径：量取差分、均价留空，否则会把价格轴撑坏
+    const isIdx=/^(sh000|sz399|sh880|sz980)/.test(curCode);
     const times=rows.map(r=>r[0]);
     const prices=rows.map(r=>parseFloat(r[1]));
-    const vols=rows.map(r=>parseInt(r[2])||0);
-    const avgs=rows.map(r=>{const amt=parseFloat(r[3])||0,v=parseInt(r[2])||0;return v?+(amt/v/100).toFixed(2):null;});
+    let pv=0;
+    const vols=rows.map(r=>{const v=parseInt(r[2])||0;if(!isIdx)return v;const d=Math.max(0,v-pv);pv=v;return d;});
+    const avgs=isIdx?rows.map(()=>null):rows.map(r=>{const amt=parseFloat(r[3])||0,v=parseInt(r[2])||0;return v?+(amt/v/100).toFixed(2):null;});
     // 昨收取腾讯行情字段 qt[4]（数组：3=现价 4=昨收 5=今开）。
     // 原来用「第一分钟价格」当昨收，等于开盘价当基准，涨跌幅与红绿方向全错。
     const qtArr=((j.data[curCode].qt||{})[curCode])||[];
@@ -1495,11 +1574,14 @@ tick();setInterval(tick,10000);
       dirs.map(x=>'<div class="d8row"><span class="k">'+esc(x.theme)+'</span><span class="r">'+esc(x.reason||'')+'</span></div>').join('')+
       '</div></div>':'';
     const tgtHtml=tgts.length?'<div class="d8sec"><h3>候选池</h3><div class="d8list">'+
-      tgts.map(x=>'<div class="d8row"><span class="k">'+esc(x.name)+'</span><span>'+esc(x.code)+'</span>'+
+      tgts.map(x=>'<div class="d8row clk" data-code="'+esc(x.code)+'" data-name="'+esc(x.name)+'"><span class="k">'+esc(x.name)+'</span><span>'+esc(x.code)+'</span>'+
         '<span class="'+cls(x.pct)+'">'+pct(x.pct)+'</span><span class="r">'+esc(x.reason||'')+'</span></div>').join('')+
       '</div></div>':'';
     box.innerHTML=head+'<div class="d8gates">'+
       gate('市场方向',md.ok,s1)+gate('参与度',bp.ok,s2)+gate('抛压',pr.ok,s3)+'</div>'+dirHtml+tgtHtml;
+    box.querySelectorAll(".d8row.clk").forEach(el=>{
+      el.onclick=()=>openChart(el.dataset.code,{name:el.dataset.name||""});
+    });
   }
   function load(){
     const remote=fetch(API+"?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(dec).catch(()=>null);
@@ -1554,7 +1636,7 @@ tick();setInterval(tick,10000);
         +'<div class="r2line"><b>ATR14</b> '+n(t.atr14_pct)+'% · 5日振幅中位 '+n(t.amp5_med_pct)+'% · 成交额 '+n(t.ref_amt_yi)+'亿 / 20日基准 '+n(t.amt20_avg_yi)+'亿</div>'
         +'<div class="r2line"><b>换手</b> '+n(t.turn_pct)+'%（板块分位 '+n(t.turn_pctile,0)+'%）· 相对板块 '+pct(t.rel_sector_pct)+' · '+(t.above_vwap?'站上VWAP':'未站上VWAP')+'</div>'
         +'<div class="r2line"><b>09:25参考</b> <span class="'+cls(t.ref_pct)+'">'+n(t.ref_price)+'元 ('+pct(t.ref_pct)+')</span> · 成交额 '+n(t.ref_amt_yi)+'亿 / 门槛100万</div>';
-      return '<div class="r2c'+(i===0?' lead':'')+'">'
+      return '<div class="r2c clk'+(i===0?' lead':'')+'" data-code="'+esc(t.code)+'" data-name="'+esc(t.name)+'">'
         +'<div class="r2h"><span class="nm">'+esc(t.name)+'</span><span class="cd">'+esc(t.code)+'</span>'
         +'<span class="r2f">F '+(f.sum||0)+'/5</span><span class="r2seat">'+esc(t.seat||"")+'</span></div>'
         +info
@@ -1567,6 +1649,9 @@ tick();setInterval(tick,10000);
       +(off?' · <span class="up">RISK OFF：禁新买、可卖持仓优先退出</span>':'')
       +'<br>退出：'+esc(d.exit_rule||"")
       +'<br>口径：'+esc(d.caliber||"")+'</div>';
+    box.querySelectorAll(".r2c.clk").forEach(el=>{
+      el.onclick=()=>openChart(el.dataset.code,{name:el.dataset.name||""});
+    });
   }
   function load(){
     const remote=fetch(API+"?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(dec).catch(()=>null);
@@ -1582,9 +1667,9 @@ tick();setInterval(tick,10000);
 })();
 </script>
 <script>
-/* 创板择时反核策略（T≤30 · 回场A）模拟盘：实时净值 + 候选标的
+/* 创板择时反核策略（T≤30 · 回场A）模拟盘：实时净值 + 实时持仓 + 候选标的
    11:30 前显示「今日候选标的」（09:25 竞价结束更新一次），11:30 后显示「明日候选标的」。
-   双通道加载 sim-data.json：GitCode contents API 优先，同源副本兜底。 */
+   净值/持仓价格每 10 秒用腾讯行情重算；双通道加载 sim-data.json：GitCode contents API 优先，同源副本兜底。 */
 (function(){
   const box=document.getElementById("simBody");
   if(!box) return;
@@ -1604,20 +1689,77 @@ tick();setInterval(tick,10000);
   function num(v,d){return v==null?"—":Number(v).toFixed(d==null?2:d);}
   function pct(v){return v==null?"—":(v>=0?"+":"")+Number(v).toFixed(2)+"%";}
   function cls(v){return v==null?"":(v>0?"up":v<0?"dn":"");}
+  function sign(v,d){v=Number(v)||0;return (v>=0?"+":"")+v.toFixed(d==null?0:d);}
+  let D=null;
+  function calcLive(nav,pxMap){
+    const base=Number(nav.base_equity||1000000)||1000000;
+    const pos=nav.positions||[];
+    let pval=0;
+    pos.forEach(p=>{
+      const k=String(p.code);
+      const live=pxMap[k];
+      p._px=(live&&live.price)?live.price:Number(p.price||p.buy_px||0);
+      p._pct=(live&&live.pct!=null)?live.pct:p.pct;
+      p._mv=Number(p.shares||0)*p._px;
+      pval+=p._mv;
+    });
+    let etfVal=Number(nav.etf_value||0);
+    if(nav.etf_shares){
+      const eq=pxMap["159915"];
+      if(eq&&eq.price) etfVal=Number(nav.etf_shares)*eq.price;
+    }
+    const equity=Number(nav.cash||0)+etfVal+pval;
+    const prevNav=Number(nav.prev_nav||1)||1;
+    const navNow=base?equity/base:0;
+    return {equity,etfVal,navNow,dayPct:prevNav?(navNow/prevNav-1)*100:0,totalPct:(navNow-1)*100,pval};
+  }
+  function kpiHtml(nav,L){
+    const pos=nav.positions||[];
+    const posTxt=nav.etf_shares?('ETF '+nav.etf_shares+'份'):(pos.length?(pos.length+'只反核'):'空仓');
+    const bm=nav.benchmark||{};
+    return '<div class="simkpis">'
+      +'<div class="simk"><span class="k">策略净值（模拟）<span class="simlive">LIVE</span></span><b id="simNav">'+num(L?L.navNow:nav.nav,4)+'</b><span class="'+cls(L?L.dayPct:nav.day_pct)+'" id="simDay">'+pct(L?L.dayPct:nav.day_pct)+' 今日</span><span class="sub" id="simTotal">累计 '+pct(L?L.totalPct:nav.total_pct)+'</span></div>'
+      +'<div class="simk"><span class="k">总资产 / 现金</span><b id="simEquity">'+num(L?L.equity:nav.equity,0)+'</b><span class="sub">现金 '+num(nav.cash,0)+' 元</span></div>'
+      +'<div class="simk"><span class="k">持仓</span><b>'+esc(posTxt)+'</b><span class="sub">ETF '+num(nav.etf_shares,0)+' 份 · 反核 '+num(pos.length,0)+' 只</span></div>'
+      +'<div class="simk"><span class="k">创业板指 / 159915</span><b class="'+cls(bm.cyb_pct)+'">'+pct(bm.cyb_pct)+'</b><span class="'+cls(bm.etf_pct)+'">ETF '+pct(bm.etf_pct)+'</span></div>'
+      +'</div>';
+  }
+  function posHtml(nav){
+    const pos=nav.positions||[];
+    if(!pos.length) return '<div class="simhd"><b>实时持仓</b><span>当前空仓</span></div><div class="tlempty">策略当前无持仓</div>';
+    let totCost=0,totMv=0,totPnl=0;
+    const rows=pos.map(p=>{
+      const sh=Number(p.shares||0), px=Number(p._px||p.price||p.buy_px||0);
+      const cost=Number(p.cost||(sh*Number(p.buy_px||0)));
+      const mv=px*sh, pnl=mv-cost, pp=cost?(pnl/cost*100):0;
+      totCost+=cost; totMv+=mv; totPnl+=pnl;
+      return '<tr data-code="'+esc(p.code)+'"><td class="nmc">'+esc(p.name||p.code)+'<span class="cd">'+esc(p.code)+'</span></td>'
+        +'<td>'+num(sh,0)+'</td><td>'+num(p.buy_px,2)+'</td><td>'+num(px,2)+'</td>'
+        +'<td class="'+cls(p._pct)+'">'+pct(p._pct)+'</td><td>'+num(mv,0)+'</td>'
+        +'<td class="'+cls(pnl)+'">'+sign(pnl,0)+'</td>'
+        +'<td class="'+cls(pnl)+'">'+sign(pp,2)+'%</td></tr>';
+    }).join('');
+    const hd='<div class="simhd"><b>实时持仓</b><span>'+pos.length+' 只 · 市值 '+num(totMv,0)+' 元 · 浮动盈亏 <b class="'+cls(totPnl)+'">'+sign(totPnl,0)+' 元（'+sign(totCost?totPnl/totCost*100:0,2)+'%）</b></span></div>';
+    return hd+'<div class="simpos"><table class="simtbl"><thead><tr><th>名称</th><th>股数</th><th>买入价</th><th>现价</th><th>今日涨跌</th><th>市值</th><th>浮盈</th><th>收益率</th></tr></thead><tbody id="simPosBody">'+rows+'</tbody></table></div>'
+      +'<div class="simnote">持仓价格每 10 秒随行情刷新；点击任意一行可查看分时 / 日K / 周K走势。模拟盘按理想化成交，不含滑点。</div>';
+  }
+  function bindPosClicks(){
+    box.querySelectorAll(".simpos tbody tr").forEach(tr=>{
+      tr.onclick=()=>{
+        const p=((D&&D.nav&&D.nav.positions)||[]).find(x=>String(x.code)===String(tr.dataset.code))||{};
+        openChart(tr.dataset.code,{name:p.name||tr.dataset.code});
+      };
+    });
+  }
   function render(d){
-    const nav=d.nav||{},g=d.gate||{},bm=nav.benchmark||{};
+    D=d;
+    const nav=d.nav||{},g=d.gate||{};
     const now=new Date(),hm=now.getHours()*60+now.getMinutes();
     const before1130=hm<11*60+30;
     const label=before1130?"今日候选标的":"明日候选标的";
     const cands=before1130?(d.today_candidates||[]):(d.next_candidates||[]);
-    const pos=nav.etf_shares?('ETF '+nav.etf_shares+'份'):(nav.anti_count?(nav.anti_count+'只反核'):'空仓');
-    const kpis='<div class="simkpis">'
-      +'<div class="simk"><span class="k">策略净值（模拟）</span><b>'+num(nav.nav,4)+'</b><span class="'+cls(nav.day_pct)+'">'+pct(nav.day_pct)+' 今日</span><span class="sub">累计 '+pct(nav.total_pct)+'</span></div>'
-      +'<div class="simk"><span class="k">总资产 / 现金</span><b>'+num(nav.equity,0)+'</b><span class="sub">现金 '+num(nav.cash,0)+' 元</span></div>'
-      +'<div class="simk"><span class="k">持仓</span><b>'+esc(pos)+'</b><span class="sub">ETF '+num(nav.etf_shares,0)+' 份 · 反核 '+num(nav.anti_count,0)+' 只</span></div>'
-      +'<div class="simk"><span class="k">创业板指 / 159915</span><b class="'+cls(bm.cyb_pct)+'">'+pct(bm.cyb_pct)+'</b><span class="'+cls(bm.etf_pct)+'">ETF '+pct(bm.etf_pct)+'</span></div>'
-      +'</div>';
-    const gate='<div class="simgate">信号日 '+esc(g.date||"—")+' T='+esc(g.T==null?"—":g.T)+'（'+(g.T_ok?"≤30 放行":">30/缺失 禁止")+'） · 指数突破 '+esc(g.idx_trigger==null?"—":g.idx_trigger)+' / ETF '+esc(g.etf_trigger==null?"—":g.etf_trigger)+' · MA30 止损收盘线 '+esc(g.stop_close_line==null?"—":g.stop_close_line)+'</div>';
+    const L=calcLive(nav,{});
+    const gate='<div class="simgate">信号日 '+esc(g.date||"—")+' T='+esc(g.T==null?"—":g.T)+'（'+(g.T_ok?"≤30 放行":">30/缺失 禁止")+'）'+(g.manual_override?' · <b style="color:#c62828">手动干预放行（仅当日）</b>':'')+' · 指数突破 '+esc(g.idx_trigger==null?"—":g.idx_trigger)+' / ETF '+esc(g.etf_trigger==null?"—":g.etf_trigger)+' · MA30 止损收盘线 '+esc(g.stop_close_line==null?"—":g.stop_close_line)+'</div>';
     let tbl='';
     if(!cands.length) tbl='<div class="tlempty">'+label+'：无候选（0 只）· '+esc(d.as_of||"")+'</div>';
     else tbl='<table class="simtbl"><thead><tr><th>名称</th><th>代码</th><th>前收</th><th>'+(before1130?'竞价开盘':'现价')+'</th><th>竞价合格区间</th><th>段前涨停</th><th>判定</th></tr></thead><tbody>'
@@ -1625,14 +1767,61 @@ tick();setInterval(tick,10000);
         const ok=before1130?(c.eligible===true):true;
         const px=before1130?c.open:c.price;
         const rng=(c.bid_low!=null&&c.bid_high!=null)?(num(c.bid_low,2)+'–'+num(c.bid_high,2)):'—';
-        return '<tr'+(ok?'':' class="simno"')+'><td><b>'+esc(c.name)+'</b></td><td>'+esc(c.code)+'</td><td>'+num(c.prev_close,2)+'</td>'
+        return '<tr class="'+(ok?'':'simno ')+'simcand" data-code="'+esc(c.code)+'" data-name="'+esc(c.name)+'"><td><b>'+esc(c.name)+'</b></td><td>'+esc(c.code)+'</td><td>'+num(c.prev_close,2)+'</td>'
           +'<td class="'+cls(before1130?c.open_pct:null)+'">'+(px==null?'—':num(px,2))+(before1130&&c.open_pct!=null?' ('+pct(c.open_pct)+')':'')+'</td>'
           +'<td>'+rng+'</td><td>'+(c.zt_before==null?'—':c.zt_before)+'</td>'
           +'<td>'+(before1130?(ok?'<span class="simok">可入场</span>':'<span class="simno-t">'+esc(c.note||"未通过")+'</span>'):'<span class="simok">形态候选</span>')+'</td></tr>';
       }).join('')+'</tbody></table>';
     const hdr='<div class="simhd"><b>'+label+'</b><span>'+(before1130?'09:25 竞价结束更新一次':(hm>=15*60?'收盘定稿':'盘中预筛，15:00 收盘定稿'))+' · '+cands.length+' 只'+(d.limit_down_total!=null?' · 主板跌停 '+d.limit_down_total+' 只':'')+'</span></div>';
-    box.innerHTML=kpis+gate+hdr+tbl
+    box.innerHTML=kpiHtml(nav,L)+gate+posHtml(nav)+hdr+tbl
       +'<div class="simfoot">'+esc(d.as_of||"")+' · '+esc(d.update_rule||"")+'<br>'+esc(d.disclaimer||"模拟盘 ≠ 实盘，不构成投资建议。")+'</div>';
+    bindPosClicks();
+    box.querySelectorAll(".simcand").forEach(tr=>{
+      tr.onclick=()=>openChart(tr.dataset.code,{name:tr.dataset.name||""});
+    });
+    liveTick();
+  }
+  async function liveTick(){
+    if(!D||!D.nav) return;
+    const nav=D.nav||{}, pos=nav.positions||[];
+    const codes=pos.map(p=>normCode(p.code));
+    if(nav.etf_shares) codes.push("sz159915");
+    if(!codes.length) return;
+    let raws=[];
+    try{ raws=await fetchQuotes(codes); }catch(e){ return; }
+    const pxMap={};
+    codes.forEach((c,i)=>{
+      const q=parseQuote(raws[i],c);
+      if(q) pxMap[String(c).replace(/^(sh|sz|bj)/,"")]=q;
+    });
+    if(!Object.keys(pxMap).length) return;
+    const L=calcLive(nav,pxMap);
+    const set=(id,v)=>{const e=document.getElementById(id);if(e)e.innerHTML=v;};
+    set("simNav",num(L.navNow,4));
+    const de=document.getElementById("simDay"); if(de){de.className=cls(L.dayPct);de.textContent=pct(L.dayPct)+" 今日";}
+    set("simTotal","累计 "+pct(L.totalPct));
+    set("simEquity",num(L.equity,0));
+    const tb=document.getElementById("simPosBody");
+    if(tb){
+      let totMv=0,totPnl=0,totCost=0;
+      tb.querySelectorAll("tr").forEach(tr=>{
+        const p=pos.find(x=>String(x.code)===String(tr.dataset.code));
+        if(!p) return;
+        const sh=Number(p.shares||0), px=Number(p._px||p.price||0);
+        const cost=Number(p.cost||(sh*Number(p.buy_px||0)));
+        const mv=sh*px, pnl=mv-cost, pp=cost?(pnl/cost*100):0;
+        totMv+=mv; totPnl+=pnl; totCost+=cost;
+        const td=tr.children;
+        if(td[3]) td[3].textContent=num(px,2);
+        if(td[4]){td[4].className=cls(p._pct); td[4].textContent=pct(p._pct);}
+        if(td[5]) td[5].textContent=num(mv,0);
+        if(td[6]){td[6].className=cls(pnl); td[6].textContent=sign(pnl,0);}
+        if(td[7]){td[7].className=cls(pnl); td[7].textContent=sign(pp,2)+"%";}
+      });
+      const posBox=box.querySelector(".simpos");
+      const span=posBox&&posBox.previousElementSibling?posBox.previousElementSibling.querySelector("span"):null;
+      if(span) span.innerHTML=pos.length+' 只 · 市值 '+num(totMv,0)+' 元 · 浮动盈亏 <b class="'+cls(totPnl)+'">'+sign(totPnl,0)+' 元（'+sign(totCost?totPnl/totCost*100:0,2)+'%）</b>';
+    }
   }
   function load(){
     const r=fetch(API+"?t="+Date.now(),{cache:"no-store"}).then(x=>x.ok?x.json():null).then(dec).catch(()=>null);
@@ -1644,6 +1833,7 @@ tick();setInterval(tick,10000);
       }).catch(()=>{same().then(j=>{if(j&&j.nav)render(j);});});
   }
   load();setInterval(load,60000);
+  setInterval(liveTick,10000);
 })();
 </script>
 <script>
