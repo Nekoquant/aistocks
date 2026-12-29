@@ -42,7 +42,7 @@ except Exception as _e:
 # 功能版本号：改功能就手动 +1（日期.n），别自动加。
 # 它会被写进每份 index.html 的 <meta name=feature-ver>，并汇总到 dashboards/VERSION.json，
 # 这样别的账号/别的机器只要比一下这个字符串，就知道自己的站是不是旧代码，不用翻日志。
-FEATURE_VER = "2026-12-29.1"
+FEATURE_VER = "2026-12-29.2"
 
 
 # 输出目录可能不存在：本机是历史遗留的现成目录，但 boot.py 拉下来的干净工作区里没有，
@@ -779,6 +779,7 @@ td.nm{font-weight:500}
 .simgate{font-size:11.5px;color:#5b6779;background:#f4f7fd;border-radius:7px;padding:7px 9px;margin:8px 0}
 .simhd{display:flex;align-items:baseline;gap:8px;margin:8px 0 6px;font-size:13px;color:#1a2233}
 .simhd span{font-size:11px;color:#8a94a6}
+.simhint{font-size:11px;color:#8a94a6;line-height:1.55;margin:-2px 0 6px}
 .simtbl{width:100%;border-collapse:collapse;font-size:12px}
 .simtbl th,.simtbl td{padding:6px 8px;border-bottom:1px solid #eef1f6;text-align:left}
 .simtbl th{background:#f7f9fc;color:#7a8699;font-weight:600}
@@ -1762,7 +1763,7 @@ tick();setInterval(tick,10000);
     const gate='<div class="simgate">信号日 '+esc(g.date||"—")+' T='+esc(g.T==null?"—":g.T)+'（'+(g.T_ok?"≤30 放行":">30/缺失 禁止")+'）'+(g.manual_override?' · <b style="color:#c62828">手动干预放行（仅当日）</b>':'')+' · 指数突破 '+esc(g.idx_trigger==null?"—":g.idx_trigger)+' / ETF '+esc(g.etf_trigger==null?"—":g.etf_trigger)+' · MA30 止损收盘线 '+esc(g.stop_close_line==null?"—":g.stop_close_line)+'</div>';
     let tbl='';
     if(!cands.length) tbl='<div class="tlempty">'+label+'：无候选（0 只）· '+esc(d.as_of||"")+'</div>';
-    else tbl='<table class="simtbl"><thead><tr><th>名称</th><th>代码</th><th>前收</th><th>'+(before1130?'竞价开盘':'现价')+'</th><th>竞价合格区间</th><th>段前涨停</th><th>判定</th></tr></thead><tbody>'
+    else tbl='<table class="simtbl"><thead><tr><th>名称</th><th>代码</th><th>竞价基准</th><th>'+(before1130?'竞价开盘':'现价')+'</th><th>竞价合格区间</th><th>段前涨停</th><th>判定</th></tr></thead><tbody>'
       +cands.map(c=>{
         const ok=before1130?(c.eligible===true):true;
         const px=before1130?c.open:c.price;
@@ -1772,7 +1773,13 @@ tick();setInterval(tick,10000);
           +'<td>'+rng+'</td><td>'+(c.zt_before==null?'—':c.zt_before)+'</td>'
           +'<td>'+(before1130?(ok?'<span class="simok">可入场</span>':'<span class="simno-t">'+esc(c.note||"未通过")+'</span>'):'<span class="simok">形态候选</span>')+'</td></tr>';
       }).join('')+'</tbody></table>';
-    const hdr='<div class="simhd"><b>'+label+'</b><span>'+(before1130?'09:25 竞价结束更新一次':(hm>=15*60?'收盘定稿':'盘中预筛，15:00 收盘定稿'))+' · '+cands.length+' 只'+(d.limit_down_total!=null?' · 主板跌停 '+d.limit_down_total+' 只':'')+'</span></div>';
+    const asof=(String(d.as_of||"").match(/\d{2}:\d{2}/)||[""])[0];
+    let dnHint="";
+    if(!before1130){
+      const dd=(cands[0]&&cands[0].dn_days&&cands[0].dn_days.length===2)?cands[0].dn_days.map(x=>String(x).slice(5)).join(" 与 "):("昨日与今日("+String(d.day||"").slice(5)+")");
+      dnHint='<div class="simhint">筛选口径：'+esc(dd)+' 两连跌停（按收盘价）；盘中为预筛快照，开板即不再符合；「竞价基准」取今日收盘价（预筛时用最新价），15:00 收盘后重算定稿。</div>';
+    }
+    const hdr='<div class="simhd"><b>'+label+'</b><span>'+(before1130?'09:25 竞价结束更新一次':(hm>=15*60?'收盘定稿':'盘中预筛，15:00 收盘定稿'))+' · '+cands.length+' 只'+(d.limit_down_total!=null?' · 主板跌停 '+d.limit_down_total+' 只':'')+(asof?' · 数据截至 '+asof:'')+'</span></div>'+dnHint;
     box.innerHTML=kpiHtml(nav,L)+gate+posHtml(nav)+hdr+tbl
       +'<div class="simfoot">'+esc(d.as_of||"")+' · '+esc(d.update_rule||"")+'<br>'+esc(d.disclaimer||"模拟盘 ≠ 实盘，不构成投资建议。")+'</div>';
     bindPosClicks();
