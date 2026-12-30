@@ -5589,304 +5589,6 @@
      }
     ]
    },
-   "ladder_full": {
-    "4": [
-     {
-      "code": "002101",
-      "name": "广东鸿图",
-      "price": 10.66,
-      "pct": 10.01,
-      "lbc": 4,
-      "fund": 219323274.0,
-      "zbc": 0,
-      "hybk": "汽车零部",
-      "days": 4,
-      "in_watch": false
-     }
-    ],
-    "3": [
-     {
-      "code": "002104",
-      "name": "恒宝股份",
-      "price": 13.43,
-      "pct": 9.99,
-      "lbc": 3,
-      "fund": 156604544.0,
-      "zbc": 2,
-      "hybk": "通信设备",
-      "days": 5,
-      "in_watch": false
-     },
-     {
-      "code": "603221",
-      "name": "爱丽家居",
-      "price": 18.77,
-      "pct": 10.02,
-      "lbc": 3,
-      "fund": 32591571.0,
-      "zbc": 4,
-      "hybk": "家居用品",
-      "days": 5,
-      "in_watch": false
-     }
-    ],
-    "2": [
-     {
-      "code": "000985",
-      "name": "大庆华科",
-      "price": 18.55,
-      "pct": 10.02,
-      "lbc": 2,
-      "fund": 336811459.0,
-      "zbc": 1,
-      "hybk": "炼化及贸",
-      "days": 4,
-      "in_watch": false
-     },
-     {
-      "code": "002212",
-      "name": "天融信",
-      "price": 8.47,
-      "pct": 10.0,
-      "lbc": 2,
-      "fund": 265188077.0,
-      "zbc": 0,
-      "hybk": "软件开发",
-      "days": 8,
-      "in_watch": false
-     },
-     {
-      "code": "600579",
-      "name": "中化装备",
-      "price": 7.29,
-      "pct": 9.95,
-      "lbc": 2,
-      "fund": 80186355.0,
-      "zbc": 0,
-      "hybk": "专用设备",
-      "days": 2,
-      "in_watch": false
-     },
-     {
-      "code": "600293",
-      "name": "三峡新材",
-      "price": 3.33,
-      "pct": 9.9,
-      "lbc": 2,
-      "fund": 47372187.0,
-      "zbc": 0,
-      "hybk": "玻璃玻纤",
-      "days": 2,
-      "in_watch": false
-     }
-    ],
-    "1": [
-     {
-      "code": "600392",
-      "name": "盛和资源",
-      "price": 15.65,
-      "pct": 9.98,
-      "lbc": 1,
-      "fund": 169923286.0,
-      "zbc": 2,
-      "hybk": "小金属",
-      "days": 1,
-      "in_watch": false
-     },
-     {
-      "code": "603232",
-      "name": "格尔软件",
-      "price": 24.62,
-      "pct": 10.01,
-      "lbc": 1,
-      "fund": 106262677.0,
-      "zbc": 0,
-      "hybk": "软件开发",
-      "days": 1,
-      "in_watch": false
-     },
-     {
-      "code": "002235",
-      "name": "安妮股份",
-      "price": 7.26,
-      "pct": 10.0,
-      "lbc": 1,
-      "fund": 82400970.0,
-      "zbc": 1,
-      "hybk": "造纸",
-      "days": 1,
-      "in_watch": false
-     },
-     {
-      "code": "603138",
-      "name": "海量数据",
-      "price": 14.33,
-      "pct": 9.98,
-      "lbc": 1,
-      "fund": 78273297.0,
-      "zbc": 1,
-      "hybk": "软件开发",
-      "days": 1,
-      "in_watch": false
-     },
-     {
-      "code": "002645",
-      "name": "华宏科技",
-      "price": 13.54,
-      "pct": 9.99,
-      "lbc": 1,
-      "fund": 67146227.0,
-      "zbc": 1,
-      "hybk": "环境治理",
-      "days": 1,
-      "in_watch": false
-     },
-     {
-      "code": "603906",
-      "name": "龙蟠科技",
-      "price": 14.91,
-      "pct": 10.04,
-      "lbc": 1,
-      "fund": 66056011.0,
-      "zbc": 1,
-      "hybk": "电池",
-      "days": 1,
-      "in_watch": false
-     },
-     {
-      "code": "002439",
-      "name": "启明星辰",
-      "price": 17.41,
-      "pct": 9.98,
-      "lbc": 1,
-      "fund": 61000774.0,
-      "zbc": 6,
-      "hybk": "软件开发",
-      "days": 1,
-      "in_watch": false
-     },
-     {
-      "code": "600120",
-      "name": "浙江东方",
-      "price": 4.77,
-      "pct": 9.91,
-      "lbc": 1,
-      "fund": 55457388.0,
-      "zbc": 2,
-      "hybk": "多元金融",
-      "days": 1,
-      "in_watch": false
-     },
-     {
-      "code": "002474",
-      "name": "榕基软件",
-      "price": 6.31,
-      "pct": 9.93,
-      "lbc": 1,
-      "fund": 51149358.0,
-      "zbc": 2,
-      "hybk": "IT服务Ⅱ",
-      "days": 1,
-      "in_watch": false
-     },
-     {
-      "code": "002889",
-      "name": "东方嘉盛",
-      "price": 18.33,
-      "pct": 10.02,
-      "lbc": 1,
-      "fund": 46506491.0,
-      "zbc": 2,
-      "hybk": "物流",
-      "days": 3,
-      "in_watch": false
-     },
-     {
-      "code": "600868",
-      "name": "梅雁吉祥",
-      "price": 2.63,
-      "pct": 10.04,
-      "lbc": 1,
-      "fund": 38919526.0,
-      "zbc": 1,
-      "hybk": "电力",
-      "days": 1,
-      "in_watch": false
-     },
-     {
-      "code": "002702",
-      "name": "海欣食品",
-      "price": 5.17,
-      "pct": 10.0,
-      "lbc": 1,
-      "fund": 34107007.0,
-      "zbc": 2,
-      "hybk": "食品加工",
-      "days": 1,
-      "in_watch": false
-     },
-     {
-      "code": "002012",
-      "name": "凯恩股份",
-      "price": 5.7,
-      "pct": 10.04,
-      "lbc": 1,
-      "fund": 29038650.0,
-      "zbc": 0,
-      "hybk": "造纸",
-      "days": 1,
-      "in_watch": false
-     },
-     {
-      "code": "600152",
-      "name": "维科技术",
-      "price": 7.07,
-      "pct": 9.95,
-      "lbc": 1,
-      "fund": 26635518.0,
-      "zbc": 0,
-      "hybk": "电池",
-      "days": 1,
-      "in_watch": false
-     },
-     {
-      "code": "600058",
-      "name": "五矿发展",
-      "price": 8.36,
-      "pct": 10.0,
-      "lbc": 1,
-      "fund": 19479636.0,
-      "zbc": 2,
-      "hybk": "贸易Ⅱ",
-      "days": 1,
-      "in_watch": false
-     },
-     {
-      "code": "300340",
-      "name": "科恒股份",
-      "price": 8.21,
-      "pct": 20.03,
-      "lbc": 1,
-      "fund": 17044781.0,
-      "zbc": 2,
-      "hybk": "电池",
-      "days": 1,
-      "in_watch": false
-     },
-     {
-      "code": "002882",
-      "name": "金龙羽",
-      "price": 21.02,
-      "pct": 9.99,
-      "lbc": 1,
-      "fund": 11161620.0,
-      "zbc": 0,
-      "hybk": "电网设备",
-      "days": 1,
-      "in_watch": false
-     }
-    ]
-   },
    "industry": {
     "软件开发": 4,
     "电池": 3,
@@ -7635,6 +7337,699 @@
    "vol_amt_yi": 11645.6,
    "vol_amt_source": "华尔街见闻",
    "vol_amt_quote": "12月29日，沪深两市全天成交额合计11645.60亿元。其中，沪市成交额为5281.68亿元；深市成交额为6363.92亿元；创业板成交额为2848.54亿元。"
+  },
+  "20261230": {
+   "date": "20261230",
+   "zt_count": 41,
+   "zb_count": 18,
+   "zb_rate": 30.5,
+   "max_lbc": 3,
+   "top_fund": 297249192.0,
+   "top_fund_name": "中新赛克",
+   "top_fund_code": "002912",
+   "ladder_summary": {
+    "3": 1,
+    "2": 7,
+    "1": 33
+   },
+   "ladder_top": {
+    "3": [
+     {
+      "name": "天地源",
+      "code": "600665",
+      "hybk": "房地产开",
+      "fund": 32453510.0,
+      "in_watch": false
+     }
+    ],
+    "2": [
+     {
+      "name": "中新赛克",
+      "code": "002912",
+      "hybk": "计算机设",
+      "fund": 297249192.0,
+      "in_watch": false
+     },
+     {
+      "name": "古汉医药",
+      "code": "000590",
+      "hybk": "中药Ⅱ",
+      "fund": 276130366.0,
+      "in_watch": false
+     },
+     {
+      "name": "惠城环保",
+      "code": "300779",
+      "hybk": "环境治理",
+      "fund": 248985557.0,
+      "in_watch": false
+     },
+     {
+      "name": "启明星辰",
+      "code": "002439",
+      "hybk": "软件开发",
+      "fund": 115799601.0,
+      "in_watch": false
+     },
+     {
+      "name": "吉大正元",
+      "code": "003029",
+      "hybk": "软件开发",
+      "fund": 90438096.0,
+      "in_watch": false
+     }
+    ],
+    "1": [
+     {
+      "name": "龙蟠科技",
+      "code": "603906",
+      "hybk": "电池",
+      "fund": 131913599.0,
+      "in_watch": false
+     },
+     {
+      "name": "电科数字",
+      "code": "600850",
+      "hybk": "IT服务Ⅱ",
+      "fund": 107297907.0,
+      "in_watch": false
+     },
+     {
+      "name": "石大胜华",
+      "code": "603026",
+      "hybk": "电池",
+      "fund": 81315465.0,
+      "in_watch": false
+     },
+     {
+      "name": "盛龙股份",
+      "code": "001257",
+      "hybk": "小金属",
+      "fund": 77263211.0,
+      "in_watch": false
+     },
+     {
+      "name": "时代万恒",
+      "code": "600241",
+      "hybk": "电池",
+      "fund": 74713715.0,
+      "in_watch": false
+     }
+    ]
+   },
+   "ladder_full": {
+    "3": [
+     {
+      "code": "600665",
+      "name": "天地源",
+      "price": 3.07,
+      "pct": 10.04,
+      "lbc": 3,
+      "fund": 32453510.0,
+      "zbc": 0,
+      "hybk": "房地产开",
+      "days": 3,
+      "in_watch": false
+     }
+    ],
+    "2": [
+     {
+      "code": "002912",
+      "name": "中新赛克",
+      "price": 28.44,
+      "pct": 10.02,
+      "lbc": 2,
+      "fund": 297249192.0,
+      "zbc": 0,
+      "hybk": "计算机设",
+      "days": 2,
+      "in_watch": false
+     },
+     {
+      "code": "000590",
+      "name": "古汉医药",
+      "price": 8.07,
+      "pct": 9.95,
+      "lbc": 2,
+      "fund": 276130366.0,
+      "zbc": 0,
+      "hybk": "中药Ⅱ",
+      "days": 2,
+      "in_watch": false
+     },
+     {
+      "code": "300779",
+      "name": "惠城环保",
+      "price": 32.39,
+      "pct": 20.01,
+      "lbc": 2,
+      "fund": 248985557.0,
+      "zbc": 1,
+      "hybk": "环境治理",
+      "days": 2,
+      "in_watch": false
+     },
+     {
+      "code": "002439",
+      "name": "启明星辰",
+      "price": 21.3,
+      "pct": 10.02,
+      "lbc": 2,
+      "fund": 115799601.0,
+      "zbc": 7,
+      "hybk": "软件开发",
+      "days": 8,
+      "in_watch": false
+     },
+     {
+      "code": "003029",
+      "name": "吉大正元",
+      "price": 28.56,
+      "pct": 10.02,
+      "lbc": 2,
+      "fund": 90438096.0,
+      "zbc": 0,
+      "hybk": "软件开发",
+      "days": 2,
+      "in_watch": false
+     },
+     {
+      "code": "000402",
+      "name": "金 融 街",
+      "price": 1.85,
+      "pct": 10.12,
+      "lbc": 2,
+      "fund": 23372851.0,
+      "zbc": 0,
+      "hybk": "房地产开",
+      "days": 2,
+      "in_watch": false
+     },
+     {
+      "code": "605255",
+      "name": "天普股份",
+      "price": 29.81,
+      "pct": 10.0,
+      "lbc": 2,
+      "fund": 2828969.0,
+      "zbc": 1,
+      "hybk": "汽车零部",
+      "days": 2,
+      "in_watch": false
+     }
+    ],
+    "1": [
+     {
+      "code": "603906",
+      "name": "龙蟠科技",
+      "price": 17.05,
+      "pct": 10.0,
+      "lbc": 1,
+      "fund": 131913599.0,
+      "zbc": 0,
+      "hybk": "电池",
+      "days": 4,
+      "in_watch": false
+     },
+     {
+      "code": "600850",
+      "name": "电科数字",
+      "price": 16.95,
+      "pct": 9.99,
+      "lbc": 1,
+      "fund": 107297907.0,
+      "zbc": 0,
+      "hybk": "IT服务Ⅱ",
+      "days": 1,
+      "in_watch": false
+     },
+     {
+      "code": "603026",
+      "name": "石大胜华",
+      "price": 48.35,
+      "pct": 10.01,
+      "lbc": 1,
+      "fund": 81315465.0,
+      "zbc": 0,
+      "hybk": "电池",
+      "days": 3,
+      "in_watch": false
+     },
+     {
+      "code": "001257",
+      "name": "盛龙股份",
+      "price": 18.93,
+      "pct": 9.99,
+      "lbc": 1,
+      "fund": 77263211.0,
+      "zbc": 0,
+      "hybk": "小金属",
+      "days": 1,
+      "in_watch": false
+     },
+     {
+      "code": "600241",
+      "name": "时代万恒",
+      "price": 7.63,
+      "pct": 9.94,
+      "lbc": 1,
+      "fund": 74713715.0,
+      "zbc": 1,
+      "hybk": "电池",
+      "days": 3,
+      "in_watch": false
+     },
+     {
+      "code": "002221",
+      "name": "东华能源",
+      "price": 2.95,
+      "pct": 10.07,
+      "lbc": 1,
+      "fund": 68040275.0,
+      "zbc": 0,
+      "hybk": "炼化及贸",
+      "days": 1,
+      "in_watch": false
+     },
+     {
+      "code": "000688",
+      "name": "国城矿业",
+      "price": 19.7,
+      "pct": 9.99,
+      "lbc": 1,
+      "fund": 66879530.0,
+      "zbc": 1,
+      "hybk": "小金属",
+      "days": 1,
+      "in_watch": false
+     },
+     {
+      "code": "605366",
+      "name": "宏柏新材",
+      "price": 7.99,
+      "pct": 10.06,
+      "lbc": 1,
+      "fund": 66325533.0,
+      "zbc": 0,
+      "hybk": "化学制品",
+      "days": 1,
+      "in_watch": false
+     },
+     {
+      "code": "603876",
+      "name": "鼎胜新材",
+      "price": 12.27,
+      "pct": 10.04,
+      "lbc": 1,
+      "fund": 65325480.0,
+      "zbc": 1,
+      "hybk": "工业金属",
+      "days": 1,
+      "in_watch": false
+     },
+     {
+      "code": "002378",
+      "name": "章源钨业",
+      "price": 16.7,
+      "pct": 10.01,
+      "lbc": 1,
+      "fund": 63804804.0,
+      "zbc": 0,
+      "hybk": "小金属",
+      "days": 1,
+      "in_watch": false
+     },
+     {
+      "code": "600654",
+      "name": "中安科",
+      "price": 3.23,
+      "pct": 9.86,
+      "lbc": 1,
+      "fund": 61550705.0,
+      "zbc": 1,
+      "hybk": "专业服务",
+      "days": 1,
+      "in_watch": false
+     },
+     {
+      "code": "301292",
+      "name": "海科新源",
+      "price": 45.32,
+      "pct": 19.99,
+      "lbc": 1,
+      "fund": 59531309.0,
+      "zbc": 2,
+      "hybk": "电池",
+      "days": 1,
+      "in_watch": false
+     },
+     {
+      "code": "002474",
+      "name": "榕基软件",
+      "price": 7.6,
+      "pct": 9.99,
+      "lbc": 1,
+      "fund": 56756040.0,
+      "zbc": 4,
+      "hybk": "IT服务Ⅱ",
+      "days": 4,
+      "in_watch": false
+     },
+     {
+      "code": "000839",
+      "name": "国安股份",
+      "price": 2.6,
+      "pct": 10.17,
+      "lbc": 1,
+      "fund": 49857340.0,
+      "zbc": 1,
+      "hybk": "通信服务",
+      "days": 1,
+      "in_watch": false
+     },
+     {
+      "code": "002105",
+      "name": "信隆健康",
+      "price": 5.05,
+      "pct": 10.02,
+      "lbc": 1,
+      "fund": 49183465.0,
+      "zbc": 0,
+      "hybk": "摩托车及",
+      "days": 1,
+      "in_watch": false
+     },
+     {
+      "code": "601068",
+      "name": "中铝国际",
+      "price": 3.93,
+      "pct": 10.08,
+      "lbc": 1,
+      "fund": 42295516.0,
+      "zbc": 0,
+      "hybk": "专业工程",
+      "days": 1,
+      "in_watch": false
+     },
+     {
+      "code": "603458",
+      "name": "勘设股份",
+      "price": 7.04,
+      "pct": 10.0,
+      "lbc": 1,
+      "fund": 40145684.0,
+      "zbc": 0,
+      "hybk": "工程咨询",
+      "days": 1,
+      "in_watch": false
+     },
+     {
+      "code": "605318",
+      "name": "法狮龙",
+      "price": 94.2,
+      "pct": 10.0,
+      "lbc": 1,
+      "fund": 39639360.0,
+      "zbc": 0,
+      "hybk": "装修建材",
+      "days": 1,
+      "in_watch": false
+     },
+     {
+      "code": "603103",
+      "name": "横店影视",
+      "price": 19.5,
+      "pct": 9.98,
+      "lbc": 1,
+      "fund": 38551500.0,
+      "zbc": 1,
+      "hybk": "影视院线",
+      "days": 1,
+      "in_watch": false
+     },
+     {
+      "code": "002116",
+      "name": "中国海诚",
+      "price": 6.68,
+      "pct": 10.05,
+      "lbc": 1,
+      "fund": 35830631.0,
+      "zbc": 0,
+      "hybk": "专业工程",
+      "days": 1,
+      "in_watch": false
+     },
+     {
+      "code": "002972",
+      "name": "科安达",
+      "price": 10.95,
+      "pct": 10.05,
+      "lbc": 1,
+      "fund": 30974265.0,
+      "zbc": 0,
+      "hybk": "轨交设备",
+      "days": 1,
+      "in_watch": false
+     },
+     {
+      "code": "601106",
+      "name": "中国一重",
+      "price": 2.87,
+      "pct": 9.96,
+      "lbc": 1,
+      "fund": 28683641.0,
+      "zbc": 3,
+      "hybk": "专用设备",
+      "days": 1,
+      "in_watch": false
+     },
+     {
+      "code": "600881",
+      "name": "亚泰集团",
+      "price": 1.3,
+      "pct": 10.17,
+      "lbc": 1,
+      "fund": 28565278.0,
+      "zbc": 0,
+      "hybk": "综合Ⅱ",
+      "days": 1,
+      "in_watch": false
+     },
+     {
+      "code": "002482",
+      "name": "广田集团",
+      "price": 1.27,
+      "pct": 10.43,
+      "lbc": 1,
+      "fund": 26772430.0,
+      "zbc": 2,
+      "hybk": "装修装饰",
+      "days": 1,
+      "in_watch": false
+     },
+     {
+      "code": "002805",
+      "name": "丰元股份",
+      "price": 13.45,
+      "pct": 9.98,
+      "lbc": 1,
+      "fund": 25569902.0,
+      "zbc": 0,
+      "hybk": "电池",
+      "days": 1,
+      "in_watch": false
+     },
+     {
+      "code": "000020",
+      "name": "深华发Ａ",
+      "price": 9.65,
+      "pct": 10.03,
+      "lbc": 1,
+      "fund": 21741440.0,
+      "zbc": 0,
+      "hybk": "光学光电",
+      "days": 1,
+      "in_watch": false
+     },
+     {
+      "code": "000695",
+      "name": "滨海能源",
+      "price": 11.4,
+      "pct": 10.04,
+      "lbc": 1,
+      "fund": 21514080.0,
+      "zbc": 5,
+      "hybk": "电池",
+      "days": 3,
+      "in_watch": false
+     },
+     {
+      "code": "002812",
+      "name": "恩捷股份",
+      "price": 43.29,
+      "pct": 10.01,
+      "lbc": 1,
+      "fund": 14194791.0,
+      "zbc": 0,
+      "hybk": "电池",
+      "days": 1,
+      "in_watch": false
+     },
+     {
+      "code": "000151",
+      "name": "中成股份",
+      "price": 9.13,
+      "pct": 10.0,
+      "lbc": 1,
+      "fund": 10527008.0,
+      "zbc": 7,
+      "hybk": "贸易Ⅱ",
+      "days": 1,
+      "in_watch": false
+     },
+     {
+      "code": "001306",
+      "name": "夏厦精密",
+      "price": 71.28,
+      "pct": 10.0,
+      "lbc": 1,
+      "fund": 9769708.0,
+      "zbc": 0,
+      "hybk": "通用设备",
+      "days": 1,
+      "in_watch": false
+     },
+     {
+      "code": "300374",
+      "name": "中铁装配",
+      "price": 9.08,
+      "pct": 19.95,
+      "lbc": 1,
+      "fund": 7871996.0,
+      "zbc": 2,
+      "hybk": "装修建材",
+      "days": 1,
+      "in_watch": false
+     },
+     {
+      "code": "002543",
+      "name": "万和电气",
+      "price": 6.57,
+      "pct": 10.05,
+      "lbc": 1,
+      "fund": 7421110.0,
+      "zbc": 1,
+      "hybk": "厨卫电器",
+      "days": 1,
+      "in_watch": false
+     },
+     {
+      "code": "000717",
+      "name": "中南股份",
+      "price": 1.87,
+      "pct": 10.0,
+      "lbc": 1,
+      "fund": 2277156.0,
+      "zbc": 4,
+      "hybk": "普钢",
+      "days": 1,
+      "in_watch": false
+     }
+    ]
+   },
+   "industry": {
+    "电池": 7,
+    "小金属": 3,
+    "房地产开": 2,
+    "软件开发": 2,
+    "专业工程": 2,
+    "IT服务Ⅱ": 2,
+    "装修建材": 2,
+    "中药Ⅱ": 1,
+    "计算机设": 1,
+    "环境治理": 1,
+    "汽车零部": 1,
+    "光学光电": 1,
+    "贸易Ⅱ": 1,
+    "普钢": 1,
+    "通信服务": 1
+   },
+   "watch_hits": [],
+   "broken_top": [
+    {
+     "name": "天融信",
+     "code": "002212",
+     "zbc": 8,
+     "hybk": "软件开发"
+    },
+    {
+     "name": "海通发展",
+     "code": "603162",
+     "zbc": 8,
+     "hybk": "航运港口"
+    },
+    {
+     "name": "汇金通",
+     "code": "603577",
+     "zbc": 5,
+     "hybk": "电网设备"
+    },
+    {
+     "name": "西安饮食",
+     "code": "000721",
+     "zbc": 4,
+     "hybk": "酒店餐饮"
+    },
+    {
+     "name": "利民股份",
+     "code": "002734",
+     "zbc": 3,
+     "hybk": "农化制品"
+    },
+    {
+     "name": "远信工业",
+     "code": "301053",
+     "zbc": 3,
+     "hybk": "专用设备"
+    },
+    {
+     "name": "惠达卫浴",
+     "code": "603385",
+     "zbc": 2,
+     "hybk": "家居用品"
+    },
+    {
+     "name": "翔鹭钨业",
+     "code": "002842",
+     "zbc": 2,
+     "hybk": "小金属"
+    },
+    {
+     "name": "兰石重装",
+     "code": "603169",
+     "zbc": 1,
+     "hybk": "专用设备"
+    },
+    {
+     "name": "华帝股份",
+     "code": "002035",
+     "zbc": 1,
+     "hybk": "厨卫电器"
+    }
+   ],
+   "fetched_at": "2026-12-30 16:00:02",
+   "up": 1304,
+   "down": 3837,
+   "flat": 83,
+   "breadth": 25.4,
+   "median_pct": -1.79,
+   "sample": 5224,
+   "drop5_count": 473,
+   "rise5_count": 109,
+   "breadth_source": "sina",
+   "vol_amt_yi": 12502.06,
+   "vol_amt_source": "华尔街见闻",
+   "vol_amt_quote": "12月30日，沪深两市全天成交额合计12502.06亿元。其中，沪市成交额为5710.47亿元；深市成交额为6791.59亿元；创业板成交额为2908.86亿元。"
   }
  }
 }
