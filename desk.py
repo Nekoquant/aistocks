@@ -398,29 +398,122 @@ def trading_minutes(hhmm):
     return 125 + min(t - 780, 120)
 
 
+# 场外宏观线索 → 板块名关键词（2026-12-30 因子化方向判断用）
+MACRO_SECTOR = {
+    "央企稳市/中特估": ("超大盘", "含H股", "中字头", "央企", "国资", "船舶", "军工", "银行", "石油", "电力", "建筑", "钢铁", "煤炭", "航运"),
+    "产业与科技": ("半导体", "算力", "机器人", "人工智能", "信息安全", "消费电子", "华为", "储能", "锂电"),
+    "资本市场政策": ("证券", "券商", "多元金融", "保险"),
+    "货币与流动性": ("银行", "地产", "证券", "基建"),
+}
+
+
+def _dir_core_word(name):
+    """剥行业/概念泛词后缀，取核心词用于新闻包含匹配。"""
+    s = str(name or "").strip()
+    for suf in ("概念", "板块", "指数", "行业", "产业链", "主题", "题材", "方向", "领域"):
+        if s.endswith(suf) and len(s) - len(suf) >= 2:
+            return s[: -len(suf)]
+    return s
+
+
+def board_factor(c, macro_active, news_themes, zt_n=0, use_concept=True, ind=None):
+    """统一板块因子打分（盯盘看板与复盘看板共用）。
+
+    c: {kind,name,pct,up,down,rank_delta,vol_ratio,lead,lead_pct}
+    返回带 score / breadth / leader_pull / catalyst / pattern / reason 的条目。
+    """
+    name, pct = c.get("name") or "", c.get("pct") or 0
+    up, down = c.get("up") or 0, c.get("down") or 0
+    tot = up + down
+    breadth = (up / tot) if tot else 0.5
+    leader_pull = bool(pct > 1.0 and breadth < 0.5)
+    rank_delta = c.get("rank_delta") or 0
+    vol_ratio = c.get("vol_ratio") or 0
+    cats = [m for m in macro_active if any(k in name for k in MACRO_SECTOR.get(m, ()))]
+    core = _dir_core_word(name)
+    theme_hit = bool(len(core) >= 2 and any(core in t for t in news_themes))
+    score = (pct * 2.0 + breadth * 6.0 + min(max(rank_delta, 0), 100) * 0.04
+             + min(max(vol_ratio, 0), 2) * 1.5 + zt_n * 2.5
+             + len(cats) * 2.0 + (1.5 if theme_hit else 0.0)
+             - (6.0 if leader_pull else 0.0))
+    pattern = ("整体红" if breadth >= 0.65 else
+               "龙头拉动/分化" if leader_pull else
+               "多数红但分化" if pct > 0 else "走弱")
+    reason = "%s %+.2f%%（%s，上涨占比 %.0f%%" % (name, pct, c.get("kind", "概念"), breadth * 100)
+    if c.get("lead"):
+        reason += "，%s %+.2f%%" % (c["lead"], c.get("lead_pct") or 0)
+    if zt_n:
+        reason += "，涨停%d只" % zt_n
+    if cats:
+        reason += "，场外催化：" + "/".join(cats)
+    elif theme_hit:
+        reason += "，新闻题材命中"
+    if use_concept and c.get("kind") == "概念" and ind:
+        reason += "，行业印证 %+.2f%%" % (ind.get("pct") or 0)
+    if leader_pull:
+        reason += "，龙头拉动、非板块效应"
+    reason += "）"
+    return {"theme": name, "kind": c.get("kind", "概念"), "score": round(score, 1),
+            "reason": reason, "sector_pct": round(pct, 2), "zt_in_sector": zt_n,
+            "breadth": round(breadth, 3), "leader_pull": leader_pull,
+            "catalyst": cats or (["新闻题材"] if theme_hit else []),
+            "pattern": pattern, "pct": round(pct, 2), "pct5": c.get("pct5") or 0,
+            "up": up, "down": down}
+
+
 def build_intraday_direction_targets(q, max_themes, max_targets):
-    """盘中实时方向判断 + 候选池：只用当日盘中简报的板块/信号/涨停，不读隔夜文件。"""
+    """盘中实时方向判断 + 候选池（2026-12-30 因子化改造）。
+
+    统一按因子给板块打分：广度(up_ratio) + 动量(pct) + 排名跃升(rank_delta)
+    + 量能(vol_ratio) + 涨停数 + 场外新闻催化；对「涨幅高但上涨占比<50%」的
+    龙头拉动型板块扣分并显式标注「非板块效应」，避免把陶瓷行业这类单票拉动
+    误报成主线。概念口径优先，行业口径用于交叉印证；盘中当日概念尚未合成时
+    才以行业口径兜底，同样过因子过滤。
+    """
     sectors = (q.get("sectors_up") or []) if q else []
     zt = (q.get("zt") or {}) if q else {}
     zt_hy = dict(zt.get("top_hy") or [])
     signals = (q.get("signals") or []) if q else []
+    sec_doc = load("data/sector.json") or {}
+    news_doc = load("data/news.json") or {}
+    today = datetime.date.today().isoformat()
+    use_concept = (sec_doc.get("date") == today and not sec_doc.get("degraded"))
+    concept_list = (sec_doc.get("sectors") or []) if use_concept else []
 
-    dirs = []
+    on = news_doc.get("overnight") or {}
+    macro_active = [m.get("name") for m in (on.get("macro") or []) if (m.get("count") or 0) >= 5]
+    news_blob = " ".join(x.get("title", "") + " " + x.get("text", "")
+                         for x in (on.get("items") or [])[:60])
+    news_blob += " " + " ".join(x.get("title", "") + " " + x.get("text", "")
+                                for x in (news_doc.get("items") or [])[:40])
+    news_themes = [t.get("name", "") for t in (news_doc.get("themes") or [])[:12]]
+
+    cands = []
+    if use_concept:
+        for s in concept_list:
+            cands.append({
+                "kind": "概念", "name": s.get("name") or "", "pct": s.get("pct") or 0,
+                "up": s.get("up") or 0, "down": s.get("down") or 0,
+                "rank_delta": s.get("rank_delta") or 0, "vol_ratio": s.get("vol_ratio") or 0,
+                "lead": (s.get("top3") or [{}])[0].get("name", ""),
+                "lead_pct": (s.get("top3") or [{}])[0].get("pct", 0),
+            })
     for s in sectors[:8]:
         name = s.get("name") or ""
-        pct = s.get("pct") or 0
-        lead = s.get("lead") or ""
-        lead_pct = s.get("lead_pct") or 0
-        hy_n = zt_hy.get(name, 0)
-        score = round(pct * 2 + hy_n * 3 + min(max(lead_pct, 0), 10) * 0.2, 1)
-        reason = "%s %+.2f%%" % (name, pct)
-        if lead:
-            reason += "，%s %+.2f%%" % (lead, lead_pct)
-        if hy_n:
-            reason += "，涨停%d只" % hy_n
-        dirs.append({"theme": name, "score": score, "reason": reason,
-                     "sector_pct": round(pct, 2), "zt_in_sector": hy_n})
-    dirs.sort(key=lambda x: -x["score"])
+        up = int(s.get("up") or 0)
+        down = int(s.get("n") or 0) - up
+        cands.append({
+            "kind": "行业", "name": name, "pct": s.get("pct") or 0,
+            "up": up, "down": max(0, down), "rank_delta": 0, "vol_ratio": 0,
+            "lead": s.get("lead") or "", "lead_pct": s.get("lead_pct") or 0,
+        })
+
+    ind_by_name = {s.get("name"): s for s in sectors}
+    dirs = [board_factor(c, macro_active, news_themes, zt_hy.get(c["name"], 0),
+                         use_concept, ind_by_name.get(c["name"]))
+            for c in cands if c.get("name")]
+    # 概念优先，同分概念在前；扣分后的龙头拉动型自然靠后
+    dirs.sort(key=lambda x: (-x["score"], 0 if x["kind"] == "概念" else 1))
     direction = dirs[:max(3, max_themes)]
 
     pool = []
