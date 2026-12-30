@@ -478,12 +478,13 @@ def calc_baseline():
 
 def export_day(day=None):
     """导出最近交易日（或指定日）快照序列供看板消费。"""
-    recs = read_records(day)
-    if not recs and day is None:
+    if day is None:
+        # 2026-12-30 修正：原先直接 read_records(None) 会返回全部历史日（多日混在一起），
+        # 这里先定位最近交易日，再只取该日记录。
         days = sorted({r.get("day") for r in read_records() if r.get("day")})
         if days:
-            recs = read_records(days[-1])
             day = days[-1]
+    recs = read_records(day) if day else []
     slim = [{k: v for k, v in r.items() if k != "indices"} for r in recs]
     # 合并 desk.py 逐 5 分钟演算结论（按时点对齐）
     desk_map = {}
