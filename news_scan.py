@@ -34,7 +34,7 @@ UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/120.0 Safari/537.36")
 
 EM_URL = ("https://np-listapi.eastmoney.com/comm/web/getFastNewsList"
-          "?client=web&biz=web_724&fastColumn=102&sortEnd=&pageSize=%d&req_trace=1")
+          "?client=web&biz=web_724&fastColumn=102&sortEnd=%s&pageSize=%d&req_trace=1")
 THS_URL = ("https://news.10jqka.com.cn/tapp/news/push/stock/"
            "?page=1&tag=&track=website&pagesize=%d")
 # 华尔街见闻真实域名（api.wallstreetcn.com 对本机 403，这个域名可直取）
@@ -106,20 +106,25 @@ def curl_post_form(url, params, ref, timeout=20):
         return None
 
 
-def fetch_em(pages=2, size=50):
-    """东财快讯。返回 [{time, title, text, stocks:[{code,name}]}]
+def fetch_em(pages=10, size=100):
+    """东财快讯（真翻页，覆盖昨晚至今）。返回 [{time, full_time, title, text, stocks:[{code,name}]}]
 
     stockList 实测是 secid 字符串数组（如 "0.300967" / "1.600519"），
     不是对象数组 —— 早期按对象解析会直接抛 AttributeError。
+    2026-12-30 修正：原实现忽略 data.sortEnd 游标，pages 次都在重复拉同一页
+    （仅覆盖最近约 1 小时），导致昨晚的场外政策新闻全部缺失。现用 sortEnd 真翻页。
     名称走 name_cache.json + 腾讯行情补，拿不到就只留代码，前端显示代码。
     """
     out = []
     codes = set()
+    end = ""
     for _ in range(pages):
-        j = curl_json(EM_URL % size, "https://finance.eastmoney.com/")
+        url = EM_URL % (urllib.parse.quote(end), size)
+        j = curl_json(url, "https://finance.eastmoney.com/")
         if not j:
             break
-        lst = ((j.get("data") or {}).get("fastNewsList")) or []
+        data = j.get("data") or {}
+        lst = data.get("fastNewsList") or []
         if not lst:
             break
         for x in lst:
@@ -133,14 +138,19 @@ def fetch_em(pages=2, size=50):
                     continue
                 stocks.append({"code": code, "name": ""})
                 codes.add(code)
+            full = (x.get("showTime") or "").strip()
             out.append({
-                "time": (x.get("showTime") or "")[5:16],
+                "time": full[5:16],
+                "full_time": full,
                 "title": (x.get("title") or "").strip(),
                 "text": (x.get("summary") or "").strip(),
                 "stocks": stocks[:6],
                 "src": "东财",
             })
-        time.sleep(0.6)
+        end = str(data.get("sortEnd") or "")
+        if not end:
+            break
+        time.sleep(0.2)
     if codes:
         fill_names(out, codes)
     return out
@@ -437,7 +447,24 @@ def build(items, words):
     return rows, hit_cnt
 
 
+# 场外宏观线索（昨晚政策/消息面对次日盘面的催化，自建关键词归组）
+MACRO_RULES = [
+    ("央企稳市/中特估", ("国资委", "央企", "中央企业", "中特估", "中国诚通", "中国国新", "回购增持", "市值管理")),
+    ("资本市场政策", ("证监会", "稳市", "印花税", "IPO", "退市", "中长期资金", "险资")),
+    ("货币与流动性", ("央行", "降准", "降息", "MLF", "逆回购", "LPR", "流动性")),
+    ("产业与科技", ("工信部", "发改委", "人工智能", "算力", "半导体", "机器人", "新能源汽车")),
+    ("外贸与外部", ("关税", "出口", "外交部", "美联储", "美股", "地缘")),
+]
+
+
+def macro_tags(text):
+    """给一条场外新闻打宏观线索标签（可多标签）。"""
+    s = str(text or "")
+    return [name for name, kws in MACRO_RULES if any(k in s for k in kws)]
+
+
 def main():
+    import datetime
     words = load_theme_words()
     log("题材词表 %d 个" % len(words))
     if not words:
@@ -453,6 +480,35 @@ def main():
     if not em and not ths and not wscn and not jtcsm and not kpl_topic:
         log("四个源都为空，保留旧文件不覆盖")
         return 1
+
+    # 隔夜场外窗口：前一日 17:00 ~ 当日 09:30（覆盖晚间公告、部委发文与早间快讯）
+    today = datetime.date.today().isoformat()
+    yday = (datetime.date.today() - datetime.timedelta(days=1)).isoformat()
+    lo, hi = yday + " 17:00", today + " 09:30"
+    overnight_items = [x for x in em if lo <= (x.get("full_time") or "") <= hi]
+    overnight_rows, _ = build(overnight_items, words)
+    for r in overnight_rows:
+        r["macro"] = macro_tags(r["title"] + " " + r["text"])
+    overnight_rows.sort(key=lambda r: r.get("time") or "", reverse=True)
+    macro_cnt = {}
+    for r in overnight_rows:
+        for m in r["macro"]:
+            macro_cnt[m] = macro_cnt.get(m, 0) + 1
+    overnight_macro = [{"name": k, "count": v}
+                       for k, v in sorted(macro_cnt.items(), key=lambda kv: -kv[1])]
+    # 展示 80 条：按宏观类别均衡（每类最多 16 条），避免早盘快讯把昨晚部委发文挤掉
+    buckets = {}
+    for r in overnight_rows:
+        for m in r["macro"]:
+            buckets.setdefault(m, []).append(r)
+    prio, seen = [], set()
+    for m in sorted(buckets, key=lambda k: -macro_cnt[k]):
+        for r in sorted(buckets[m], key=lambda r: r.get("time") or "", reverse=True)[:16]:
+            if id(r) not in seen:
+                seen.add(id(r))
+                prio.append(r)
+    rest = [r for r in overnight_rows if id(r) not in seen]
+    overnight_show = sorted((prio + rest)[:80], key=lambda r: r.get("time") or "", reverse=True)
 
     # 去重（同标题只留一条，东财优先）
     seen = set()
@@ -489,11 +545,15 @@ def main():
         "count": len(rows),
         "themes": themes,
         "items": balanced[:80],
+        "overnight": {"window": lo + " ~ " + hi, "count": len(overnight_rows),
+                      "macro": overnight_macro, "items": overnight_show},
         "jtcsm": jtcsm,
         "kpl_topic": kpl_topic,
         "heat_rule": ("「今天炒什么」热度是同花顺官方 heat 原值；「明天炒什么」HotVal 是开盘啦"
                       "官方热度原值，互动数取接口 Num，投票标记取 IsVote。三者不同源、不可直接"
-                      "比较。下方「题材提及次数」为自建口径 = 该词在近 24 小时快讯中被提及的条数。"),
+                      "比较。下方「题材提及次数」为自建口径 = 该词在近 24 小时快讯中被提及的条数。"
+                      "overnight 为自建隔夜场外窗口（前一日 17:00~当日 09:30 的东财快讯），"
+                      "macro 标签为关键词归组，供复盘结合场外信息归因，非官方分类。"),
         "missing": [],
         "missing_reason": ("开盘啦「明天炒什么」已通过官方 APP 接口匿名接入（标题、正文、官方热度、"
                            "互动数、投票标记）；投票选项明细与评论内容接口未收录，未展示。"),
