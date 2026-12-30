@@ -185,20 +185,44 @@ def load_slang():
     for k, v in (d.get("slang") or {}).items():
         if not isinstance(v, dict):
             continue
-        out.append((k, str(v.get("code") or ""), str(v.get("name") or ""),
-                    str(v.get("note") or ""), str(v.get("source") or "")))
+        who = set(str(x) for x in (v.get("who") or []))
+        tok = k
+        if "@" in k:                      # 键名 "词@uid"：同词不同义按大V隔离
+            tok, _, _uid = k.rpartition("@")
+            who.add(str(_uid))
+        out.append((tok, str(v.get("code") or ""), str(v.get("name") or ""),
+                    str(v.get("note") or ""), str(v.get("source") or ""), who))
     return out
 
 
-def hit_pool(text, pool, slang=None):
+def slang_hits(text, slang=None, uid=None):
+    """按大V uid 选黑话归属：带 who 的条目只对该 uid 生效且优先于全局同词。
+
+    2026-12-30 加：不同大V同词不同义（猴山：老记录=会稽山，真的不懂真的不会=峨眉山A）。
+    """
+    su = str(uid) if uid is not None else ""
+    picked = {}
+    for ent in (slang or []):
+        tok, code, name, note, src, who = ent
+        if tok not in text:
+            continue
+        if who:
+            if su and su in who:
+                picked[tok] = ent
+        else:
+            picked.setdefault(tok, ent)
+    return list(picked.values())
+
+
+def hit_pool(text, pool, slang=None, uid=None):
     hits = []
     for k, name in pool:
         if k in text:
             if name not in hits:
                 hits.append(name)
     # 黑话命中：把对应标的展示名并入（席位类 code 为空时不并入，避免误判为标的）
-    for tok, code, name, note, src in (slang or []):
-        if tok in text and code:
+    for tok, code, name, note, src, who in slang_hits(text, slang, uid):
+        if code:
             disp = name or code
             if disp not in hits:
                 hits.append(disp)
@@ -404,12 +428,11 @@ def main():
                 continue
             seen.add(mid)
             text = clean(it.get("text"))
-            hits = hit_pool(text, pool, slang)
+            hits = hit_pool(text, pool, slang, uid)
             # 黑话解码注记：写明命中了哪些黑话→标的，席位类只提示不冒充标的
             hit_slang = []
-            for tok, code, sname, note, src in slang:
-                if tok in text:
-                    hit_slang.append("%s→%s" % (tok, sname or code or (note[:12] if note else "?")))
+            for tok, code, sname, note, src, who in slang_hits(text, slang, uid):
+                hit_slang.append("%s→%s" % (tok, sname or code or (note[:12] if note else "?")))
             # 命中标的的结构信号（封单/连板/反包），只取命中 hits 的
             hit_struct = []
             for nm in hits:
