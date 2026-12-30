@@ -1,0 +1,80 @@
+{
+  "_说明": "大V名单。platform 取 xueqiu / weibo；uid 取法见 _uid取法。enabled 置 true 才参与抓取。",
+  "_uid取法": {
+    "xueqiu": "雪球个人主页 https://xueqiu.com/u/XXXXXXX 里的数字",
+    "weibo": "微博主页 https://m.weibo.cn/u/XXXXXXXXXX 里的数字"
+  },
+  "_已核实": "2026-11-26 按昵称搜 m.weibo.cn，取粉丝数最高的账号（同名小号粉丝仅几十到几百，已排除）",
+  "kols": [
+    {
+      "platform": "weibo",
+      "name": "投星资产",
+      "uid": "1319518957",
+      "fans": "127.6万",
+      "note": "认证：投资内容创作者",
+      "enabled": true
+    },
+    {
+      "platform": "weibo",
+      "name": "投星大爷",
+      "uid": "7189752431",
+      "fans": "12.3万",
+      "note": "投星资产的关联活跃号（资产置顶帖指向该号）；2026-12-01 核实仍在日更，无认证",
+      "enabled": true
+    },
+    {
+      "platform": "weibo",
+      "name": "唐史主任司马迁",
+      "uid": "2014433131",
+      "fans": "166.7万",
+      "note": "认证：职业投资人 2025微博年度新知博主；置顶帖停在 2024-12，已按超龄过滤",
+      "enabled": true
+    },
+    {
+      "platform": "weibo",
+      "name": "jimsimons",
+      "uid": "5772593957",
+      "fans": "46.3万",
+      "note": "认证：财经观察官",
+      "enabled": true
+    },
+    {
+      "platform": "xueqiu",
+      "name": "价投三天",
+      "uid": "1437257875",
+      "fans": "",
+      "note": "筹码结构派：龙头/最弱博弈/日内最强三选一，忌不强不弱；看封单排名与席位",
+      "enabled": true
+    },
+    {
+      "platform": "xueqiu",
+      "name": "一路向北upupup",
+      "uid": "1192466154",
+      "fans": "",
+      "note": "量化因子派：反逻辑，量能分档1.3/1.5/1.8-2/2万亿",
+      "enabled": true
+    },
+    {
+      "platform": "xueqiu",
+      "name": "花匠秀秀秀秀秀",
+      "uid": "4005948746",
+      "fans": "1.4万",
+      "note": "花匠秀新号（用户 12-17 确认），题材主线派：三层验证+龙头反包决定板块仓位；uid 4005948746",
+      "enabled": true
+    },
+    {
+      "platform": "xueqiu",
+      "name": "真的不懂真的不会",
+      "uid": "3981660617",
+      "fans": "",
+      "note": "周期组合派（2026-12-30 加入学习观察）：用「周期组合」横向类比推演——看懂冰山→看懂猴山，看懂九阳+东海洋的周期组合→看懂电科+猴山的周期组合（时间节点/情绪节点/周期节点/绕异动节点）；反对用「对抗/防御」或「消费」标签拆解；实盘短线（清仓/竞价/反身），黑话：冰山=冰山冷热、猴山/猴子=峨眉山A、九阳=九阳股份、东海洋=东方海洋、电科=电科网安。理论卡见他 12-29 20:21 帖与 notes/KOL学习观察.md",
+      "enabled": true
+    }
+  ],
+  "filter": {
+    "_说明": "只排除生活类；交易相关一律保留。perKolMax=单个大V每轮最多采用几条；maxPerPush=单次推送最多几条。",
+    "perKolMax": 4,
+    "maxPerPush": 12,
+    "maxAgeHours": 30
+  }
+}
