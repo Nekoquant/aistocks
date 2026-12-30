@@ -39,6 +39,19 @@ try:
 except Exception as _e:
     print("SYNC_BRIEF skip:", _e)
 
+# ---- 盘中时轴导出钩子（2026-12-30）：每次 build 顺带把 data/timeline.jsonl 导出为
+# data/timeline.json（盯盘看板「时轴回放」读的就是它；原先 --export-day 无任何定时入口，
+# 导致该页一直显示空壳）。子进程 + 静默降级，失败不阻塞 build。
+try:
+    import subprocess as _sp_tl
+    import sys as _sys_tl
+    _tlpy = os.path.join(WD, "timeline.py")
+    if os.path.exists(_tlpy) and os.path.exists(os.path.join(WD, "data", "timeline.jsonl")):
+        _sp_tl.call([_sys_tl.executable, _tlpy, "--export-day"], timeout=40,
+                    stdout=_sp_tl.DEVNULL, stderr=_sp_tl.DEVNULL)
+except Exception as _e:
+    print("TIMELINE export skip:", _e)
+
 # 功能版本号：改功能就手动 +1（日期.n），别自动加。
 # 它会被写进每份 index.html 的 <meta name=feature-ver>，并汇总到 dashboards/VERSION.json，
 # 这样别的账号/别的机器只要比一下这个字符串，就知道自己的站是不是旧代码，不用翻日志。
