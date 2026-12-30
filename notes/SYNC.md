@@ -19,6 +19,7 @@
 
 ## 变更记录
 
+- 2026-12-30 23:39 [local] 学习观察(2026-12-30)：按用户要求把雪球大V「真的不懂真的不会」(uid 3981660617)加入大V名单(kol.json 第8位 enabled)并新建 notes/KOL学习观察.md 理论卡。其核心为「周期组合论」(12-29 20:21原文)：看懂冰山→看懂猴山；看懂九阳+东海洋的周期组合→看懂电科+猴山的周期组合(时间节点/情绪节点/周期节点/绕异动节点)，反对用对抗/防御/消费标签拆解；12-28补充九阳跌停带东海洋跌停、关联减弱而跟电科关联加强。黑话解码(12-30行情逐只验证)：冰山=冰山冷热000530、九阳=九阳股份002242、东海洋=东方海洋002086、电科=电科网安002268、猴山/猴子=峨眉山A000888(当日触跌停21.04)，与旧记录猴山=会稽山601579同词不同义。改动：data/slang.json 新增该大V词条并用 猴山@3981660617 键隔离；kol.py load_slang 支持 词@uid 与 who 字段，hit_pool/slang_hits 按 uid 优先选条目，主循环同步；实测 node 时间线可抓14条。未接入 r2/desk 决策。产出 notes/KOL学习观察.md，4文件已推 GitHub+GitCode。
 - 2026-12-30 21:30 [local] 同花顺自选同步：删 0 加 2，后台自选 已同步（删 0 加 0）
 - 2026-12-30 20:04 [local] 20:05 模拟盘重置（撤 12-29 错误 override 开仓，state 回 100 万空仓 nav 1.000 自 12-31 起，override 删除并归档，xueqiu 同步基线置空，提示词已改，sim-data 已推）；时轴回放：修复 export_day 混多日 bug + build.py 自动导出，重建并重发 watch_e（timeline 241 条在线），分位闸门待 20 日基线。
 - 2026-12-30 19:44 [local] 19:43 看板重发（当前号 whoami=faa17c06→E）：push_dashboard_data 全部 OK（review-data 687426B / watch-data / desk-data / sim-data / VERSION 7cadd2caa4）；重发 review_e（feature-ver 2026-12-30.1，shareLink RO3LT25XV4）与 watch_e（MZ5WHWO6LN）；mark_publish review/watch E 已登记（pub-state 已推 GitCode+GitHub，hub 走远端 pub-state 自动跳转，无需重发 hub）；check_station 两站 FRESH。
