@@ -1,0 +1,262 @@
+{
+ "schema": 1,
+ "generated_at": "2026-12-30",
+ "note": "雪球/淘股吧黑话→标的映射。由 2026-12-17 三位大V发言逐只验证（腾讯行情 qt.gtimg.cn）。source=verified 为当日行情核对过；source=inferred 为语境推断，命中后仅作提示不作确认。席位类见 note 字段，联动 data/seat_alias.json。；2026-12-30 新增真的不懂真的不会(3981660617)用语并支持 who=uid 作用域（同词不同义隔离）",
+ "slang": {
+  "263": {
+   "code": "002467",
+   "name": "二六三",
+   "note": "量子+网安，彩田路席位",
+   "source": "verified"
+  },
+  "641": {
+   "code": "",
+   "name": "章盟主（猜测）",
+   "note": "淘股吧黑话 PR 包（641 章盟主），待核",
+   "source": "inferred"
+  },
+  "777": {
+   "code": "300777",
+   "name": "中简科技",
+   "note": "凡拓数创 301313？原文『顶777』在 JEPA 语境，代码 300777=中简科技存疑，待核",
+   "source": "inferred"
+  },
+  "JEPA": {
+   "code": "",
+   "name": "物理AI/世界模型概念",
+   "note": "新题材代号，持续性未知",
+   "source": "inferred"
+  },
+  "skydive": {
+   "code": "",
+   "name": "物理AI概念",
+   "note": "新题材代号",
+   "source": "inferred"
+  },
+  "三未": {
+   "code": "688489",
+   "name": "三未信安",
+   "note": "后量子密码",
+   "source": "verified"
+  },
+  "东信": {
+   "code": "002017",
+   "name": "东信和平",
+   "note": "花匠秀用『东信是否反包』作整个板块仓位开关",
+   "source": "verified"
+  },
+  "东海": {
+   "code": "002086",
+   "name": "东方海洋",
+   "note": "玄学线，与海洋王分离观察",
+   "source": "verified"
+  },
+  "东海洋": {
+   "code": "002086",
+   "name": "东方海洋",
+   "note": "周期组合组；东方海洋 002086 口语称东海洋",
+   "source": "verified",
+   "who": [
+    "3981660617"
+   ]
+  },
+  "九阳": {
+   "code": "002242",
+   "name": "九阳股份",
+   "note": "周期组合组：九阳+东海洋 对标 电科+猴山",
+   "source": "inferred",
+   "who": [
+    "3981660617"
+   ]
+  },
+  "二六三": {
+   "code": "002467",
+   "name": "二六三",
+   "note": "",
+   "source": "verified"
+  },
+  "冰山": {
+   "code": "000530",
+   "name": "冰山冷热",
+   "note": "真的不懂真的不会：看懂冰山→看懂猴山（2026-12-29 帖）",
+   "source": "inferred",
+   "who": [
+    "3981660617"
+   ]
+  },
+  "吉大": {
+   "code": "003029",
+   "name": "吉大正元",
+   "note": "",
+   "source": "verified"
+  },
+  "国新北京分": {
+   "code": "",
+   "name": "国新证券北京分公司",
+   "note": "席位黑话，seat_alias.json 未收录，需补",
+   "source": "verified"
+  },
+  "大光": {
+   "code": "002465",
+   "name": "海格通信",
+   "note": "待核。原文『队长当工具』『大光证券化』，疑指中际/海格一带，暂不确认",
+   "source": "inferred"
+  },
+  "天融": {
+   "code": "002212",
+   "name": "天融信",
+   "note": "",
+   "source": "verified"
+  },
+  "安贞门": {
+   "code": "",
+   "name": "安贞门席位",
+   "note": "席位黑话（『安贞门事变』），seat_alias.json 需补",
+   "source": "verified"
+  },
+  "常山": {
+   "code": "000158",
+   "name": "常山北明",
+   "note": "华为昇腾，作空龙",
+   "source": "verified"
+  },
+  "彩田": {
+   "code": "",
+   "name": "华泰深圳彩田路",
+   "note": "席位黑话，联动 seat_alias.json（彩田路→红岭路）。价投三天核心跟踪对象",
+   "source": "verified"
+  },
+  "恒宝": {
+   "code": "002104",
+   "name": "恒宝股份",
+   "note": "",
+   "source": "verified"
+  },
+  "拓维": {
+   "code": "002261",
+   "name": "拓维信息",
+   "note": "昇腾",
+   "source": "verified"
+  },
+  "易中天": {
+   "code": "300308/300502/300394",
+   "name": "中际旭创/新易盛/天孚通信",
+   "note": "CPO三剑客合称，北美链工具",
+   "source": "verified"
+  },
+  "杭热": {
+   "code": "605011",
+   "name": "杭州热电",
+   "note": "电力反核，承接好",
+   "source": "verified"
+  },
+  "杭电": {
+   "code": "605011",
+   "name": "杭州热电",
+   "note": "同杭热",
+   "source": "verified"
+  },
+  "格尔": {
+   "code": "603232",
+   "name": "格尔软件",
+   "note": "与263同席位（国新北京分/彩田）",
+   "source": "verified"
+  },
+  "海洋王": {
+   "code": "002724",
+   "name": "海洋王",
+   "note": "彩田路玄学一手",
+   "source": "verified"
+  },
+  "润和": {
+   "code": "300339",
+   "name": "润和软件",
+   "note": "鸿蒙/昇腾",
+   "source": "verified"
+  },
+  "猴子@3981660617": {
+   "code": "000888",
+   "name": "峨眉山A",
+   "note": "同『猴山』（真的不懂真的不会）",
+   "source": "verified"
+  },
+  "猴子山": {
+   "code": "601579",
+   "name": "会稽山",
+   "note": "",
+   "source": "verified"
+  },
+  "猴山": {
+   "code": "601579",
+   "name": "会稽山",
+   "note": "玄学消费，『猴子山』同指（12-17 记录；真的不懂真的不会口径见 猴山@3981660617=峨眉山A）",
+   "source": "verified"
+  },
+  "猴山@3981660617": {
+   "code": "000888",
+   "name": "峨眉山A",
+   "note": "真的不懂真的不会口径（12-29 清仓、12-30 预期跌停，当日峨眉山触及跌停）；只对该 uid 生效",
+   "source": "verified"
+  },
+  "电科": {
+   "code": "002268",
+   "name": "电科网安",
+   "note": "网安主线核心，价投三天/花匠秀均提及",
+   "source": "verified"
+  },
+  "电科网安": {
+   "code": "002268",
+   "name": "电科网安",
+   "note": "",
+   "source": "verified"
+  },
+  "神州": {
+   "code": "000555",
+   "name": "神州信息",
+   "note": "量子金融，彩田路",
+   "source": "verified"
+  },
+  "神州信息": {
+   "code": "000555",
+   "name": "神州信息",
+   "note": "",
+   "source": "verified"
+  },
+  "绿盟": {
+   "code": "300369",
+   "name": "绿盟科技",
+   "note": "信息安全板块龙头，12-17 涨幅第一",
+   "source": "verified"
+  },
+  "肉夹馍": {
+   "code": "000721",
+   "name": "西安饮食",
+   "note": "消费反核锚；西安=西安饮食/西安旅游需看语境",
+   "source": "verified"
+  },
+  "荣联": {
+   "code": "002642",
+   "name": "荣联科技",
+   "note": "",
+   "source": "verified"
+  },
+  "证通": {
+   "code": "002197",
+   "name": "证通电子",
+   "note": "",
+   "source": "verified"
+  },
+  "贝岭": {
+   "code": "600171",
+   "name": "上海贝岭",
+   "note": "低位补票首选，套利队长",
+   "source": "verified"
+  },
+  "队长": {
+   "code": "",
+   "name": "疑似某席位/资金方",
+   "note": "原文『队长维护工具』『套利队长』，非标的表述",
+   "source": "inferred"
+  }
+ }
+}
