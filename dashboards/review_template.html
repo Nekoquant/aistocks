@@ -259,7 +259,7 @@ tr.clk:active td{background:#e6edff}
 <button class="tab-btn" data-tab="sector" data-hidden="1" aria-selected="false" style="display:none">板块轮动</button>
 <button class="tab-btn" data-tab="hot" aria-selected="false">热门异动</button>
 <button class="tab-btn" data-tab="news" aria-selected="false">热点速递</button>
-<button class="tab-btn" data-tab="sim" aria-selected="false">策略模拟盘</button>
+<button class="tab-btn" data-tab="sim" aria-selected="false">量化策略表现</button>
 </div>
 </nav>
 
@@ -318,9 +318,9 @@ tr.clk:active td{background:#e6edff}
 
 <div class="tabpanel" id="tab-pred">
 <div class="card">
-<h2>今日主线（盘后复盘） <span class="tag">综合分 TOP5 主线 + 成分股动量最强 3 只</span></h2>
+<h2>今日主线（盘后复盘） <span class="tag">当日因子 TOP5 · 概念优先 + 场外催化</span></h2>
 <div class="predgrid" id="predBox"></div>
-<div class="note">本交易日已走出的主线，不是预测。</div>
+<div class="note">按广度/动量/排名跃升/量能/场外催化综合排序，龙头拉动的伪主线已扣分；行业板块仅作印证，不是预测。</div>
 </div>
 
 <div class="card">
@@ -421,8 +421,8 @@ tr.clk:active td{background:#e6edff}
 
 <div class="tabpanel" id="tab-sim">
 <div class="card">
-<h2>创板择时反核策略 · 模拟盘 <span class="tag">实时净值 · 11:30 前今日候选 / 之后明日候选</span></h2>
-<div id="simBody"><div class="sub">等待策略模拟盘数据…</div></div>
+<h2>量化策略表现 <span class="tag">实时净值 · 11:30 前今日候选 / 之后明日候选</span></h2>
+<div id="simBody"><div class="sub">等待量化策略表现数据…</div></div>
 </div>
 </div>
 
@@ -1073,7 +1073,9 @@ function txt(id,s){const e=$(id); if(e) e.innerHTML=s;}
     let h='<div class="pred"><h3><span class="pill gray">#'+(idx+1)+'</span>'+p.theme+' <span class="pill warn">综合 '+p.score+'</span><span class="pill gray">'+p.pattern+'</span></h3>';
     const ff=((D.sector||{}).fund_flow!==false);
     h+='<div class="meta">今日 '+f2(p.pct)+'% · 5日 '+f1(p.pct5)+'% · 涨 '+(p.up==null?"-":p.up)+' / 跌 '+(p.down==null?"-":p.down)
-      +(ff?' · 净流入 '+f2(p.net_inflow)+' 亿':'')+'</div>';
+      +(ff?' · 净流入 '+f2(p.net_inflow)+' 亿':'')
+      +((p.catalyst&&p.catalyst.length)?' · <b style="color:#c2410c">场外催化 '+p.catalyst.join('/')+'</b>':'')
+      +(p.leader_pull?' · <b style="color:#c2410c">龙头拉动、非板块效应</b>':'')+'</div>';
     if(!st.length) h+='<div class="empty">无合格成分股</div>';
     else{
       h+='<div class="tw"><table style="min-width:300px"><thead><tr><th>名称</th><th>涨幅</th><th>10日</th><th>量比</th><th>位置</th><th>多头</th></tr></thead><tbody>';
@@ -1916,7 +1918,7 @@ function txt(id,s){const e=$(id); if(e) e.innerHTML=s;}
 })();
 </script>
 <script>
-/* 创板择时反核策略（T≤30 · 回场A）模拟盘：实时净值 + 候选标的
+/* 创板择时反核策略（T<30 正式 / 30≤T<40 可请求人工干预 · 回场A）模拟盘：实时净值 + 候选标的
    11:30 前显示「今日候选标的」（09:25 竞价结束更新一次），11:30 后显示「明日候选标的」。
    双通道加载 sim-data.json：GitCode contents API 优先，同源副本兜底。 */
 (function(){
@@ -1951,7 +1953,9 @@ function txt(id,s){const e=$(id); if(e) e.innerHTML=s;}
       +'<div class="simk"><span class="k">持仓</span><b>'+esc(pos)+'</b><span class="sub">ETF '+num(nav.etf_shares,0)+' 份 · 反核 '+num(nav.anti_count,0)+' 只</span></div>'
       +'<div class="simk"><span class="k">创业板指 / 159915</span><b class="'+cls(bm.cyb_pct)+'">'+pct(bm.cyb_pct)+'</b><span class="'+cls(bm.etf_pct)+'">ETF '+pct(bm.etf_pct)+'</span></div>'
       +'</div>';
-    const gate='<div class="simgate">信号日 '+esc(g.date||"—")+' T='+esc(g.T==null?"—":g.T)+'（'+(g.T_ok?"≤30 放行":">30/缺失 禁止")+'） · 指数突破 '+esc(g.idx_trigger==null?"—":g.idx_trigger)+' / ETF '+esc(g.etf_trigger==null?"—":g.etf_trigger)+' · MA30 止损收盘线 '+esc(g.stop_close_line==null?"—":g.stop_close_line)+'</div>';
+    const _tval=g.T==null?null:Number(g.T);
+    const _tm=_tval==null?'缺失 · 禁止':(_tval<30?'&lt;30 正式口径 · 放行':(_tval<40?'30≤T&lt;40 · 可请求人工干预':'T≥40 · 禁止'));
+    const gate='<div class="simgate">信号日 '+esc(g.date||"—")+' T='+esc(g.T==null?"—":g.T)+'（'+_tm+'）'+(g.manual_override?' · <b style="color:#c62828">人工干预放行（仅当日）</b>':'')+' · 指数突破 '+esc(g.idx_trigger==null?"—":g.idx_trigger)+' / ETF '+esc(g.etf_trigger==null?"—":g.etf_trigger)+' · MA30 止损收盘线 '+esc(g.stop_close_line==null?"—":g.stop_close_line)+'</div>';
     let tbl='';
     if(!cands.length) tbl='<div class="tlempty">'+label+'：无候选（0 只）· '+esc(d.as_of||"")+'</div>';
     else tbl='<table class="simtbl"><thead><tr><th>名称</th><th>代码</th><th>前收</th><th>'+(before1130?'竞价开盘':'现价')+'</th><th>竞价合格区间</th><th>段前涨停</th><th>判定</th></tr></thead><tbody>'
