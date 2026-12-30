@@ -19,6 +19,7 @@
 
 ## 变更记录
 
+- 2026-12-30 19:34 [local] 合并15:30与15:40看板刷新：删除15:40(9250de7e)，15:30(e1d8cc7b)并入细项自检+正常3行压缩汇报+12-21同源降级判定+whoami按uid自动认领A/B/C/D/E五号目录(b9076b54→review_a/e16e8894→review_b/be827290→review/f6eb1dea→review_d/faa17c06→review_e)；五号通用提示词存notes/PROMPT-1530.md，切号任务清单.md同步更新并推GitHub+GitCode双仓；automation_sync_config enabled=true由客户端同步至其余四号
 - 2026-12-30 19:32 [local] 盘中简报10:10/14:10板块口径同步为因子化概念优先，与盯盘看板/复盘看板一致。
 - 2026-12-30 19:31 [local] 收评系统精简+场外新闻+板块因子化：watchlist focus 移除会稽山/古越龙山/首开，加入恒宝/宇信/乐凯(有效期至2027-01-06，不设定时任务)；news_scan 真翻页抓昨晚17:00起并加overnight.macro；desk.py/看板build.py 统一 board_factor(广度+动量+跃升+量能+场外催化，抑制龙头拉动)，今日主线改为概念优先(超大盘/含H股带央企稳市催化，陶瓷判非板块效应)；15:15/15:30收评自动化改400字内结论版；FEATURE_VER 2026-12-30.1，代码已同步远端，线上待发布。
 - 2026-12-30 19:08 [local] 盘中R2采集已接入trade_loop.py::maybe_capture_r2（复用AShareTradeLoop-5min，open时段按整5分钟桶去重、容忍延迟补采、异常静默，状态落data/r2_capture_state.json），live_amt.py旧r2触发段已移除避免重复；编译与桩测试通过，12-31开盘起自动刷新r2-data.json。
