@@ -19,6 +19,7 @@
 
 ## 变更记录
 
+- 2026-12-30 21:30 [local] 同花顺自选同步：删 0 加 2，后台自选 已同步（删 0 加 0）
 - 2026-12-30 20:04 [local] 20:05 模拟盘重置（撤 12-29 错误 override 开仓，state 回 100 万空仓 nav 1.000 自 12-31 起，override 删除并归档，xueqiu 同步基线置空，提示词已改，sim-data 已推）；时轴回放：修复 export_day 混多日 bug + build.py 自动导出，重建并重发 watch_e（timeline 241 条在线），分位闸门待 20 日基线。
 - 2026-12-30 19:44 [local] 19:43 看板重发（当前号 whoami=faa17c06→E）：push_dashboard_data 全部 OK（review-data 687426B / watch-data / desk-data / sim-data / VERSION 7cadd2caa4）；重发 review_e（feature-ver 2026-12-30.1，shareLink RO3LT25XV4）与 watch_e（MZ5WHWO6LN）；mark_publish review/watch E 已登记（pub-state 已推 GitCode+GitHub，hub 走远端 pub-state 自动跳转，无需重发 hub）；check_station 两站 FRESH。
 - 2026-12-30 19:34 [local] 合并15:30与15:40看板刷新：删除15:40(9250de7e)，15:30(e1d8cc7b)并入细项自检+正常3行压缩汇报+12-21同源降级判定+whoami按uid自动认领A/B/C/D/E五号目录(b9076b54→review_a/e16e8894→review_b/be827290→review/f6eb1dea→review_d/faa17c06→review_e)；五号通用提示词存notes/PROMPT-1530.md，切号任务清单.md同步更新并推GitHub+GitCode双仓；automation_sync_config enabled=true由客户端同步至其余四号
