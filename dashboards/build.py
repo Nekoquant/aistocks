@@ -42,7 +42,7 @@ except Exception as _e:
 # 功能版本号：改功能就手动 +1（日期.n），别自动加。
 # 它会被写进每份 index.html 的 <meta name=feature-ver>，并汇总到 dashboards/VERSION.json，
 # 这样别的账号/别的机器只要比一下这个字符串，就知道自己的站是不是旧代码，不用翻日志。
-FEATURE_VER = "2026-12-29.2"
+FEATURE_VER = "2026-12-30.1"
 
 
 # 输出目录可能不存在：本机是历史遗留的现成目录，但 boot.py 拉下来的干净工作区里没有，
@@ -300,6 +300,58 @@ review_data["sector"] = {
     "prediction": sec.get("prediction") or [],
     "pattern_stat": sec.get("pattern_stat") or {},
 }
+
+# 今日主线因子化重排（2026-12-30）：概念优先 + 隔夜场外催化 + 抑制「龙头拉动」伪主线
+# 与 desk.py 共用 board_factor，保证盯盘看板与复盘看板口径一致。
+try:
+    import sys as _sys
+    if WD not in _sys.path:
+        _sys.path.insert(0, WD)
+    from desk import board_factor as _board_factor
+    _news_doc = load(os.path.join(WD, "data", "news.json"), {})
+    _on = _news_doc.get("overnight") or {}
+    _macro = [m.get("name") for m in (_on.get("macro") or []) if (m.get("count") or 0) >= 5]
+    _themes = [t.get("name", "") for t in (_news_doc.get("themes") or [])[:12]]
+    _q_doc = load(os.path.join(WD, "q.json"), {})
+    _zt_hy = dict(((_q_doc.get("zt") or {}).get("top_hy") or []))
+    _pred_raw = review_data["sector"]["prediction"]
+    _stocks_by_theme = {p.get("theme"): p for p in _pred_raw}
+    _cands = []
+    for _s in (sec.get("sectors") or []):
+        _t3 = _s.get("top3") or [{}]
+        _cands.append({
+            "kind": "概念", "name": _s.get("name"), "pct": _s.get("pct") or 0,
+            "pct5": _s.get("pct5") or 0, "up": _s.get("up") or 0,
+            "down": _s.get("down") or 0, "rank_delta": _s.get("rank_delta") or 0,
+            "vol_ratio": _s.get("vol_ratio") or 0,
+            "lead": (_t3[0] if _t3 else {}).get("name", ""),
+            "lead_pct": (_t3[0] if _t3 else {}).get("pct", 0),
+            "top3": _t3,
+        })
+    _top3_by_theme = {c["name"]: c.get("top3") or [] for c in _cands}
+    _scored = [_board_factor(c, _macro, _themes, _zt_hy.get(c["name"], 0), True, None)
+               for c in _cands if c.get("name")]
+    _scored.sort(key=lambda x: -x["score"])
+    _mainline = []
+    for _x in _scored[:5]:
+        _y = dict(_x)
+        _old = _stocks_by_theme.get(_x["theme"]) or {}
+        _y["stocks"] = _old.get("stocks") or [
+            {"code": z.get("code", ""), "name": z.get("name", ""), "pct": z.get("pct"),
+             "pct10": None, "vol_ratio": None, "pos20": None, "ma_bull": None}
+            for z in _top3_by_theme.get(_x["theme"], [])[:3]
+        ]
+        _y["candidate_count"] = _old.get("candidate_count") or (_x["up"] + _x["down"])
+        _y["net_inflow"] = 0.0
+        _mainline.append(_y)
+    if _mainline:
+        review_data["sector"]["prediction_raw"] = _pred_raw
+        review_data["sector"]["prediction"] = _mainline
+        review_data["sector"]["mainline_caliber"] = (
+            "当日因子口径：广度+动量+排名跃升+量能+场外催化；概念优先，"
+            "龙头拉动扣分并标注非板块效应，行业板块仅作印证")
+except Exception as _e:
+    print("mainline factor skipped:", _e)
 
 # ---------------- 热门股异动（hot_monitor.py） ----------------
 hot = load(os.path.join(WD, "data", "hot.json"), {})
@@ -1668,7 +1720,7 @@ tick();setInterval(tick,10000);
 })();
 </script>
 <script>
-/* 创板择时反核策略（T≤30 · 回场A）模拟盘：实时净值 + 实时持仓 + 候选标的
+/* 创板择时反核策略（T<30 正式 / 30≤T<40 可请求人工干预 · 回场A）模拟盘：实时净值 + 实时持仓 + 候选标的
    11:30 前显示「今日候选标的」（09:25 竞价结束更新一次），11:30 后显示「明日候选标的」。
    净值/持仓价格每 10 秒用腾讯行情重算；双通道加载 sim-data.json：GitCode contents API 优先，同源副本兜底。 */
 (function(){
@@ -1760,7 +1812,9 @@ tick();setInterval(tick,10000);
     const label=before1130?"今日候选标的":"明日候选标的";
     const cands=before1130?(d.today_candidates||[]):(d.next_candidates||[]);
     const L=calcLive(nav,{});
-    const gate='<div class="simgate">信号日 '+esc(g.date||"—")+' T='+esc(g.T==null?"—":g.T)+'（'+(g.T_ok?"≤30 放行":">30/缺失 禁止")+'）'+(g.manual_override?' · <b style="color:#c62828">手动干预放行（仅当日）</b>':'')+' · 指数突破 '+esc(g.idx_trigger==null?"—":g.idx_trigger)+' / ETF '+esc(g.etf_trigger==null?"—":g.etf_trigger)+' · MA30 止损收盘线 '+esc(g.stop_close_line==null?"—":g.stop_close_line)+'</div>';
+    const _tval=g.T==null?null:Number(g.T);
+    const _tm=_tval==null?'缺失 · 禁止':(_tval<30?'&lt;30 正式口径 · 放行':(_tval<40?'30≤T&lt;40 · 可请求人工干预':'T≥40 · 禁止'));
+    const gate='<div class="simgate">信号日 '+esc(g.date||"—")+' T='+esc(g.T==null?"—":g.T)+'（'+_tm+'）'+(g.manual_override?' · <b style="color:#c62828">人工干预放行（仅当日）</b>':'')+' · 指数突破 '+esc(g.idx_trigger==null?"—":g.idx_trigger)+' / ETF '+esc(g.etf_trigger==null?"—":g.etf_trigger)+' · MA30 止损收盘线 '+esc(g.stop_close_line==null?"—":g.stop_close_line)+'</div>';
     let tbl='';
     if(!cands.length) tbl='<div class="tlempty">'+label+'：无候选（0 只）· '+esc(d.as_of||"")+'</div>';
     else tbl='<table class="simtbl"><thead><tr><th>名称</th><th>代码</th><th>竞价基准</th><th>'+(before1130?'竞价开盘':'现价')+'</th><th>竞价合格区间</th><th>段前涨停</th><th>判定</th></tr></thead><tbody>'
