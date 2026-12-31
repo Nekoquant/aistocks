@@ -19,6 +19,7 @@
 
 ## 变更记录
 
+- 2026-12-31 21:31 [local] 21:35 复盘页：①当日收评改为 banner 下方通栏摘要卡（build.py 从收盘复盘 HTML 的 p.lead 定调 + kv 数字解析生成 3 行：定调/上证·创业板·成交·涨跌家数/涨停·炸板率·最高板·首板二波，高约85px桌面·102px移动，点开新窗口 close.html 带 sharecode），页头小按钮撤掉；②删除废话注释：moodNote 的广度补数/量能口径两句、themeNote 的左图今日热度/跃升只统计两句、forceBox 的 f.note；保留 最新交易日数据句、淘股吧口径与对比日；③修复明日候选标的点不开走势（review_template 的 sim 行补 class=clk simcand + data-code/data-name，走全局委托 openChart；盯盘页此前已有）；FEATURE_VER 2026-12-31.3，build+sync_mirrors(8行 meta:kept)+push_dashboard_data，A 号 review_a 重发，线上自检：卡 1176×85 位于 banner 下 tabs 上，点卡新窗打开 close.html 9 节正常，候选行 002086 东方海洋/003016 欣贺股份 点击弹窗 canvas 出图，无 JS 报错
 - 2026-12-31 21:30 [local] 同花顺自选同步：删 0 加 2，后台自选 已同步（删 0 加 0）
 - 2026-12-31 18:10 [local] 盘后因子快照：36 天，已更新
 - 2026-12-31 17:35 [local] 17:32 龙虎榜：本地脚本（指纹一致），上榜76只、紫光股份净买10.29亿居首、首板14只；当日榜单已补进 lhb_history.json（76只），看板重建 lhb=15、镜像同步8行、A站 review_a 已发布并登记、hub 已重发，线上校验通过
