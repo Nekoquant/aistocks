@@ -88,8 +88,8 @@ def mark_stale(st, board, station, now):
     group = sync.setdefault(board, {})
     gen = data_generated()
     # 2026-12-19：新 -a 站=A；裸域名主站=C(看板C)；b=B；d=D；旧 c3 停更仅观察。
-    # 四个活跃站 A/B/C/D 互相标待同步；旧 M 键仅兼容历史数据，不再参与提醒。
-    for other in ("A", "B", "C", "D"):
+    # 五个活跃站 A/B/C/D/E 互相标待同步；旧 M 键仅兼容历史数据，不再参与提醒。
+    for other in ("A", "B", "C", "D", "E"):
         if other == station:
             continue
         if not (st.get(board) or {}).get(other):
@@ -109,10 +109,10 @@ def mark_stale(st, board, station, now):
 
 
 def station_from_link(link):
-    """从 shareLink 域名推断站别（2026-12-19 起 A/B/C/D 四号）。
+    """从 shareLink 域名推断站别（A/B/C/D/E 五号）。
 
-    -a 新站=A；b=B；d=D；无后缀裸域名主站=C(看板C)。
-    顺序要紧：-a 要先于 b/d 判断（各自域名都含 -dashboard-）。
+    -a 新站=A；b=B；d=D；e=E；无后缀裸域名主站=C(看板C)。
+    顺序要紧：-a 要先于 b/d/e 判断（各自域名都含 -dashboard-）。
     """
     if "-dashboard-a." in link:
         return "A"
@@ -120,16 +120,14 @@ def station_from_link(link):
         return "B"
     if "-dashboard-d." in link:
         return "D"
-    # 旧 c3 域名仍归 C（停更仅观察，不再发）
-    if "-dashboard-c3." in link or "-b3." in link:
-        return "C"
-    # 无 -x 后缀的裸域名 = C 号主站（signal-review-dashboard / stock-live-dashboard-82459）
+    if "-dashboard-e." in link:
+        return "E"
     return "C"
 
 
 def main():
     if len(sys.argv) < 3:
-        print("usage: mark_publish.py <review|watch> [A|B|C|D|M] <shareLink>")
+        print("usage: mark_publish.py <review|watch> [A|B|C|D|E|M] <shareLink>")
         print("       station 省略时按链接域名自动推断")
         return 1
     board = sys.argv[1]
@@ -138,7 +136,7 @@ def main():
     else:
         link = sys.argv[2]
         station = station_from_link(link)
-    if board not in ("review", "watch") or station not in ("A", "B", "C", "D", "M"):
+    if board not in ("review", "watch") or station not in ("A", "B", "C", "D", "E", "M"):
         print("invalid board/station")
         return 1
     st = json.load(open(STATE, encoding="utf-8"))
@@ -148,7 +146,7 @@ def main():
         "published_at": now,
         "shareLink": link,
         "account": {"A": "A号(九亿猫咪的梦)", "B": "B号(西山雨)", "C": "C号(潇潇)",
-                    "D": "D号(156****0002)", "M": "M(历史归档)"}[station],
+                    "D": "D号(156****0002)", "E": "E号(186****3173)", "M": "M(历史归档)"}[station],
     }
     st["updated"] = now
     mark_stale(st, board, station, now)
