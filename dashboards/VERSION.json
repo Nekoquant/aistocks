@@ -1,20 +1,18 @@
 {
   "feature_ver": "2026-12-30.1",
-  "built_at": "2026-12-30 19:29",
-  "generated": "2026-12-30 19:29",
+  "built_at": "2026-12-31 13:55",
+  "generated": "2026-12-31 13:55",
   "stations": {
-    "review": "81663d0cf9",
-    "review_b": "473f589c8b",
-    "review_c": "4073c90341",
-    "review_d": "f7bb38a280",
-    "review_a": "801f78fbd2",
-    "review_e": "1b61a8dfa5",
-    "watch": "58250cab2e",
-    "watch_b": "72e5d67eee",
-    "watch_c": "0d969b969e",
-    "watch_d": "f0fd948c42",
-    "watch_a": "10392fb891",
-    "watch_e": "0c364f7338"
+    "review": "3698719631",
+    "review_b": "e6f493ba3f",
+    "review_d": "6e2414d2a5",
+    "review_a": "eba9a65230",
+    "review_e": "c417358c4a",
+    "watch": "65e9aff167",
+    "watch_b": "8ea4e0a4e8",
+    "watch_d": "0fc0ac2cf0",
+    "watch_a": "45f1cb5e8f",
+    "watch_e": "c71e927549"
   },
   "howto": "站点=最新 <-> 该目录 index.html 的 <meta name=feature-ver> 等于本文件 feature_ver。不等就重跑 build.py 并重发该目录（发布工具按目录找 App，不要新建）。"
 }
