@@ -31,13 +31,13 @@ PUBAPI = "https://api.gitcode.com/api/v5/repos/neko-quant/aistocks/contents/dash
 STATIONS = {
     "review_a": ("review", "A"),
     "review_b": ("review", "B"),
-    "review_c": ("review", "C3"),
     "review_d": ("review", "D"),
+    "review_e": ("review", "E"),
     "review":   ("review", "C"),
     "watch_a":  ("watch",  "A"),
     "watch_b":  ("watch",  "B"),
-    "watch_c":  ("watch",  "C3"),
     "watch_d":  ("watch",  "D"),
+    "watch_e":  ("watch",  "E"),
     "watch":    ("watch",  "C"),
 }
 
