@@ -15,10 +15,14 @@ SRC_IMG = os.path.join(BASE, "..", "lly_header.png")
 SITES = {
     "review":   ("review", "https://signal-review-dashboard.app.workbuddy.host", "3OTNE5OH66"),
     "review_b": ("review", "https://signal-review-dashboard-b.app.workbuddy.host", "OGGBFXW7YR"),
-    "review_c": ("review", "https://signal-review-dashboard-c3.app.workbuddy.host", "ABWJEYKUFO"),
+    "review_d": ("review", "https://signal-review-dashboard-d.app.workbuddy.host", "IMV47MLAXV"),
+    "review_a": ("review", "https://signal-review-dashboard-a.app.workbuddy.host", "O237YM2WGU"),
+    "review_e": ("review", "https://signal-review-dashboard-e.app.workbuddy.host", "RO3LT25XV4"),
     "watch":    ("watch", "https://stock-live-dashboard-82459.app.workbuddy.host", "3DT5F4Q6FT"),
     "watch_b":  ("watch", "https://a-share-watch-dashboard-b.app.workbuddy.host", "UKPLEX4ATY"),
-    "watch_c":  ("watch", "https://a-share-watch-dashboard-c3.app.workbuddy.host", "ANIXR76OJN"),
+    "watch_d":  ("watch", "https://a-share-watch-dashboard-d.app.workbuddy.host", "KR2YZQLLTQ"),
+    "watch_a":  ("watch", "https://a-share-watch-dashboard-a.app.workbuddy.host", "TTI4IMUK42"),
+    "watch_e":  ("watch", "https://a-share-watch-dashboard-e.app.workbuddy.host", "MZ5WHWO6LN"),
     "hub":      ("hub", "https://a-share-dashboard-hub.app.workbuddy.host", "732L344HLO"),
 }
 
