@@ -1976,7 +1976,6 @@ _OG_SRC_W = "https://stock-live-dashboard-82459.app.workbuddy.host/og.png?sharec
 _OG_STATIONS_W = {
     "watch":   _OG_SRC_W,
     "watch_b": "https://a-share-watch-dashboard-b.app.workbuddy.host/og.png?sharecode=UKPLEX4ATY",
-    "watch_c": "https://a-share-watch-dashboard-c3.app.workbuddy.host/og.png?sharecode=ANIXR76OJN",
     "watch_d": "https://a-share-watch-dashboard-d.app.workbuddy.host/og.png?sharecode=KR2YZQLLTQ",
     "watch_a": "https://a-share-watch-dashboard-a.app.workbuddy.host/og.png?sharecode=TTI4IMUK42",
     "watch_e": "https://a-share-watch-dashboard-e.app.workbuddy.host/og.png?sharecode=MZ5WHWO6LN",
@@ -2016,7 +2015,7 @@ if not os.path.exists(_sim_out):
                    "today_candidates": [], "next_candidates": [],
                    "update_rule": "09:25 竞价结束更新一次；11:30 前显示今日候选，11:30 后显示明日候选",
                    "disclaimer": "模拟盘 ≠ 实盘，不构成投资建议。"}, f)
-for _d in ("watch", "watch_b", "watch_c", "watch_d", "watch_a", "watch_e"):
+for _d in ("watch", "watch_b", "watch_d", "watch_a", "watch_e"):
     _dst_dir = os.path.join(OUT, _d)
     if not os.path.isdir(_dst_dir):
         continue
@@ -2050,12 +2049,11 @@ _OG_SRC = "https://signal-review-dashboard.app.workbuddy.host/og.png?sharecode=3
 _OG_STATIONS = {
     "review":   _OG_SRC,
     "review_b": "https://signal-review-dashboard-b.app.workbuddy.host/og.png?sharecode=OGGBFXW7YR",
-    "review_c": "https://signal-review-dashboard-c3.app.workbuddy.host/og.png?sharecode=ABWJEYKUFO",
     "review_d": "https://signal-review-dashboard-d.app.workbuddy.host/og.png?sharecode=IMV47MLAXV",
     "review_a": "https://signal-review-dashboard-a.app.workbuddy.host/og.png?sharecode=O237YM2WGU",
     "review_e": "https://signal-review-dashboard-e.app.workbuddy.host/og.png?sharecode=RO3LT25XV4",
 }
-for _d in ("review", "review_b", "review_c", "review_d", "review_a", "review_e"):
+for _d in ("review", "review_b", "review_d", "review_a", "review_e"):
     _dst_dir = os.path.join(OUT, _d)
     if not os.path.isdir(_dst_dir):
         continue
@@ -2087,7 +2085,7 @@ _v = {
     "howto": "站点=最新 <-> 该目录 index.html 的 <meta name=feature-ver> 等于本文件 feature_ver。"
              "不等就重跑 build.py 并重发该目录（发布工具按目录找 App，不要新建）。",
 }
-for _d in ("review", "review_b", "review_c", "review_d", "review_a", "review_e", "watch", "watch_b", "watch_c", "watch_d", "watch_a", "watch_e"):
+for _d in ("review", "review_b", "review_d", "review_a", "review_e", "watch", "watch_b", "watch_d", "watch_a", "watch_e"):
     _p = os.path.join(OUT, _d, "index.html")
     if os.path.exists(_p):
         _v["stations"][_d] = _hasher.sha1(open(_p, "rb").read()).hexdigest()[:10]
