@@ -19,6 +19,7 @@
 
 ## 变更记录
 
+- 2026-12-31 15:18 [local] 15:15 收评：低开高走，个股强于上证，中小盘领跑，成交13180亿、中位+1.61%，涨停77/炸板18/18.9%，首板34、二波36。
 - 2026-12-31 14:31 [local] 14:10 盘中简报：低开高走普涨，软件领涨，长盈精密放量站稳均价线；ETF协同放量偏强
 - 2026-12-31 14:00 [local] 13:58 按用户要求删除 A 号名下旧 c3 遗留应用：A股复盘看板C(wbapp_UEZblJ20dZ7SQaCtMQj4u0) 与 A股盯盘看板C(wbapp_OeNVwy5xl9LP0HAMn8EN4j) 先 unpublish 再 delete（返回 deleted=true/domainReleased=1），旧链接 -c3 均已 404；本地删除 dashboards/review_c、watch_c（已 zip 备份 data/_deleted_c3_20261231.zip），清理 build.py/patch_og.py/check_station.py/mark_publish.py 的 c3 引用，重建后 VERSION.json stations 仅剩 10 个现役站，pub-state note 更新；改动已同步 GitHub+GitCode。
 - 2026-12-31 10:14 [local] 10:10 盘中简报：低开走高，软件信息领涨，两市4355.0亿、涨3480/跌1501、中位数+0.60%，涨停33家集中软件开发，双共振长盈精密与近岸蛋白，宽基ETF暂无明显协同放量
