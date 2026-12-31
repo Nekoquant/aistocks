@@ -19,6 +19,7 @@
 
 ## 变更记录
 
+- 2026-12-31 21:30 [local] 同花顺自选同步：删 0 加 2，后台自选 已同步（删 0 加 0）
 - 2026-12-31 18:10 [local] 盘后因子快照：36 天，已更新
 - 2026-12-31 17:35 [local] 17:32 龙虎榜：本地脚本（指纹一致），上榜76只、紫光股份净买10.29亿居首、首板14只；当日榜单已补进 lhb_history.json（76只），看板重建 lhb=15、镜像同步8行、A站 review_a 已发布并登记、hub 已重发，线上校验通过
 - 2026-12-31 16:38 [local] 16:45 复盘页情绪温度卡微调：①T/R 两大指标统一居中（gaugeR 套 .gauge、rbar/标签宽100%、R 字号与 T 同为44px）；②份额法净申赎卡删除全部说明文字（card note 与底部口径段 sentNote 均移除），改为「单日净申赎柱 + 累计净申赎线」历史双轴图（etf_flow.py 新增 history：本地份额历史×各ETF日价逐日重算，相邻交易日均在库且≥5只才入列，当前 12-14~12-30 共11点，累计由首日起算）；③放量广度空白修复：etf.json 的 total 不含 n_etf_hit/n_idx_hit，sentiment_index.py 改从 windows[-1] 取 n_hit/n_idx（今日 10:10 窗口→5/25只·4/10指数，页面加(10:10)标注）；已重跑 etf_flow/sentiment_index/build/sync_mirrors/push_dashboard_data，FEATURE_VER 2026-12-31.2，A号 review_a 重发成功 sharecode O237YM2WGU，线上移动端自检 T/R 居中偏移0、放量广度有值、份额图 canvas 正常、无JS报错
