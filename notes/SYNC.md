@@ -19,6 +19,7 @@
 
 ## 变更记录
 
+- 2027-01-01 15:50 [local] 2027-01-01 东财探测：push2=OK push2his=FAIL verdict=partial 连续全通 0 天（阈值 7）
 - 2027-01-01 15:35 [local] 15:30 收评+看板：2027-01-01 元旦非交易日（pool.is_trading_today=False，交易日历最新交易日 2026-12-31），跳过发布；review.py 指纹校验通过、七份采集已跑（sector synth 157、mood 备份口径 sina、hot、news、etf_flow dataDate=2026-12-31 总净申赎 158.61亿 有效11/16、sentiment T=55.0/R=8.4、desk.py --intraday 因非交易日 at=None 报 TypeError 未刷新 desk-data.json）；已回退 mood.json 中误写的 20270101 条目（备份 data/mood.json.bak-holiday-20270101），未重建看板/未同步镜像/未发布，线上维持 2026-12-31 版本。
 - 2027-01-01 15:16 [local] 15:15 收评：1月1日元旦休市，行情源最新仍为12-31收盘（腾讯时间戳 20261231161427），脚本未设节假日闸门，本轮无当日信号，不出复盘报告
 - 2027-01-01 14:12 [local] 14:10 盘中简报：元旦休市，行情沿用12-31收盘快照（普涨，两市13093.8亿，涨停77家），无突破信号，宽基ETF数据不可用
