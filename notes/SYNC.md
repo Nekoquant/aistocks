@@ -19,6 +19,7 @@
 
 ## 变更记录
 
+- 2027-01-01 17:34 [local] 17:32 龙虎榜：本地脚本（指纹一致），2027-01-01 元旦休市无当日榜单（lhb_count=0，非交易日无需处理）；lhb_history 待补 0 天，看板沿用 2026-12-31 最近一次榜单 15 只、已重建并外置、镜像 8 行同步 meta:kept；review_a 发布成功、登记并同步 SNAPSHOT、hub 已重发校验 200
 - 2027-01-01 16:00 [local] 看板数据刷新失败：build.py 报错
 - 2027-01-01 15:50 [local] 2027-01-01 东财探测：push2=OK push2his=FAIL verdict=partial 连续全通 0 天（阈值 7）
 - 2027-01-01 15:35 [local] 15:30 收评+看板：2027-01-01 元旦非交易日（pool.is_trading_today=False，交易日历最新交易日 2026-12-31），跳过发布；review.py 指纹校验通过、七份采集已跑（sector synth 157、mood 备份口径 sina、hot、news、etf_flow dataDate=2026-12-31 总净申赎 158.61亿 有效11/16、sentiment T=55.0/R=8.4、desk.py --intraday 因非交易日 at=None 报 TypeError 未刷新 desk-data.json）；已回退 mood.json 中误写的 20270101 条目（备份 data/mood.json.bak-holiday-20270101），未重建看板/未同步镜像/未发布，线上维持 2026-12-31 版本。
